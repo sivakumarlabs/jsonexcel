@@ -60,3 +60,18 @@ export { writeXlsx, columnLetter, type XlsxOptions } from './write/xlsx';
 export { writeCsv, writeCsvZip, cellText, safeFileName, type CsvOptions } from './write/csv';
 export { parseIsoDate, classifyString, type ParsedDate, type StringFormat } from './values/dates';
 export { convertToXlsx, convertToCsv, type XlsxExport, type CsvExport } from './convert';
+export {
+  EngineSession,
+  NoDocumentError,
+  validate,
+  transferablesOf,
+  type AnalysisView,
+  type LoadResult,
+  type ValidateResult,
+  type PreviewResult,
+  type XlsxResult,
+  type CsvResult,
+  type EngineOps,
+  type EngineOp,
+  type EngineRequest,
+} from './session';

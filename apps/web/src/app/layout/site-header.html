@@ -1,0 +1,61 @@
+<header class="header">
+  <div class="container bar">
+    <a routerLink="/" class="brand" aria-label="JsonExcel home">
+      <app-logo />
+      <span>JsonExcel</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      @for (item of nav; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+          ariaCurrentWhenActive="page"
+          >{{ item.label }}</a
+        >
+      }
+    </nav>
+
+    <div class="actions">
+      <a class="source" [href]="site.github" rel="noopener">
+        <app-icon name="github" />
+        Open source
+      </a>
+      <button
+        type="button"
+        class="icon-btn theme"
+        [attr.aria-pressed]="theme.current() === 'dark'"
+        aria-label="Dark theme"
+        (click)="theme.toggle()"
+      >
+        <app-icon class="when-light" name="moon" />
+        <app-icon class="when-dark" name="sun" />
+      </button>
+      <button
+        #menuButton
+        type="button"
+        class="menu-btn"
+        aria-controls="site-menu"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
+        (click)="toggleMenu()"
+      >
+        <app-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="20" [stroke]="2" />
+      </button>
+    </div>
+  </div>
+
+  <nav id="site-menu" class="menu" aria-label="Menu" [hidden]="!menuOpen()">
+    @for (item of nav; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        ariaCurrentWhenActive="page"
+        >{{ item.label }}</a
+      >
+    }
+    <a [href]="site.github" rel="noopener">Open source on GitHub</a>
+  </nav>
+</header>

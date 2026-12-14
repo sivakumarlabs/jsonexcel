@@ -1,0 +1,4 @@
+# Cloudflare Pages redirects. Alternative URLs point to one canonical page per search intent.
+/json-to-excel   /                 301
+/json-explorer   /json-viewer      301
+/about           /privacy          301

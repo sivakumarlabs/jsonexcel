@@ -1,0 +1,152 @@
+.header {
+  border-bottom: 1px solid var(--bd);
+  background: var(--bg);
+}
+
+.bar {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tx);
+  text-decoration: none;
+  font-weight: 650;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+
+.brand:hover {
+  color: var(--tx);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  flex: 1;
+}
+
+.nav a,
+.source {
+  padding: 8px 10px;
+  border-radius: var(--r6);
+  font-size: 14px;
+  color: var(--tx2);
+  text-decoration: none;
+}
+
+.nav a:hover {
+  color: var(--tx);
+  background: var(--bg2);
+}
+
+.nav a.active {
+  color: var(--tx);
+  background: var(--bg3);
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--bd);
+}
+
+.source:hover {
+  color: var(--tx);
+  background: var(--bg2);
+}
+
+/* Both icons are rendered; CSS shows the right one, so prerendered HTML never flashes. */
+:host-context([data-theme='dark']) .when-light,
+.when-dark {
+  display: none;
+}
+
+:host-context([data-theme='dark']) .when-dark {
+  display: inline-flex;
+}
+
+.menu-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r8);
+  background: none;
+  color: var(--tx);
+  cursor: pointer;
+}
+
+.menu {
+  display: none;
+}
+
+@media (max-width: 899.98px) {
+  .bar {
+    min-height: 56px;
+    gap: 8px;
+  }
+
+  .brand {
+    flex: 1;
+    gap: 8px;
+  }
+
+  .nav,
+  .source {
+    display: none;
+  }
+
+  .theme {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--r8);
+    background: none;
+  }
+
+  .menu-btn {
+    display: grid;
+  }
+
+  .menu {
+    display: grid;
+    padding: 8px var(--gutter) 16px;
+    border-top: 1px solid var(--bd);
+  }
+
+  .menu a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: var(--r8);
+    color: var(--tx);
+    text-decoration: none;
+    font-size: 15px;
+  }
+
+  .menu a.active {
+    background: var(--bg3);
+    font-weight: 500;
+  }
+}
+
+.menu[hidden] {
+  display: none;
+}

@@ -1,0 +1,28 @@
+<footer class="footer">
+  <div class="container grid">
+    <div class="about">
+      <p class="name">JsonExcel</p>
+      <p class="muted">Private JSON tools that run in your browser. An EvolveEagle product.</p>
+    </div>
+    @for (column of columns; track column.title) {
+      <nav [attr.aria-label]="column.title">
+        <p class="heading">{{ column.title }}</p>
+        <ul>
+          @for (link of column.links; track link.label) {
+            <li>
+              @if (link.path) {
+                <a [routerLink]="link.path">{{ link.label }}</a>
+              } @else {
+                <a [href]="link.href" rel="noopener">{{ link.label }}</a>
+              }
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+  </div>
+  <div class="container legal">
+    © {{ year }} EvolveEagle. JsonExcel is not affiliated with Microsoft. Excel is a trademark of Microsoft
+    Corporation.
+  </div>
+</footer>

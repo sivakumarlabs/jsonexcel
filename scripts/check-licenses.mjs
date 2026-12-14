@@ -19,6 +19,7 @@ const PERMISSIVE = new Set([
   'BSD-3-Clause',
   '0BSD',
   'CC0-1.0',
+  'CC-BY-3.0',
   'CC-BY-4.0',
   'Unlicense',
   'BlueOak-1.0.0',
