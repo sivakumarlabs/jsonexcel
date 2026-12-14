@@ -1,0 +1,18 @@
+{
+  "name": "jsonexcel",
+  "private": true,
+  "description": "Private, in-browser JSON tools: JSON to Excel, CSV, formatter, validator and viewer.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "licenses": "node scripts/check-licenses.mjs"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

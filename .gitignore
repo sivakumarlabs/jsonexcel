@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.angular/
+out-tsc/
+test-output/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
