@@ -1,0 +1,64 @@
+# JsonExcel
+
+Privacy-first JSON tools that run entirely in the browser (jsonexcel.com). The primary product is the JSON to Excel converter; formatter, validator and viewer share the same engine.
+
+## Non-negotiable rules
+
+- **No user data leaves the browser.** No uploads, no backend processing, no sending JSON (or file names, field names, values) to analytics, logs, error reports or any API. Engine errors may only carry our own messages, never document content.
+- **Never render user JSON as HTML.** Interpolate as text only; no `innerHTML`, no `bypassSecurityTrust*`.
+- **Licences:** only permissive licences (MIT, ISC, BSD, Apache-2.0, OFL, CC-BY…) so the project can be open source and later sold. Check a package's licence before adding it; `npm run licenses` must pass (MPL-2.0 allowed for dev-only tools; no GPL/LGPL/AGPL/non-commercial).
+- **Ask before** production deploys, DNS changes, replacing the live coming-soon page, pushing, or adding dependencies outside the approved list. Commit only when asked; commits use the repo-local identity already configured.
+- **Follow the approved mockups** in `design/prototype/*.png` and `design/design-system.md.md`. Don't redesign; if something is unclear, propose before changing it.
+- Keep copy truthful: don't claim features that aren't built (e.g. offline/PWA, analytics).
+
+## Commands
+
+Run from the repo root unless noted.
+
+```sh
+npm test                               # engine (Vitest) + web (ng test) tests
+npm run typecheck                      # all workspaces, incl. the worker tsconfig
+npm run licenses                       # licence gate for every installed package
+npm test -w @jsonexcel/engine          # engine only
+cd apps/web && npx ng serve            # dev server on http://localhost:4200
+cd apps/web && npx ng build            # static prerender to apps/web/dist/web/browser
+```
+
+- Node on this machine is 22.14, hence **Angular 21** (not 22), TypeScript ~5.9 and Vitest 4. Don't upgrade Angular unless the user upgrades Node and asks.
+- npm 10.9.2 here crashes on install (`edgesOut` bug): install with `npx -y npm@11 install ...`. The lockfile still works with `npm ci`.
+- `JSONEXCEL_SAMPLES_DIR=<dir> npm test -w @jsonexcel/engine` writes sample .xlsx files to open in Excel.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `packages/engine` | Framework-free TS engine (no DOM, no network): `parse/` (errors with line, column, explanation, quick fix), `analyze/` (JSON Intelligence), `plan/` (sheets, columns, array strategies), `materialize`, `write/` (own XLSX writer on fflate, CSV), `format/`, `session.ts` (worker request handler). Exported from `src/index.ts`; consumed as TS source. |
+| `apps/web` | Angular 21 app: standalone, zoneless, signals, OnPush, static prerender (`outputMode: static`). |
+| `apps/web/src/app/core` | `SeoService` (per-route `data.seo`), `ThemeService` (`jx-theme`), `engine/` (Web Worker + `EngineClient`). |
+| `apps/web/src/app/features/converter` | `ConverterStore` (state; shared by hero and full converter) and the screens. |
+| `apps/web/src/app/shared` | `JsonEditor` (textarea + gutter), `DataGrid`, `ProblemsList`, `Icon`, `Logo`. |
+| `apps/web/src/styles` | `tokens.css` (exact design tokens, light/dark), `base.css`, `components.css`. |
+| `design/` | Approved mockups and spec. |
+| `scripts/check-licenses.mjs` | Licence gate (also in CI). |
+
+## Architecture notes
+
+- **Engine runs in a Web Worker.** The parsed document stays in the worker; the page gets analysis, preview rows (max 100 per sheet) and finished file bytes (transferred). Falls back to an in-page engine if workers are unavailable. Add new engine operations to `EngineOps` in `session.ts` and handle them in `EngineSession.handle`.
+- **Converter = states of `/`**, not separate URLs: `?app=start|edit|settings|done` (screens 02–05). `/json-to-excel`, `/json-explorer`, `/about` are 301s in `public/_redirects` (Cloudflare Pages).
+- **Hydration:** prerendered HTML is always the plain page. Anything that differs in the browser (converter states, samples, engine calls) must start after `afterNextRender`, or hydration breaks. The hero sample loads only in the browser and never on `?app=` URLs.
+- **SEO:** each route sets `data.seo` (unique title ≤70 chars, description 70–160, canonical path, optional JSON-LD). Add every new page to `app.routes.server.ts` as Prerender. A test enforces uniqueness and lengths.
+- `ConversionConfig` is plain JSON (options, `arrayStrategies`, per-sheet column overrides); presets save only general options to `localStorage` (`jx-preset`).
+- Size limits: editor goes read-only above 5 MB, warning above 50 MB, refused above 300 MB. Excel caps (1,048,576 rows) are reported, never silently hit.
+
+## Conventions and gotchas
+
+- Global classes in `components.css` include `.input`, `.select`, `.path`, `.card`, `.btn`, `.badge`, `.alert`. **Don't reuse these names for layout in components**: it caused stray borders and backgrounds twice.
+- Breakpoints: phones `max-width: 767.98px`, tablet `1023.98px`. Mobile layouts follow mockups 13–14 (bottom action bar, 48 px targets).
+- Accessibility: WAI-ARIA tabs with arrow keys, labelled controls, keyboard alternatives for drag (Alt+↑/↓), status changes in `role=status`. Never rely on colour alone.
+- Files keep LF line endings (`.gitattributes`); generated Angular files may arrive as CRLF.
+- The `prebundle.exclude` for `@jsonexcel/engine` in `angular.json` is required: the dev server can't prebundle the TS-source package.
+- After changes to the web app, check in a real browser, not just unit tests: Playwright drives the installed Edge (`chromium.launch({ channel: 'msedge' })`, no browser download). Also confirm no request carries data (all same-origin GETs).
+
+## Status
+
+Done: engine, app shell, converter screens 01–05 and 13–14 with the Analysis tab (JSON Intelligence). Next: Viewer, Validator, Formatter, JSON to CSV, Tools and Privacy pages; then sitemap, robots.txt, og:image, CSP, privacy-safe analytics adapter, Cloudflare Pages staging. Deferred: CodeMirror editor, "Open in Viewer", mobile Tree tab, results feedback buttons, offline/PWA.

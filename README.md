@@ -6,14 +6,16 @@ Convert, explore, validate and transform JSON into Excel — privately, instantl
 
 ## Privacy by architecture
 
-Every tool runs inside the browser tab. There is no upload endpoint, no database and no server-side processing. The engine has no DOM and no network access, and the site's Content-Security-Policy restricts `connect-src` to the site itself, so the browser blocks any attempt to send data elsewhere.
+Every tool runs inside the browser tab. There is no upload endpoint, no database and no server-side processing. Parsing and conversion run in a Web Worker using an engine with no DOM and no network access, and generated files are saved straight from browser memory. You can confirm it in your browser's DevTools: converting a file makes no requests that carry your data.
+
+A Content-Security-Policy that limits network access to the site itself is planned before launch.
 
 ## Repository layout
 
 | Path | What it is |
 | --- | --- |
 | `packages/engine` | Framework-free TypeScript engine: parse (with plain-English errors and quick fixes), analyze (JSON Intelligence), plan (columns, sheets, array strategies), materialize, and write XLSX / CSV / JSON. Runs in a Web Worker. |
-| `apps/web` | Angular site and tools (coming next). |
+| `apps/web` | Angular 21 site: the JSON to Excel converter (with the JSON Intelligence analysis), prerendered pages and the engine Web Worker. Formatter, validator, viewer and JSON to CSV pages are next. |
 | `design/` | Approved mockups and the product design spec. |
 | `scripts/check-licenses.mjs` | Fails if any dependency has a license that would block commercial use. |
 
@@ -35,13 +37,17 @@ if (parsed.ok) {
 
 ## Development
 
-Requires Node.js 22.22.3+ or 24.15+ (Angular 22's minimum; the engine alone runs on 22.12+).
+Requires Node.js 22.12 or newer (Angular 21).
 
 ```sh
 npm install
 npm test            # all workspaces
 npm run typecheck
 npm run licenses
+
+cd apps/web
+npx ng serve        # http://localhost:4200
+npx ng build        # static site in apps/web/dist/web/browser
 ```
 
 Write sample workbooks for checking in Excel, LibreOffice or Numbers:
