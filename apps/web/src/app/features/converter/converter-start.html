@@ -1,0 +1,102 @@
+<div class="container page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a> / <span aria-current="page">JSON to Excel</span>
+  </nav>
+
+  <div class="head">
+    <div>
+      <h1>JSON to Excel converter</h1>
+      <p class="lead">Convert JSON files and API responses to .xlsx or .csv. Everything runs locally in your browser.</p>
+    </div>
+    <app-stepper [current]="1" />
+  </div>
+
+  <div class="layout">
+    <div class="main">
+      <app-drop-zone (file)="onFile($event)">
+        <button type="button" class="btn btn-lg" (click)="pasteFromClipboard()">
+          <app-icon name="clipboard" [size]="16" /> Paste from clipboard
+        </button>
+      </app-drop-zone>
+
+      @if (store.problem(); as problem) {
+        <p class="alert alert-err" role="alert"><strong>Couldn't open the file.</strong> {{ problem }}</p>
+      }
+      @if (clipboardNote(); as note) {
+        <p class="alert alert-warn" role="status"><strong>Clipboard:</strong> {{ note }}</p>
+      }
+
+      <section class="card paste" aria-labelledby="paste-h">
+        <div class="paste-head">
+          <h2 id="paste-h">Or paste JSON</h2>
+          <span class="muted" id="paste-status" role="status" aria-live="polite">
+            @if (pasted()) {
+              @switch (store.status()) {
+                @case ('valid') {
+                  <span class="ok">Valid JSON</span> ·
+                  <button type="button" class="link" (click)="continueIfValid()">Preview and convert</button>
+                }
+                @case ('invalid') {
+                  @if (store.errors()[0]; as e) {
+                    <span class="bad">{{ e.title }}</span> · line {{ e.line }}, column {{ e.column }}
+                  }
+                }
+                @case ('checking') {
+                  Checking…
+                }
+              }
+            } @else {
+              Validated as you type
+            }
+          </span>
+        </div>
+        <div class="paste-box">
+          <app-json-editor
+            [value]="pasted()"
+            [errorLines]="pasteErrors()"
+            label="Paste JSON"
+            describedBy="paste-status"
+            placeholder='[{"id": 1, "name": "Ada"}, {"id": 2, "name": "Linus"}]'
+            (valueChange)="onPaste($event)"
+          />
+        </div>
+      </section>
+
+      <section class="samples" aria-labelledby="samples-h">
+        <h2 id="samples-h">No JSON handy? Try a sample</h2>
+        <div class="chips">
+          @for (s of samples; track s.id) {
+            <button type="button" class="btn chip" (click)="loadSample(s.id)">
+              {{ s.label }} <span class="muted">· {{ s.kind }}</span>
+            </button>
+          }
+        </div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="card side-card" aria-labelledby="private-h">
+        <h2 id="private-h"><app-icon name="shield" [size]="18" class="ac" /> Private by design</h2>
+        <ul>
+          <li>Processing happens on your device</li>
+          <li>No uploads, no storage, no sign-up</li>
+          <li>Nothing is sent anywhere while you convert</li>
+        </ul>
+        <a routerLink="/privacy">How we protect your data</a>
+      </section>
+      <section class="card side-card keys" aria-labelledby="keys-h">
+        <h2 id="keys-h">Keyboard shortcuts</h2>
+        <dl>
+          <dt><kbd>Ctrl</kbd> <kbd>V</kbd></dt>
+          <dd>Paste JSON</dd>
+          <dt><kbd>Ctrl</kbd> <kbd>O</kbd></dt>
+          <dd>Open file</dd>
+          <dt><kbd>Ctrl</kbd> <kbd>Enter</kbd></dt>
+          <dd>Convert and download</dd>
+          <dt><kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>F</kbd></dt>
+          <dd>Format JSON</dd>
+        </dl>
+      </section>
+    </aside>
+  </div>
+</div>

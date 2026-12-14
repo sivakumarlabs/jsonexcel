@@ -1,0 +1,183 @@
+@let status = store.status();
+@let preview = store.preview();
+@let analysis = store.analysis();
+
+<h1 class="visually-hidden">JSON to Excel: preview and configure</h1>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <div class="left">
+    <span class="file-chip">
+      <app-icon name="file" [size]="15" />
+      <span class="mono name">{{ fileName() }}</span>
+      <span class="muted">{{ size() }}</span>
+      <button type="button" class="x" (click)="clear()" aria-label="Remove this JSON and start again">
+        <app-icon name="close" [size]="14" [stroke]="2" />
+      </button>
+    </span>
+    @switch (status) {
+      @case ('valid') {
+        <span class="badge badge-ok"><app-icon name="check" [size]="13" [stroke]="2.4" /> Valid</span>
+      }
+      @case ('invalid') {
+        <span class="badge badge-err"><app-icon name="alert" [size]="13" [stroke]="2.2" /> {{ store.errors().length }} {{ store.errors().length === 1 ? 'error' : 'errors' }}</span>
+      }
+      @case ('checking') {
+        <span class="badge">Checking…</span>
+      }
+    }
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="btn btn-sm desk" [disabled]="status !== 'valid'" (click)="store.formatText('pretty')">Format</button>
+    <button type="button" class="btn btn-sm desk" [disabled]="status !== 'valid'" (click)="store.formatText('minify')">Minify</button>
+    <label class="btn btn-sm desk">
+      Open file
+      <input type="file" class="visually-hidden" [accept]="accept" (change)="onPick($event)" />
+    </label>
+  </div>
+  <div class="right desk">
+    <button type="button" class="btn" [disabled]="status !== 'valid'" (click)="settings()">
+      <app-icon name="sliders" [size]="16" /> Settings
+    </button>
+    <button type="button" class="btn" [disabled]="status !== 'valid' || !!store.exporting()" (click)="download('csv')">
+      {{ store.exporting() === 'csv' ? 'Converting…' : 'CSV' }}
+    </button>
+    <button type="button" class="btn btn-primary" [disabled]="status !== 'valid' || !!store.exporting()" (click)="download('xlsx')">
+      <app-icon name="download" [size]="16" [stroke]="2" />
+      {{ store.exporting() === 'xlsx' ? 'Converting…' : 'Download .xlsx' }}
+    </button>
+  </div>
+  <button type="button" class="btn mob" (click)="clear()">Replace</button>
+</div>
+
+@if (store.problem(); as problem) {
+  <p class="alert alert-err problem" role="alert"><strong>Something went wrong.</strong> {{ problem }}</p>
+}
+@if (store.fileWarning(); as warning) {
+  <p class="alert alert-warn problem" role="status"><strong>Large file.</strong> {{ warning }}</p>
+}
+
+<!-- Phones: one pane at a time -->
+<div class="segmented panes mob" role="tablist" aria-label="Show">
+  <button type="button" role="tab" [attr.aria-selected]="pane() === 'json'" (click)="pane.set('json')">JSON</button>
+  <button type="button" role="tab" [attr.aria-selected]="pane() === 'table'" (click)="pane.set('table')">Table</button>
+</div>
+
+<div class="split">
+  <!-- Input -->
+  <section class="panel in-pane" [class.shown]="pane() === 'json'" aria-labelledby="in-h">
+    <div class="panel-head">
+      <h2 id="in-h">Input</h2>
+      <span class="muted">{{ store.format() === 'json-lines' ? 'JSON Lines' : 'JSON' }} · UTF-8</span>
+    </div>
+    <div class="panel-body">
+      <app-json-editor
+        [value]="store.text()"
+        [errorLines]="errorLines()"
+        [readonly]="tooBig()"
+        label="JSON input"
+        (valueChange)="store.setText($event)"
+        (cursorChange)="cursor.set($event)"
+      />
+    </div>
+    <div class="panel-foot mono">
+      @if (tooBig()) {
+        <span>Large file: showing the first 1,000 lines read-only. The whole file is converted.</span>
+      } @else {
+        <span>Ln {{ cursor().line }}, Col {{ cursor().column }}</span>
+      }
+    </div>
+  </section>
+
+  <!-- Output -->
+  <section class="panel out-pane" [class.shown]="pane() === 'table'" aria-labelledby="out-h">
+    <div class="panel-head">
+      <div class="head-left">
+        <h2 id="out-h">Preview</h2>
+        @if (status === 'valid') {
+          <div class="segmented seg-sm" role="tablist" aria-label="Preview mode">
+            <button type="button" role="tab" [attr.aria-selected]="view() === 'table'" (click)="view.set('table')">Table</button>
+            <button type="button" role="tab" [attr.aria-selected]="view() === 'analysis'" (click)="view.set('analysis')">
+              Analysis
+              @if (analysis && analysis.issues.length) {
+                <span class="dot" aria-hidden="true">{{ analysis.issues.length }}</span>
+                <span class="visually-hidden">({{ analysis.issues.length }} notes)</span>
+              }
+            </button>
+          </div>
+        }
+      </div>
+      @if (analysis && status === 'valid') {
+        <div class="detected">
+          @if (changingTable()) {
+            <label>
+              <span class="visually-hidden">Rows come from</span>
+              <select class="select select-sm mono" [value]="tableValue(analysis.table.path)" (change)="changeTable($any($event.target).value)">
+                @for (c of analysis.candidates; track c.label) {
+                  <option [value]="tableValue(c.path)">{{ c.label }} ({{ c.length }} {{ c.kind === 'array' ? 'items' : 'row' }})</option>
+                }
+              </select>
+            </label>
+          } @else {
+            <span class="muted">Detected array:</span>
+            <code class="mono">{{ analysis.table.label }}</code>
+            @if (analysis.candidates.length > 1) {
+              ·
+              <button type="button" class="link" (click)="changingTable.set(true)">Change</button>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    <div class="panel-body">
+      @if (status === 'invalid') {
+        <app-problems-list
+          [errors]="store.errors()"
+          (locate)="locate($event)"
+          (applyFix)="store.applyFix($event)"
+          (repair)="store.repair()"
+        />
+      } @else if (status === 'valid' && preview) {
+        @if (view() === 'analysis' && analysis) {
+          <app-analysis-panel [analysis]="analysis" />
+        } @else {
+          <app-data-grid [workbook]="preview.workbook" [(selected)]="selectedSheet" label="Preview" class="grid-desk" />
+          <app-data-grid
+            [workbook]="preview.workbook"
+            [(selected)]="selectedSheet"
+            [pills]="true"
+            [showTypes]="false"
+            [showRowNumbers]="false"
+            label="Preview"
+            class="grid-mob"
+          />
+        }
+      } @else {
+        <div class="placeholder muted">{{ status === 'checking' ? 'Reading your JSON…' : 'Add JSON to see the preview.' }}</div>
+      }
+    </div>
+
+    @if (status === 'valid' && view() === 'table') {
+      <div class="panel-foot">
+        <span>{{ footer() }}</span>
+        @for (link of store.linkNotes(); track link.via) {
+          <span class="link-note">
+            Nested <code class="mono">{{ link.via }}</code> → sheet “{{ link.sheet }}”, linked by <code class="mono">{{ link.key }}</code>
+          </span>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<!-- Phones: bottom action bar (mockup 14) -->
+<div class="action-bar mob">
+  <button type="button" class="btn icon" [disabled]="status !== 'valid'" (click)="settings()" aria-label="Settings">
+    <app-icon name="sliders" [size]="20" />
+  </button>
+  <button type="button" class="btn btn-primary main" [disabled]="status !== 'valid' || !!store.exporting()" (click)="download('xlsx')">
+    <app-icon name="download" [size]="18" [stroke]="2" />
+    {{ store.exporting() === 'xlsx' ? 'Converting…' : 'Download .xlsx' }}
+  </button>
+  <button type="button" class="btn" [disabled]="status !== 'valid' || !!store.exporting()" (click)="download('csv')">CSV</button>
+</div>

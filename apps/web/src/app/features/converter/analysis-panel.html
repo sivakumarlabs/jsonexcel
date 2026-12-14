@@ -1,0 +1,68 @@
+<div class="wrap">
+  <dl class="stats">
+    @for (s of stats(); track s.label) {
+      <div>
+        <dt>{{ s.label }}</dt>
+        <dd class="mono">{{ s.value }}</dd>
+      </div>
+    }
+  </dl>
+
+  <section aria-labelledby="an-issues">
+    <h3 id="an-issues">Things to check</h3>
+    @if (issues().length) {
+      <ul class="issues">
+        @for (i of issues(); track $index) {
+          <li [class]="'sev-' + i.severity">
+            <app-icon [name]="i.severity === 'info' ? 'info' : 'alert'" [size]="15" [stroke]="2" />
+            <span><span class="visually-hidden">{{ i.severity }}: </span>{{ i.message }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="clean"><app-icon name="check" [size]="15" [stroke]="2.2" /> Every record has the same fields and types. Nothing to fix.</p>
+    }
+  </section>
+
+  <section aria-labelledby="an-fields">
+    <div class="fields-head">
+      <h3 id="an-fields">Fields</h3>
+      <label class="search">
+        <app-icon name="search" [size]="14" />
+        <span class="visually-hidden">Filter fields</span>
+        <input class="input" type="search" placeholder="Filter fields" [value]="filter()" (input)="filter.set($any($event.target).value)" />
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Field</th>
+            <th scope="col">Type</th>
+            <th scope="col" class="num">Present</th>
+            <th scope="col" class="num">Nulls</th>
+            <th scope="col">Examples</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of fields(); track f.label) {
+            <tr>
+              <th scope="row" class="mono" [style.padding-left.px]="indent(f)">{{ f.label }}</th>
+              <td>{{ typeOf(f) }}</td>
+              <td class="num">
+                <span class="bar" aria-hidden="true"><span [style.width.%]="presence(f)"></span></span>
+                {{ presence(f) }}%
+              </td>
+              <td class="num">{{ f.nulls || '' }}</td>
+              <td class="ex mono">{{ samples(f) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="none">No fields match “{{ filter() }}”.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

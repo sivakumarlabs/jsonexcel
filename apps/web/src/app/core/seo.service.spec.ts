@@ -45,7 +45,8 @@ describe('SeoService', () => {
     await router.navigateByUrl('/');
     const ld = doc.querySelectorAll('script[type="application/ld+json"]');
     expect(ld).toHaveLength(1);
-    expect(JSON.parse(ld[0]!.textContent!)).toMatchObject({ '@type': 'WebApplication' });
+    const types = (JSON.parse(ld[0]!.textContent!) as { '@type': string }[]).map((d) => d['@type']);
+    expect(types).toEqual(['WebApplication', 'FAQPage']);
 
     await router.navigateByUrl('/json-formatter');
     expect(doc.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);

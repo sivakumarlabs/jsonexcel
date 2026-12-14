@@ -1,0 +1,162 @@
+@let status = store.status();
+@let preview = store.preview();
+
+<!-- Desktop and tablet: the live converter (mockup 01) -->
+<div class="card card-raised quick">
+  <div class="top">
+    <div class="segmented" role="tablist" aria-label="Input method">
+      <button
+        type="button"
+        role="tab"
+        id="qc-tab-paste"
+        aria-controls="qc-input"
+        [attr.aria-selected]="mode() === 'paste'"
+        [attr.tabindex]="mode() === 'paste' ? 0 : -1"
+        (click)="setMode('paste')"
+        (keydown)="onTabKey($event)"
+      >
+        Paste JSON
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="qc-tab-upload"
+        aria-controls="qc-input"
+        [attr.aria-selected]="mode() === 'upload'"
+        [attr.tabindex]="mode() === 'upload' ? 0 : -1"
+        (click)="setMode('upload')"
+        (keydown)="onTabKey($event)"
+      >
+        Upload file
+      </button>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm sample" (click)="sample()">Try a sample</button>
+
+    <div class="status" role="status" aria-live="polite">
+      @switch (status) {
+        @case ('valid') {
+          <span class="ok"><app-icon name="check" [size]="14" [stroke]="2.2" /> Valid JSON</span>
+          <span>{{ store.recordCount() }} records · {{ store.includedColumns() }} columns · {{ size() }}</span>
+        }
+        @case ('invalid') {
+          @if (firstError(); as e) {
+            <span class="bad"><app-icon name="alert" [size]="14" [stroke]="2" /> {{ e.title }}</span>
+            <span>Line {{ e.line }}, column {{ e.column }}</span>
+          }
+        }
+        @case ('checking') {
+          <span>Checking…</span>
+        }
+        @default {
+          <span>Paste JSON or choose a file</span>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="in-pane" id="qc-input" role="tabpanel" [attr.aria-labelledby]="mode() === 'paste' ? 'qc-tab-paste' : 'qc-tab-upload'">
+      @if (mode() === 'paste') {
+        <app-json-editor
+          [value]="store.text()"
+          [errorLines]="errorLines()"
+          [readonly]="tooBig()"
+          [compact]="true"
+          label="JSON input"
+          placeholder='[{"id": 1, "name": "Ada"}, {"id": 2, "name": "Linus"}]'
+          (valueChange)="store.setText($event)"
+        />
+      } @else {
+        <app-drop-zone [compact]="true" (file)="onFile($event)" />
+      }
+    </div>
+
+    <div class="out-pane">
+      @if (status === 'valid' && preview) {
+        <app-data-grid
+          [workbook]="preview.workbook"
+          [(selected)]="selectedSheet"
+          [showTypes]="false"
+          [showRowNumbers]="false"
+          [compact]="true"
+          [maxRows]="20"
+          label="Preview"
+        />
+        <p class="note">
+          @for (link of store.linkNotes(); track link.via) {
+            <span>Nested <code class="mono">{{ link.via }}</code> moved to sheet “{{ link.sheet }}”, linked by <code class="mono">{{ link.key }}</code>. </span>
+          } @empty {
+            <span>Showing the first rows. The download includes every row.</span>
+          }
+        </p>
+      } @else if (status === 'invalid' && firstError(); as e) {
+        <div class="placeholder">
+          <p class="alert alert-err"><strong>{{ e.title }}</strong> on line {{ e.line }}, column {{ e.column }}. {{ e.explanation }}</p>
+          <a routerLink="/" [queryParams]="{ app: 'edit' }">See every problem in the full converter</a>
+        </div>
+      } @else {
+        <div class="placeholder muted">
+          @if (status === 'checking') {
+            Preparing the preview…
+          } @else {
+            The table preview appears here.
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="opts">
+      <label>
+        Nested objects
+        <select class="select select-sm" [value]="nested()" (change)="setNested($any($event.target).value)">
+          <option value="flatten">Flatten (a.b.c)</option>
+          <option value="json">JSON text</option>
+        </select>
+      </label>
+      <label>
+        Arrays
+        <select class="select select-sm" [value]="arrays()" (change)="setArrays($any($event.target).value)">
+          <option value="sheet">Separate sheet</option>
+          <option value="rows">One row per item</option>
+          <option value="join">Join into one cell</option>
+          <option value="json">JSON text</option>
+        </select>
+      </label>
+      <a routerLink="/" [queryParams]="{ app: 'settings' }" class="all">All settings</a>
+    </div>
+    <div class="dl">
+      <button type="button" class="btn" [disabled]="status !== 'valid' || !!store.exporting()" (click)="download('csv')">
+        {{ store.exporting() === 'csv' ? 'Converting…' : 'Download CSV' }}
+      </button>
+      <button type="button" class="btn btn-primary" [disabled]="status !== 'valid' || !!store.exporting()" (click)="download('xlsx')">
+        <app-icon name="download" [size]="16" [stroke]="2" />
+        {{ store.exporting() === 'xlsx' ? 'Converting…' : 'Download Excel (.xlsx)' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+@if (store.problem(); as problem) {
+  <p class="alert alert-err problem" role="alert"><strong>Couldn't convert.</strong> {{ problem }}</p>
+}
+
+<p class="tip">
+  Tip: drop a .json file anywhere on this page, or press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste.
+  <a routerLink="/" [queryParams]="{ app: store.hasData() ? 'edit' : 'start' }">Open the full converter</a>
+</p>
+
+<!-- Phones: two big actions (mockup 13) -->
+<div class="card mobile">
+  <input #mPicker type="file" class="visually-hidden" tabindex="-1" aria-hidden="true" [accept]="accept" (change)="onMobilePick($event)" />
+  <button type="button" class="btn btn-primary btn-lg m-btn" (click)="openMobilePicker()">
+    <app-icon name="file" [size]="18" [stroke]="2" /> Choose a JSON file
+  </button>
+  <a class="btn btn-lg m-btn" routerLink="/" [queryParams]="{ app: 'start' }">Paste JSON</a>
+  @if (store.problem(); as problem) {
+    <p class="alert alert-err" role="alert"><strong>Couldn't open the file.</strong> {{ problem }}</p>
+  }
+  <p class="m-sample">or <button type="button" class="link" (click)="mobileSample()">try a sample file</button></p>
+</div>
+<p class="m-formats">.json · .jsonl → .xlsx · .csv</p>

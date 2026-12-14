@@ -1,0 +1,207 @@
+:host {
+  display: block;
+}
+
+.quick {
+  overflow: hidden;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--bd);
+  flex-wrap: wrap;
+}
+
+.sample {
+  margin-right: auto;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--tx2);
+}
+
+.status .ok,
+.status .bad {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.ok {
+  color: var(--ac);
+}
+
+.bad {
+  color: var(--err);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 300px;
+}
+
+.in-pane {
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--bd);
+}
+
+.out-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.out-pane app-data-grid {
+  flex: 1;
+}
+
+.note {
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px dashed var(--bd);
+  color: var(--tx2);
+  font-size: 12.5px;
+  flex: none;
+}
+
+.placeholder {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.placeholder .alert {
+  margin: 0;
+  text-align: left;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border-top: 1px solid var(--bd);
+  background: var(--bg2);
+  flex-wrap: wrap;
+}
+
+.opts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.opts label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tx2);
+}
+
+.all {
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dl {
+  display: flex;
+  gap: 8px;
+}
+
+.problem {
+  margin: 12px 0 0;
+}
+
+.tip {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--tx2);
+}
+
+.mobile,
+.m-formats {
+  display: none;
+}
+
+@media (max-width: 1023.98px) {
+  .body {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .in-pane {
+    height: 220px;
+    border-right: 0;
+    border-bottom: 1px solid var(--bd);
+  }
+
+  .out-pane {
+    height: 260px;
+  }
+}
+
+/* Phones (mockup 13): the editor card gives way to two clear actions. */
+@media (max-width: 767.98px) {
+  .quick,
+  .tip,
+  .problem {
+    display: none;
+  }
+
+  .mobile {
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .m-btn {
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .m-sample {
+    margin: 4px 0 0;
+    text-align: center;
+    font-size: 14px;
+    color: var(--tx2);
+  }
+
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ac);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  .m-formats {
+    display: block;
+    margin: 14px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--tx2);
+  }
+}

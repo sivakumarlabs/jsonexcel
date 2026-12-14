@@ -1,0 +1,57 @@
+@let current = sheet();
+<div class="tabs" [class.pills]="pills()" [class.sheet-tabs]="!pills()" role="tablist" [attr.aria-label]="label() + ' sheets'">
+  @for (s of workbook().sheets; track s.id; let i = $index) {
+    <button
+      type="button"
+      role="tab"
+      [id]="uid + '-tab-' + i"
+      [attr.aria-selected]="s.id === current?.id"
+      [attr.aria-controls]="uid + '-panel'"
+      [attr.tabindex]="s.id === current?.id ? 0 : -1"
+      (click)="select(s.id)"
+      (keydown)="onTabKey($event, i)"
+    >
+      {{ s.name }}<span class="count" [class.dot]="pills()">{{ s.totalRows }}</span>
+    </button>
+  }
+</div>
+
+@if (current) {
+  <div class="scroll" [id]="uid + '-panel'" role="tabpanel" tabindex="0" [attr.aria-label]="current.name + ' sheet preview'">
+    <table>
+      <thead>
+        <tr>
+          @if (showRowNumbers()) {
+            <th scope="col" class="rownum"><span class="visually-hidden">Row</span></th>
+          }
+          @for (col of current.columns; track col.id; let first = $first) {
+            <th scope="col" [class.num]="col.type === 'number' || col.type === 'decimal2' || col.type === 'integer'" [class.c0]="first">
+              <span class="h">{{ col.header }}</span>
+              @if (showTypes()) {
+                <span class="t">{{ typeLabel(col.type, col.kind) }}</span>
+              }
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody class="mono">
+        @for (row of rows(); track $index; let r = $index) {
+          <tr>
+            @if (showRowNumbers()) {
+              <td class="rownum">{{ r + 1 }}</td>
+            }
+            @for (cell of row; track $index; let c = $index) {
+              <td [class.num]="numeric(cell)" [class.empty]="cell === null || cell === ''" [class.c0]="c === 0">
+                {{ display(cell, current.columns[c]!.type) }}
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td class="none" [attr.colspan]="current.columns.length + 1">This sheet has no rows.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import type { PageSeo } from './core/seo.service';
 import { SITE } from './core/site';
 import type { StubData } from './pages/page-stub';
+import { FAQS } from './pages/home/home-content';
 
 const stub = () => import('./pages/page-stub').then((m) => m.PageStub);
 
@@ -34,6 +35,15 @@ export const routes: Routes = [
           operatingSystem: 'Any (runs in the browser)',
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           publisher: { '@type': 'Organization', name: SITE.publisher },
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: FAQS.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: { '@type': 'Answer', text: f.a },
+          })),
         },
       ],
     }),

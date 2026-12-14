@@ -1,0 +1,40 @@
+<div class="editor" [class.no-gutter]="!showGutter()">
+  @if (showGutter()) {
+    <div class="gutter-wrap" aria-hidden="true">
+      <div class="gutter" #gutter>
+        <pre class="numbers mono">{{ gutterText() }}</pre>
+        @for (line of markers(); track line) {
+          <span class="marker" [style.top]="'calc(' + (line - 1) + ' * var(--lh) + var(--pad-y))'"></span>
+        }
+      </div>
+    </div>
+  }
+  @if (readonly()) {
+    <pre
+      class="area mono readonly"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="label() + ' (read-only preview)'"
+      (scroll)="onScroll($event)"
+      >{{ excerpt() }}</pre
+    >
+  } @else {
+    <textarea
+      #area
+      class="area mono"
+      [value]="value()"
+      [attr.aria-label]="label()"
+      [attr.aria-describedby]="describedBy()"
+      [attr.aria-invalid]="markers().length > 0"
+      [placeholder]="placeholder()"
+      spellcheck="false"
+      autocapitalize="off"
+      autocomplete="off"
+      wrap="off"
+      (input)="onInput($event)"
+      (scroll)="onScroll($event)"
+      (click)="emitCursor()"
+      (keyup)="emitCursor()"
+    ></textarea>
+  }
+</div>

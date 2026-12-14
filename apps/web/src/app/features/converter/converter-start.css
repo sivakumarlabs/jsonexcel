@@ -1,0 +1,191 @@
+.page {
+  padding-top: 32px;
+  padding-bottom: 64px;
+}
+
+.crumbs {
+  font-size: 14px;
+  color: var(--tx2);
+}
+
+.crumbs a {
+  color: var(--tx2);
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  color: var(--tx);
+  text-decoration: underline;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin: 8px 0 28px;
+}
+
+h1 {
+  font-size: 36px;
+  letter-spacing: -0.02em;
+}
+
+.head .lead {
+  margin: 6px 0 0;
+  font-size: 16px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 32px;
+  align-items: start;
+}
+
+.main {
+  display: grid;
+  gap: 20px;
+}
+
+.main > .alert {
+  margin: 0;
+}
+
+.paste {
+  overflow: hidden;
+}
+
+.paste-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--bd);
+  font-size: 13px;
+}
+
+.paste-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.paste-box {
+  height: 260px;
+}
+
+.ok {
+  color: var(--ac);
+  font-weight: 600;
+}
+
+.bad {
+  color: var(--err);
+  font-weight: 600;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ac);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.samples h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  font-weight: 400;
+}
+
+.side {
+  display: grid;
+  gap: 20px;
+}
+
+.side-card {
+  padding: 22px 24px;
+}
+
+.side-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.ac {
+  color: var(--ac);
+}
+
+.side-card ul {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  color: var(--tx2);
+  font-size: 14px;
+}
+
+.keys dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 20px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.keys dt {
+  display: flex;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.keys dd {
+  margin: 0;
+  color: var(--tx2);
+}
+
+@media (max-width: 1023.98px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .keys {
+    display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .page {
+    padding-top: 20px;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  .head {
+    margin-bottom: 18px;
+  }
+}

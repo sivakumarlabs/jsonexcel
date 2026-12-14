@@ -1,0 +1,316 @@
+.page {
+  padding-top: 32px;
+  padding-bottom: 64px;
+}
+
+.crumbs {
+  font-size: 14px;
+  color: var(--tx2);
+}
+
+.crumbs a {
+  color: var(--tx2);
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  color: var(--tx);
+  text-decoration: underline;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 8px 0 28px;
+}
+
+h1 {
+  font-size: 32px;
+  letter-spacing: -0.02em;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.note {
+  margin: -12px 0 20px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 32px;
+  align-items: start;
+}
+
+.cols {
+  overflow: hidden;
+}
+
+.cols-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 24px;
+  flex-wrap: wrap;
+}
+
+.cols-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.cols-head p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search app-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--tx3);
+}
+
+.search .input {
+  width: 240px;
+  padding-left: 34px;
+}
+
+.sheet-tabs {
+  padding: 0 24px;
+}
+
+.sheet-opts {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--bd);
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tx2);
+}
+
+.field .input {
+  width: 200px;
+}
+
+.src {
+  margin-left: auto;
+  font-size: 12.5px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--bg2);
+  color: var(--tx);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--bd);
+  vertical-align: middle;
+}
+
+.h-handle {
+  width: 40px;
+}
+
+.h-check {
+  width: 40px;
+}
+
+tr.off td {
+  background: var(--bg2);
+}
+
+tr.off .jpath {
+  color: var(--tx2);
+}
+
+.handle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r4);
+  background: none;
+  color: var(--tx3);
+  cursor: grab;
+}
+
+.handle:hover,
+.handle:focus-visible {
+  background: var(--bg3);
+  color: var(--tx);
+}
+
+.jpath {
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+td .input {
+  width: 100%;
+  min-width: 160px;
+}
+
+.fixed {
+  font-size: 13.5px;
+}
+
+.none {
+  padding: 24px;
+  text-align: center;
+  color: var(--tx2);
+}
+
+.cols-foot {
+  margin: 0;
+  padding: 14px 24px;
+  font-size: 14px;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ac);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.side {
+  display: grid;
+  gap: 20px;
+}
+
+.group {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 18px 22px 20px;
+  min-width: 0;
+}
+
+legend {
+  padding: 0 6px;
+  margin-left: -6px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.radio,
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.radio input,
+.check input {
+  margin-top: 3px;
+}
+
+.radio small {
+  display: block;
+  color: var(--tx2);
+  font-size: 13px;
+}
+
+.inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--tx2);
+}
+
+.arr .mono {
+  color: var(--tx);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wide {
+  width: 100%;
+}
+
+.top {
+  margin-top: 2px;
+}
+
+.small {
+  margin: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 1023.98px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .page {
+    padding-top: 20px;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  .actions .btn {
+    flex: 1;
+  }
+
+  .search,
+  .search .input {
+    width: 100%;
+  }
+
+  .src {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,88 @@
+@if (store.result(); as r) {
+  <div class="container narrow page">
+    <app-stepper [current]="3" />
+
+    <section class="ready" aria-labelledby="ready-h">
+      <div class="tile" aria-hidden="true"><app-icon name="table" [size]="30" [stroke]="1.6" /></div>
+      <div class="ready-text">
+        <h1 id="ready-h">Your {{ r.kind === 'xlsx' ? 'Excel' : 'CSV' }} file is ready</h1>
+        <p><span class="mono">{{ r.fileName }}</span> · {{ summary() }}</p>
+      </div>
+      <div class="ready-actions">
+        <button type="button" class="btn btn-primary btn-lg" (click)="again()">
+          <app-icon name="download" [size]="17" [stroke]="2" /> Download {{ r.kind === 'xlsx' ? '.xlsx' : r.fileName.endsWith('.zip') ? '.zip' : '.csv' }}
+        </button>
+        <button type="button" class="btn btn-lg" [disabled]="!!store.exporting()" (click)="other()">
+          {{ store.exporting() ? 'Converting…' : otherLabel() }}
+        </button>
+      </div>
+    </section>
+    <p class="muted hint">Your download should start automatically. If it didn't, use the button above.</p>
+
+    <section aria-labelledby="inside-h">
+      <h2 id="inside-h">What's inside</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Sheet</th>
+              <th scope="col">Source path</th>
+              <th scope="col" class="num">Rows</th>
+              <th scope="col" class="num">Columns</th>
+              <th scope="col">Linked by</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of r.sheets; track s.id) {
+              <tr>
+                <th scope="row">{{ s.name }}</th>
+                <td class="mono">{{ s.source }}</td>
+                <td class="num">{{ s.rows.toLocaleString('en-US') }}</td>
+                <td class="num">{{ s.columns }}</td>
+                <td [class.mono]="!!s.linkedBy" [class.muted]="!s.linkedBy">{{ s.linkedBy ?? (s.main ? '(main sheet)' : 'none') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    @if (r.notes.length) {
+      <section aria-labelledby="notes-h">
+        <h2 id="notes-h">Notes from the conversion</h2>
+        <ul class="notes">
+          @for (n of r.notes; track $index) {
+            <li class="alert" [class.alert-warn]="n.severity === 'warning'">
+              <span class="sym" aria-hidden="true">{{ n.severity === 'warning' ? '!' : 'i' }}</span>
+              <span>
+                <span class="visually-hidden">{{ n.severity }}: </span>
+                @if (r.sheets.length > 1) {
+                  <strong>{{ n.sheetName }}:</strong>
+                }
+                {{ n.message }}
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section aria-labelledby="next-h">
+      <h2 id="next-h">Next</h2>
+      <div class="next">
+        <button type="button" class="card next-card" (click)="another()">
+          <span class="t">Convert another file</span>
+          <span class="d">Your settings are kept for this session.</span>
+        </button>
+        <a class="card next-card" routerLink="/" [queryParams]="{ app: 'settings' }">
+          <span class="t">Adjust settings</span>
+          <span class="d">Change columns, nesting or sheets.</span>
+        </a>
+        <button type="button" class="card next-card" (click)="copyTable()">
+          <span class="t">Copy as table</span>
+          <span class="d" role="status">{{ copied() ?? 'Paste straight into Google Sheets.' }}</span>
+        </button>
+      </div>
+    </section>
+  </div>
+}

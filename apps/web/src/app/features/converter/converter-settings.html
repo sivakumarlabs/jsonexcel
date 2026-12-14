@@ -1,0 +1,273 @@
+@let o = opts();
+@let analysis = store.analysis();
+
+<div class="container page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a routerLink="/" [queryParams]="{ app: 'edit' }" class="mono">{{ fileName() }}</a> / <span aria-current="page">Settings</span>
+  </nav>
+
+  <div class="head">
+    <h1>Conversion settings</h1>
+    <div class="actions">
+      <button type="button" class="btn" (click)="reset()">Reset to defaults</button>
+      <button type="button" class="btn" (click)="savePreset()">Save as preset</button>
+      <button type="button" class="btn btn-primary" (click)="apply()">Apply and preview</button>
+    </div>
+  </div>
+  <p class="visually-hidden" role="status" aria-live="polite">{{ announce() }}</p>
+  @if (presetNote(); as note) {
+    <p class="alert alert-ok note" role="status">{{ note }}</p>
+  }
+
+  <div class="layout">
+    <!-- Columns -->
+    <section class="card cols" aria-labelledby="cols-h">
+      <div class="cols-head">
+        <div>
+          <h2 id="cols-h">Columns</h2>
+          <p class="muted">Choose, reorder and rename. Drag the handle or use Alt + arrow keys.</p>
+        </div>
+        <label class="search">
+          <app-icon name="search" [size]="15" />
+          <span class="visually-hidden">Filter columns</span>
+          <input class="input" type="search" placeholder="Filter columns" [value]="filter()" (input)="filter.set($any($event.target).value)" />
+        </label>
+      </div>
+
+      @if (allSheets().length > 1) {
+        <div class="sheet-tabs" role="tablist" aria-label="Sheet">
+          @for (s of allSheets(); track s.id) {
+            <button type="button" role="tab" [attr.aria-selected]="s.id === sheet()?.id" (click)="selectedSheetId.set(s.id)">
+              {{ s.name }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (sheet(); as s) {
+        <div class="sheet-opts">
+          <label class="field">
+            Sheet name
+            <input class="input" [value]="s.name" maxlength="31" (change)="setSheetName(s, $any($event.target).value)" />
+          </label>
+          @if (allSheets().length > 1) {
+            <label class="check">
+              <input type="checkbox" [checked]="s.include" (change)="setSheetInclude(s, $any($event.target).checked)" />
+              Include this sheet
+            </label>
+          }
+          <span class="muted mono src">{{ s.id }}</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" class="h-handle"><span class="visually-hidden">Move</span></th>
+                <th scope="col" class="h-check">
+                  <input
+                    type="checkbox"
+                    [checked]="allIncluded()"
+                    [indeterminate]="someIncluded()"
+                    (change)="toggleAll(s)"
+                    aria-label="Include all columns"
+                  />
+                </th>
+                <th scope="col">JSON path</th>
+                <th scope="col">Column header</th>
+                <th scope="col">Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of columns(); track row.col.id) {
+                @let col = row.col;
+                <tr [class.off]="!col.include" (dragover)="onDragOver($event)" (drop)="onDrop($event, s, row.index)">
+                  <td>
+                    <button
+                      type="button"
+                      class="handle"
+                      draggable="true"
+                      [id]="handleId(col)"
+                      [attr.aria-label]="'Move ' + col.header + ', position ' + (row.index + 1) + ' of ' + s.columns.length + '. Alt plus up or down arrow.'"
+                      (dragstart)="onDragStart($event, row.index)"
+                      (keydown)="onHandleKey($event, s, row.index)"
+                    >
+                      <app-icon name="grip" [size]="16" />
+                    </button>
+                  </td>
+                  <td>
+                    <input
+                      type="checkbox"
+                      [checked]="col.include"
+                      (change)="setInclude(s, col, $any($event.target).checked)"
+                      [attr.aria-label]="'Include ' + col.source"
+                    />
+                  </td>
+                  <td class="mono jpath">{{ col.source }}</td>
+                  <td>
+                    @if (col.include) {
+                      <input
+                        class="input"
+                        [value]="col.header"
+                        [attr.aria-label]="'Header for ' + col.source"
+                        (change)="setHeader(s, col, $any($event.target).value)"
+                      />
+                    } @else {
+                      <span class="muted">Excluded</span>
+                    }
+                  </td>
+                  <td>
+                    @if (fixedType(col); as fixed) {
+                      <span class="muted fixed">{{ fixed }}</span>
+                    } @else {
+                      <select
+                        class="select"
+                        [value]="col.type"
+                        [disabled]="!col.include"
+                        [attr.aria-label]="'Type for ' + col.source"
+                        (change)="setType(s, col, $any($event.target).value)"
+                      >
+                        @for (t of types; track t.value) {
+                          <option [value]="t.value">{{ t.label }}</option>
+                        }
+                      </select>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="none">No columns match “{{ filter() }}”.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="cols-foot muted">
+          {{ columns().length }} of {{ s.columns.length }} columns shown · {{ included() }} included
+          @if (filter()) {
+            · <button type="button" class="link" (click)="filter.set('')">Show all {{ s.columns.length }}</button>
+          }
+        </p>
+      }
+    </section>
+
+    <!-- Options -->
+    <div class="side">
+      @if (analysis) {
+        <fieldset class="card group">
+          <legend>Rows come from</legend>
+          <label class="visually-hidden" for="rows-from">Array that becomes the main sheet</label>
+          <select id="rows-from" class="select mono wide" [value]="tableValue()" (change)="setTable($any($event.target).value)">
+            @for (c of analysis.candidates; track c.label) {
+              <option [value]="json(c.path)">{{ c.label }} ({{ c.length }} {{ c.kind === 'array' ? 'items' : 'row' }})</option>
+            }
+          </select>
+          <label class="check top">
+            <input type="checkbox" [checked]="o.includeOtherData" (change)="store.setOption('includeOtherData', $any($event.target).checked)" />
+            Put the rest of the document on extra sheets
+          </label>
+        </fieldset>
+      }
+
+      <fieldset class="card group">
+        <legend>Nested objects</legend>
+        <label class="radio">
+          <input type="radio" name="nested" value="flatten" [checked]="o.nested === 'flatten'" (change)="store.setOption('nestedObjects', 'flatten')" />
+          <span>Flatten into columns <small class="mono">customer{{ o.separator }}address{{ o.separator }}city</small></span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="nested" value="json" [checked]="o.nested === 'json'" (change)="store.setOption('nestedObjects', 'json')" />
+          <span>Keep as JSON text in one cell</span>
+        </label>
+        <label class="inline">
+          Separator
+          <select class="select select-sm" [value]="o.separator" (change)="store.setOption('separator', $any($event.target).value)">
+            <option value=".">.</option>
+            <option value="_">_</option>
+            <option value="/">/</option>
+            <option value=" ">space</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <fieldset class="card group">
+        <legend>Arrays of objects</legend>
+        <label class="radio">
+          <input type="radio" name="objarr" [checked]="o.objectArrays === 'sheet'" (change)="store.setOption('objectArrays', 'sheet')" />
+          <span>Separate sheet, linked by key <small>Best for reports and pivot tables</small></span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="objarr" [checked]="o.objectArrays === 'rows'" (change)="store.setOption('objectArrays', 'rows')" />
+          <span>One row per item <small>Parent values repeat on each row</small></span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="objarr" [checked]="o.objectArrays === 'join'" (change)="store.setOption('objectArrays', 'join')" />
+          <span>Join into one cell</span>
+        </label>
+      </fieldset>
+
+      <fieldset class="card group">
+        <legend>Arrays of values</legend>
+        <label class="inline">
+          <span>Lists like <span class="mono">tags</span></span>
+          <select class="select select-sm" [value]="o.primitiveArrays" (change)="store.setOption('primitiveArrays', $any($event.target).value)">
+            <option value="join">Join into one cell</option>
+            <option value="columns">One column per item</option>
+            <option value="sheet">Separate sheet</option>
+            <option value="json">JSON text</option>
+          </select>
+        </label>
+        <label class="inline">
+          Join with
+          <select class="select select-sm" [value]="o.joinSeparator" (change)="store.setOption('joinSeparator', $any($event.target).value)">
+            <option value="; ">semicolon ( ; )</option>
+            <option value=", ">comma ( , )</option>
+            <option value=" | ">pipe ( | )</option>
+            <option value="&#10;">new line</option>
+          </select>
+        </label>
+      </fieldset>
+
+      @if (arrays().length) {
+        <fieldset class="card group">
+          <legend>Each array</legend>
+          @for (a of arrays(); track a.id) {
+            <label class="inline arr">
+              <span class="mono">{{ a.source }}</span>
+              <select class="select select-sm" [value]="a.strategy" (change)="setArray(a.id, $any($event.target).value)">
+                @for (s of a.allowed; track s) {
+                  <option [value]="s">{{ arrayLabels[s] }}</option>
+                }
+              </select>
+            </label>
+          }
+        </fieldset>
+      }
+
+      <fieldset class="card group">
+        <legend>Excel output</legend>
+        <label class="check">
+          <input type="checkbox" [checked]="store.output().header" (change)="store.setOutput({ header: $any($event.target).checked })" />
+          Bold, frozen header row
+        </label>
+        <label class="check">
+          <input type="checkbox" [checked]="store.output().autoFit" (change)="store.setOutput({ autoFit: $any($event.target).checked })" />
+          Auto-fit column widths
+        </label>
+        <label class="check">
+          <input type="checkbox" [checked]="o.convertDates" (change)="store.setOption('convertDates', $any($event.target).checked)" />
+          Convert ISO dates to Excel dates
+        </label>
+        <label class="inline">
+          Null values
+          <select class="select select-sm" [value]="o.nullHandling" (change)="store.setOption('nullHandling', $any($event.target).value)">
+            <option value="empty">Empty cell</option>
+            <option value="text">The word null</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <p class="muted small">Presets are saved in this browser only. Nothing is sent to a server.</p>
+    </div>
+  </div>
+</div>

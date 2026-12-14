@@ -172,3 +172,8 @@ svg {
     scroll-behavior: auto !important;
   }
 }
+
+/* Headings and regions focused by script (to announce a new screen) need no ring. */
+[tabindex='-1']:focus {
+  outline: none;
+}

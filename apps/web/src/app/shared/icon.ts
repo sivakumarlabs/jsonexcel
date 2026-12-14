@@ -17,7 +17,14 @@ export type IconName =
   | 'chevron-right'
   | 'alert'
   | 'info'
-  | 'table';
+  | 'table'
+  | 'file'
+  | 'grip'
+  | 'arrow-up'
+  | 'arrow-down'
+  | 'chevron-down'
+  | 'clipboard'
+  | 'braces';
 
 /**
  * Lucide-style 1.8px stroke icons. Decorative by default (aria-hidden):
@@ -104,6 +111,30 @@ export type IconName =
         @case ('table') {
           <rect x="3" y="4" width="18" height="16" rx="2" />
           <path d="M3 10h18M3 15h18M9 4v16" />
+        }
+        @case ('file') {
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+          <path d="M14 3v5h5" />
+        }
+        @case ('grip') {
+          <circle cx="9" cy="6" r="1" /><circle cx="15" cy="6" r="1" /><circle cx="9" cy="12" r="1" />
+          <circle cx="15" cy="12" r="1" /><circle cx="9" cy="18" r="1" /><circle cx="15" cy="18" r="1" />
+        }
+        @case ('arrow-up') {
+          <path d="M12 19V5M5 12l7-7 7 7" />
+        }
+        @case ('arrow-down') {
+          <path d="M12 5v14M19 12l-7 7-7-7" />
+        }
+        @case ('chevron-down') {
+          <path d="m6 9 6 6 6-6" />
+        }
+        @case ('clipboard') {
+          <rect x="8" y="2" width="8" height="4" rx="1" />
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+        }
+        @case ('braces') {
+          <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" />
         }
       }
     </svg>

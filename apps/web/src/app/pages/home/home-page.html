@@ -1,16 +1,173 @@
-<section class="hero" aria-labelledby="hero-h">
-  <div class="container hero-inner">
-    <p class="privacy-note">
-      <app-icon name="lock" [size]="15" [stroke]="2" />
-      Runs 100% in your browser. Files are never uploaded.
-    </p>
-    <h1 id="hero-h">Convert JSON to Excel, privately and instantly.</h1>
-    <p class="lead">
-      Paste or drop JSON and get a clean .xlsx or .csv in seconds. Nested objects, arrays and multiple sheets are
-      handled for you, and nothing ever leaves your device.
-    </p>
-    <div class="card card-raised converter-slot">
-      <p class="muted">The converter is being built here next.</p>
+<input #picker type="file" class="visually-hidden" tabindex="-1" aria-hidden="true" [accept]="accept" (change)="onPick($event)" />
+
+@if (step(); as s) {
+  <app-converter-workspace [step]="s" />
+} @else {
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="container hero-inner">
+      <p class="privacy-note">
+        <app-icon name="lock" [size]="15" [stroke]="2" />
+        <span class="long">Runs 100% in your browser. Files are never uploaded.</span>
+        <span class="short">Runs in your browser. Never uploaded.</span>
+      </p>
+      <h1 id="hero-h">Convert JSON to Excel, privately and instantly.</h1>
+      <p class="lead">
+        <span class="long">Paste or drop JSON and get a clean .xlsx or .csv in seconds. Nested objects, arrays and multiple sheets are
+        handled for you, and nothing ever leaves your device.</span>
+        <span class="short">Nested objects, arrays and multiple sheets handled for you.</span>
+      </p>
+      <app-quick-converter />
     </div>
-  </div>
-</section>
+  </section>
+
+  <section class="formats" aria-label="Supported formats">
+    <div class="container formats-inner">
+      <span class="strong">Reads</span>
+      <span class="chip mono">.json</span>
+      <span class="chip mono">.jsonl / NDJSON</span>
+      <span class="chip mono">pasted text</span>
+      <span class="strong writes">Writes</span>
+      <span class="chip mono">.xlsx</span>
+      <span class="chip mono">.csv</span>
+      <span class="works">Works in Excel, Google Sheets, Numbers and LibreOffice</span>
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="feat-h">
+    <h2 id="feat-h">Built for real-world JSON<span class="long">, not just flat arrays</span></h2>
+    <p class="sub">API responses are nested and messy. JsonExcel turns them into spreadsheets people can actually read.</p>
+    <div class="features">
+      <div class="feature">
+        <h3>Nested objects, flattened</h3>
+        <p><span class="mono">customer.address.city</span> becomes its own column. Choose dot, underscore or slash naming.</p>
+      </div>
+      <div class="feature">
+        <h3>Arrays to rows or sheets</h3>
+        <p>Expand child arrays into a linked sheet, one row per item, or a single joined cell.</p>
+      </div>
+      <div class="feature">
+        <h3>Pick and rename columns</h3>
+        <p>Reorder, hide and rename columns before export. Headers come out the way your report needs them.</p>
+      </div>
+      <div class="feature">
+        <h3>Validates as you type</h3>
+        <p>Broken JSON is caught with the exact line, column and a plain-English explanation.</p>
+      </div>
+      <div class="feature">
+        <h3>Large files stay smooth</h3>
+        <p>Parsing runs in a background worker, so the page stays responsive while big files convert.</p>
+      </div>
+      <div class="feature">
+        <h3>Understands your data</h3>
+        <p>See every field, how often it's missing and where types are mixed, before anything reaches Excel.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="privacy-h">
+    <div class="privacy">
+      <div>
+        <p class="eyebrow">Privacy by architecture</p>
+        <h2 id="privacy-h">Your JSON never leaves your device</h2>
+        <p class="sub">
+          There is no upload server to trust, because there is no upload. Parsing, conversion and file generation all happen
+          inside your browser tab.
+        </p>
+        <ul class="checks">
+          <li><app-icon name="check" [size]="16" [stroke]="2.2" /> No file uploads, no storage, no accounts</li>
+          <li><app-icon name="check" [size]="16" [stroke]="2.2" /> No cookies and no tracking of what you convert</li>
+          <li><app-icon name="check" [size]="16" [stroke]="2.2" /> Open-source code you can read and audit</li>
+        </ul>
+        <a routerLink="/privacy" class="more">How we protect your data</a>
+      </div>
+      <div class="card proof">
+        <h3>Don't take our word for it</h3>
+        <ol>
+          <li>Open your browser's DevTools and select the Network tab.</li>
+          <li>Convert any JSON file on this page.</li>
+          <li>You'll see no requests carrying your data.</li>
+        </ol>
+        <p class="net mono"><span class="muted">Network · Fetch/XHR</span><br /><span class="ok">0 requests</span> · 0 B transferred</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="how">
+      <li>
+        <span class="n mono">01</span>
+        <h3>Add your JSON</h3>
+        <p>Paste it, drop a file or open one from your computer. It's validated instantly.</p>
+      </li>
+      <li>
+        <span class="n mono">02</span>
+        <h3>Review the table</h3>
+        <p>See exactly how rows, columns and sheets will look. Adjust columns and nesting if needed.</p>
+      </li>
+      <li>
+        <span class="n mono">03</span>
+        <h3>Download</h3>
+        <p>Get .xlsx or .csv, generated on your device and saved straight to your downloads.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="container section" aria-labelledby="tools-h">
+    <div class="row-head">
+      <h2 id="tools-h">More JSON tools</h2>
+      <a routerLink="/tools" class="desk">See all tools</a>
+    </div>
+    <ul class="tools">
+      <li>
+        <a routerLink="/json-formatter"><span class="glyph mono" aria-hidden="true">{{ '{ }' }}</span><strong>JSON Formatter</strong><span class="d">Pretty print or minify.</span><app-icon name="chevron-right" class="chev" /></a>
+      </li>
+      <li>
+        <a routerLink="/json-validator"><span class="glyph mono" aria-hidden="true">✓</span><strong>JSON Validator</strong><span class="d">Find errors by line and column.</span><app-icon name="chevron-right" class="chev" /></a>
+      </li>
+      <li>
+        <a routerLink="/json-viewer"><span class="glyph mono" aria-hidden="true">├─</span><strong>JSON Viewer</strong><span class="d">Explore as a searchable tree.</span><app-icon name="chevron-right" class="chev" /></a>
+      </li>
+      <li>
+        <a routerLink="/json-to-csv"><span class="glyph mono" aria-hidden="true">,,,</span><strong>JSON to CSV</strong><span class="d">Flat CSV from any JSON array.</span><app-icon name="chevron-right" class="chev" /></a>
+      </li>
+      <li class="mob-only">
+        <a routerLink="/tools" class="all"><strong>All tools</strong><app-icon name="chevron-right" class="chev" /></a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="container section uses-sec" aria-labelledby="uses-h">
+    <h2 id="uses-h">What people use it for</h2>
+    <div class="uses">
+      <div>
+        <h3>API responses into reports</h3>
+        <p>Turn a REST or GraphQL response into a sheet your manager can filter.</p>
+      </div>
+      <div>
+        <h3>QA test data review</h3>
+        <p>Compare expected and actual payloads side by side in Excel.</p>
+      </div>
+      <div>
+        <h3>Exports from SaaS tools</h3>
+        <p>JSON exports from shops, payment and database tools become clean tables.</p>
+      </div>
+      <div>
+        <h3>Learning JSON</h3>
+        <p>See how nested structures map to rows and columns.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section faq-sec" aria-labelledby="faq-h">
+    <h2 id="faq-h"><span class="long">Frequently asked questions</span><span class="short">FAQ</span></h2>
+    <div class="faq">
+      @for (item of faqs; track item.q; let first = $first) {
+        <details [open]="first">
+          <summary>{{ item.q }}</summary>
+          <p>{{ item.a }}</p>
+        </details>
+      }
+    </div>
+  </section>
+}
