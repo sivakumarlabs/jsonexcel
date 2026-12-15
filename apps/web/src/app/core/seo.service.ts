@@ -49,8 +49,14 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:title', content: seo.title });
     this.meta.updateTag({ property: 'og:description', content: seo.description });
     this.meta.updateTag({ property: 'og:url', content: url });
-    // TODO(launch): add og:image once a 1200×630 share image exists.
-    this.meta.updateTag({ name: 'twitter:card', content: 'summary' });
+    this.meta.updateTag({ property: 'og:image', content: `${SITE.url}${SITE.shareImage.path}` });
+    this.meta.updateTag({ property: 'og:image:width', content: String(SITE.shareImage.width) });
+    this.meta.updateTag({ property: 'og:image:height', content: String(SITE.shareImage.height) });
+    this.meta.updateTag({ property: 'og:image:alt', content: SITE.shareImage.alt });
+    this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
+    this.meta.updateTag({ name: 'twitter:title', content: seo.title });
+    this.meta.updateTag({ name: 'twitter:description', content: seo.description });
+    this.meta.updateTag({ name: 'twitter:image', content: `${SITE.url}${SITE.shareImage.path}` });
     this.setCanonical(url);
     this.setJsonLd(seo.jsonLd);
   }

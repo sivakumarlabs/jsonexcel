@@ -66,6 +66,11 @@
       You don't have to trust a policy. Open DevTools, watch the Network tab and convert a file: no request carries
       your data. The full source is on GitHub under the MIT license.
     </p>
+    <p>
+      The site also sends your browser a Content-Security-Policy that only allows connections back to jsonexcel.com.
+      Even if a bug tried to send your data somewhere else, the browser would block it. You can read the policy in
+      DevTools, in the response headers of any page.
+    </p>
     <div class="actions">
       <a class="btn" [href]="github" target="_blank" rel="noopener">View source on GitHub</a>
       <a class="btn btn-primary" routerLink="/">Try the converter</a>

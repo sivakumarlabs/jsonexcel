@@ -36,6 +36,8 @@ describe('SeoService', () => {
     expect(doc.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('line and column');
     expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://jsonexcel.com/json-validator');
     expect(doc.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe('https://jsonexcel.com/json-validator');
+    expect(doc.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe('https://jsonexcel.com/og-image.png');
+    expect(doc.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe('summary_large_image');
     expect(doc.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index, follow');
   });
 

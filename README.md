@@ -8,7 +8,7 @@ Convert, explore, validate and transform JSON into Excel — privately, instantl
 
 Every tool runs inside the browser tab. There is no upload endpoint, no database and no server-side processing. Parsing and conversion run in a Web Worker using an engine with no DOM and no network access, and generated files are saved straight from browser memory. You can confirm it in your browser's DevTools: converting a file makes no requests that carry your data.
 
-A Content-Security-Policy that limits network access to the site itself is planned before launch.
+The site also sends a Content-Security-Policy (`connect-src 'self'`, generated at build time by `scripts/build-headers.mjs`), so the browser itself refuses any connection to another origin.
 
 ## Repository layout
 
