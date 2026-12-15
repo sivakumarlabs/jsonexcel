@@ -21,7 +21,7 @@ npm run typecheck                      # all workspaces, incl. the worker tsconf
 npm run licenses                       # licence gate for every installed package
 npm test -w @jsonexcel/engine          # engine only
 cd apps/web && npx ng serve            # dev server on http://localhost:4200
-cd apps/web && npx ng build            # static prerender to apps/web/dist/web/browser
+npm run build                          # static prerender to apps/web/dist/web/browser + sitemap.xml
 ```
 
 - Node on this machine is 22.14, hence **Angular 21** (not 22), TypeScript ~5.9 and Vitest 4. Don't upgrade Angular unless the user upgrades Node and asks.
@@ -46,6 +46,7 @@ cd apps/web && npx ng build            # static prerender to apps/web/dist/web/b
 - **Engine runs in a Web Worker.** The parsed document stays in the worker; the page gets analysis, preview rows (max 100 per sheet) and finished file bytes (transferred). Falls back to an in-page engine if workers are unavailable. Add new engine operations to `EngineOps` in `session.ts` and handle them in `EngineSession.handle`.
 - **Converter = states of `/`**, not separate URLs: `?app=start|edit|settings|done` (screens 02–05). `/json-to-excel`, `/json-explorer`, `/about` are 301s in `public/_redirects` (Cloudflare Pages).
 - **Hydration:** prerendered HTML is always the plain page. Anything that differs in the browser (converter states, samples, engine calls) must start after `afterNextRender`, or hydration breaks. The hero sample loads only in the browser and never on `?app=` URLs.
+- **Sitemap:** `scripts/build-sitemap.mjs` writes `sitemap.xml` after the build from each prerendered page's canonical link (noindex pages skipped) and fails on a canonical that doesn't match its path. Always build with `npm run build`, not bare `ng build`. `robots.txt` is in `apps/web/public`.
 - **SEO:** each route sets `data.seo` (unique title ≤70 chars, description 70–160, canonical path, optional JSON-LD). Add every new page to `app.routes.server.ts` as Prerender. A test enforces uniqueness and lengths.
 - `ConversionConfig` is plain JSON (options, `arrayStrategies`, per-sheet column overrides); presets save only general options to `localStorage` (`jx-preset`).
 - Size limits: editor goes read-only above 5 MB, warning above 50 MB, refused above 300 MB. Excel caps (1,048,576 rows) are reported, never silently hit.
@@ -61,4 +62,4 @@ cd apps/web && npx ng build            # static prerender to apps/web/dist/web/b
 
 ## Status
 
-Done: engine, app shell, converter screens 01–05 and 13–14 with the Analysis tab (JSON Intelligence), Formatter, Validator (07), Viewer (06), JSON to CSV (10), Tools directory (09) and About and Privacy (11): every launch page is real, no stubs. Next: sitemap, robots.txt, og:image, CSP, privacy-safe analytics adapter, Cloudflare Pages staging. Deferred: CodeMirror editor, "Open in Viewer" from the converter, mobile Tree tab (reuse `JsonTree`), results feedback buttons, offline/PWA.
+Done: engine, app shell, converter screens 01–05 and 13–14 with the Analysis tab (JSON Intelligence), Formatter, Validator (07), Viewer (06), JSON to CSV (10), Tools directory (09) and About and Privacy (11): every launch page is real, no stubs; sitemap.xml and robots.txt. Next: og:image, CSP, privacy-safe analytics adapter, Cloudflare Pages staging. Deferred: CodeMirror editor, "Open in Viewer" from the converter, mobile Tree tab (reuse `JsonTree`), results feedback buttons, offline/PWA.

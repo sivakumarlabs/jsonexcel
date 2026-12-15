@@ -8,9 +8,10 @@
     "apps/*"
   ],
   "scripts": {
-    "test": "npm run test --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present && node --test scripts/build-sitemap.test.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "licenses": "node scripts/check-licenses.mjs"
+    "licenses": "node scripts/check-licenses.mjs",
+    "build": "npm run build -w @jsonexcel/web"
   },
   "engines": {
     "node": ">=22.12.0"

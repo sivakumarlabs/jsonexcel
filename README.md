@@ -44,10 +44,10 @@ npm install
 npm test            # all workspaces
 npm run typecheck
 npm run licenses
+npm run build       # static site + sitemap.xml in apps/web/dist/web/browser
 
 cd apps/web
 npx ng serve        # http://localhost:4200
-npx ng build        # static site in apps/web/dist/web/browser
 ```
 
 Write sample workbooks for checking in Excel, LibreOffice or Numbers:
