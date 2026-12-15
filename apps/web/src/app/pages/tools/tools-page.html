@@ -1,0 +1,66 @@
+<div class="container page">
+  <h1>JSON tools</h1>
+  <p class="intro">Every tool runs entirely in your browser. No sign-up, no uploads, no limits on how often you use them.</p>
+
+  <div class="filters">
+    <div class="search" role="search">
+      <app-icon name="search" [size]="18" />
+      <input
+        type="search"
+        aria-label="Search tools"
+        placeholder="Search tools, e.g. csv"
+        autocomplete="off"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+    </div>
+    <div class="chips" role="group" aria-label="Category">
+      <button type="button" class="chip" [attr.aria-pressed]="category() === null" (click)="category.set(null)">All</button>
+      @for (c of categories; track c.id) {
+        <button type="button" class="chip" [attr.aria-pressed]="category() === c.id" (click)="category.set(c.id)">
+          {{ c.label }}
+        </button>
+      }
+    </div>
+  </div>
+  <p class="visually-hidden" role="status">{{ count() }} {{ count() === 1 ? 'tool' : 'tools' }} shown</p>
+
+  @for (s of sections(); track s.id) {
+    <section class="group" [attr.aria-labelledby]="'cat-' + s.id">
+      <h2 class="label" [id]="'cat-' + s.id">{{ s.label }}</h2>
+      <ul class="grid">
+        @for (t of s.tools; track t.name) {
+          <li>
+            @if (t.path) {
+              <a class="tool" [routerLink]="t.path">
+                <span class="top">
+                  <span class="name">{{ t.name }}</span>
+                  <span class="badge badge-ok">{{ statusLabel[t.status] }}</span>
+                </span>
+                <span class="sum">{{ t.summary }}</span>
+              </a>
+            } @else {
+              <div class="tool later">
+                <span class="top">
+                  <span class="name">{{ t.name }}</span>
+                  <span class="badge">{{ statusLabel[t.status] }}</span>
+                </span>
+                <span class="sum">{{ t.summary }}</span>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <p class="none">No tools match “{{ query() }}”. Try another word, or ask for it below.</p>
+  }
+
+  <aside class="request">
+    <div>
+      <h2>Missing a tool you need?</h2>
+      <p>Tell us what you work with. Requests decide what we build next.</p>
+    </div>
+    <a class="btn" [href]="requestUrl" target="_blank" rel="noopener">Request a tool on GitHub</a>
+  </aside>
+</div>

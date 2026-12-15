@@ -1,18 +1,16 @@
 import { Routes } from '@angular/router';
 import type { PageSeo } from './core/seo.service';
 import { SITE } from './core/site';
-import type { StubData } from './pages/page-stub';
 import { FAQS } from './pages/home/home-content';
 import { FORMATTER_GUIDE } from './pages/formatter/formatter-content';
 import { VALIDATOR_GUIDE } from './pages/validator/validator-content';
 import { VIEWER_GUIDE } from './pages/viewer/viewer-content';
 import { JSON_TO_CSV_GUIDE } from './pages/json-to-csv/json-to-csv-content';
+import { TOOLS } from './pages/tools/tools-content';
 import { breadcrumbJsonLd, faqJsonLd } from './shared/faq-json-ld';
 
-const stub = () => import('./pages/page-stub').then((m) => m.PageStub);
-
-function page(seo: PageSeo, stubData?: StubData) {
-  return stubData ? { seo, stub: stubData } : { seo };
+function page(seo: PageSeo) {
+  return { seo };
 }
 
 /**
@@ -98,37 +96,36 @@ export const routes: Routes = [
   },
   {
     path: 'tools',
-    loadComponent: stub,
-    data: page(
-      {
-        title: 'Free JSON Tools – Convert, Format, Validate, View | JsonExcel',
-        description:
-          'Every JsonExcel tool runs entirely in your browser: JSON to Excel, JSON to CSV, formatter, validator and viewer. No sign-up and no uploads.',
-        path: '/tools',
-      },
-      {
-        heading: 'JSON tools',
-        intro:
-          'Every tool runs entirely in your browser. No sign-up, no uploads, no limits on how often you use them.',
-      },
-    ),
+    loadComponent: () => import('./pages/tools/tools-page').then((m) => m.ToolsPage),
+    data: page({
+      title: 'Free JSON Tools – Convert, Format, Validate, View | JsonExcel',
+      description:
+        'Every JsonExcel tool runs entirely in your browser: JSON to Excel, JSON to CSV, formatter, validator and viewer. No sign-up and no uploads.',
+      path: '/tools',
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: 'JsonExcel tools',
+          itemListElement: TOOLS.filter((t) => t.path).map((t, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: t.name,
+            url: `${SITE.url}${t.path}`,
+          })),
+        },
+      ],
+    }),
   },
   {
     path: 'privacy',
-    loadComponent: stub,
-    data: page(
-      {
-        title: 'About and Privacy – Your Data Stays on Your Device | JsonExcel',
-        description:
-          'JsonExcel converts JSON inside your browser tab. There is no upload server, no accounts and no tracking cookies. Here is how to verify it yourself.',
-        path: '/privacy',
-      },
-      {
-        heading: "Your data stays on your device. That's the whole design.",
-        intro:
-          'Every tool here runs inside your browser, so there is nothing for us to see, store or lose.',
-      },
-    ),
+    loadComponent: () => import('./pages/privacy/privacy-page').then((m) => m.PrivacyPage),
+    data: page({
+      title: 'About and Privacy – Your Data Stays on Your Device | JsonExcel',
+      description:
+        'JsonExcel converts JSON inside your browser tab. There is no upload server, no accounts and no tracking cookies. Here is how to verify it yourself.',
+      path: '/privacy',
+    }),
   },
   {
     path: '**',

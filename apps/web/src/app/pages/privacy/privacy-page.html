@@ -1,0 +1,89 @@
+<article class="container page">
+  <p class="eyebrow">About and privacy</p>
+  <h1>Your data stays on your device. That's the whole design.</h1>
+  <p class="lead-in">
+    JsonExcel exists because pasting company data into random online converters shouldn't be the only option.
+    Every tool here runs inside your browser, so there is nothing for us to see, store or lose.
+  </p>
+
+  <section class="flow" aria-labelledby="flow-h">
+    <h2 id="flow-h">Where your data goes when you convert</h2>
+    <ol class="steps">
+      <li>
+        <span class="step-label">1 · Your computer</span>
+        You choose a file or paste JSON
+      </li>
+      <li class="here">
+        <span class="step-label">2 · This browser tab</span>
+        Parsed and converted by a background worker in memory
+      </li>
+      <li>
+        <span class="step-label">3 · Your downloads</span>
+        The .xlsx is saved straight to disk
+      </li>
+    </ol>
+    <p class="never">
+      <app-icon name="close" [size]="16" [stroke]="2.2" />
+      <span><strong>jsonexcel.com servers</strong> only deliver the app's code. They never receive your files or content.</span>
+    </p>
+  </section>
+
+  <section aria-labelledby="collect-h">
+    <h2 id="collect-h">What we collect, and what we don't</h2>
+    <div class="cols">
+      <div class="box">
+        <h3>Never collected</h3>
+        <ul>
+          <li>Your files or pasted JSON</li>
+          <li>File names, column names or values</li>
+          <li>Accounts, emails or passwords</li>
+          <li>Advertising or cross-site tracking cookies</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Collected today: nothing</h3>
+        <p>
+          JsonExcel has no analytics yet. If we add them, they will be cookie-free, store no IP addresses and only
+          count:
+        </p>
+        <ul>
+          <li>Page views and referring site</li>
+          <li>Which tool was used (e.g. “converted to xlsx”)</li>
+          <li>Rough file size bucket, to tune performance</li>
+        </ul>
+        <p>This page will be updated before that happens.</p>
+      </div>
+    </div>
+    <p class="small">
+      Your browser keeps two settings for you in its local storage: your light or dark theme, and any converter
+      options you save as a preset. They never leave your device.
+    </p>
+  </section>
+
+  <section aria-labelledby="verify-h">
+    <h2 id="verify-h">Verify it yourself</h2>
+    <p>
+      You don't have to trust a policy. Open DevTools, watch the Network tab and convert a file: no request carries
+      your data. The full source is on GitHub under the MIT license.
+    </p>
+    <div class="actions">
+      <a class="btn" [href]="github" target="_blank" rel="noopener">View source on GitHub</a>
+      <a class="btn btn-primary" routerLink="/">Try the converter</a>
+    </div>
+  </section>
+
+  <section class="ruled" aria-labelledby="who-h">
+    <h2 id="who-h">Who builds JsonExcel</h2>
+    <p>JsonExcel is an independent product from {{ publisher }}. There are no ads and no data to sell.</p>
+    <p>
+      The core tools will always be free. If we add paid features later, such as batch conversion or saved
+      templates, they will follow the same rule: your data stays on your device.
+    </p>
+  </section>
+
+  <section class="ruled" aria-labelledby="contact-h">
+    <h2 id="contact-h" class="h3">Contact</h2>
+    <p>Bugs, feature ideas and questions: <a [href]="issues" target="_blank" rel="noopener">GitHub issues</a>.</p>
+    <p class="small">Privacy policy last updated {{ updated }}</p>
+  </section>
+</article>
