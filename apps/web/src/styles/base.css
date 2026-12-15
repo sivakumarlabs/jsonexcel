@@ -106,6 +106,14 @@ svg {
   padding-right: var(--gutter);
 }
 
+/* Tool workspaces (mockups 06–08) use the full window, with the page gutter. */
+.container-wide {
+  max-width: 1840px;
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
 .lead {
   font-size: 18px;
   line-height: 1.55;

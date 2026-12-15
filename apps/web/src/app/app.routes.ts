@@ -5,6 +5,7 @@ import type { StubData } from './pages/page-stub';
 import { FAQS } from './pages/home/home-content';
 import { FORMATTER_GUIDE } from './pages/formatter/formatter-content';
 import { VALIDATOR_GUIDE } from './pages/validator/validator-content';
+import { VIEWER_GUIDE } from './pages/viewer/viewer-content';
 import { faqJsonLd } from './shared/faq-json-ld';
 
 const stub = () => import('./pages/page-stub').then((m) => m.PageStub);
@@ -84,19 +85,14 @@ export const routes: Routes = [
   },
   {
     path: 'json-viewer',
-    loadComponent: stub,
-    data: page(
-      {
-        title: 'JSON Viewer – Explore JSON as a Searchable Tree | JsonExcel',
-        description:
-          'Explore any JSON as a collapsible tree. Search keys and values, and copy paths as JSONPath, JavaScript, Python or jq. Private, in your browser.',
-        path: '/json-viewer',
-      },
-      {
-        heading: 'JSON Viewer',
-        intro: 'Explore any JSON as a tree. Click a node to see its path and value.',
-      },
-    ),
+    loadComponent: () => import('./pages/viewer/viewer-page').then((m) => m.ViewerPage),
+    data: page({
+      title: 'JSON Viewer – Explore JSON as a Searchable Tree | JsonExcel',
+      description:
+        'Explore any JSON as a collapsible tree. Search keys and values, and copy paths as JSONPath, JavaScript, Python or jq. Private, in your browser.',
+      path: '/json-viewer',
+      jsonLd: [faqJsonLd(VIEWER_GUIDE.faqs)],
+    }),
   },
   {
     path: 'tools',

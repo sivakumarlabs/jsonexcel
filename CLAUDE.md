@@ -32,11 +32,11 @@ cd apps/web && npx ng build            # static prerender to apps/web/dist/web/b
 
 | Path | Purpose |
 | --- | --- |
-| `packages/engine` | Framework-free TS engine (no DOM, no network): `parse/` (errors with line, column, explanation, quick fix), `analyze/` (JSON Intelligence), `plan/` (sheets, columns, array strategies), `materialize`, `write/` (own XLSX writer on fflate, CSV), `format/`, `session.ts` (worker request handler). Exported from `src/index.ts`; consumed as TS source. |
+| `packages/engine` | Framework-free TS engine (no DOM, no network): `parse/` (errors with line, column, explanation, quick fix), `analyze/` (JSON Intelligence), `plan/` (sheets, columns, array strategies), `materialize`, `write/` (own XLSX writer on fflate, CSV), `format/`, `view/` (viewer document: rows, search, node info, table), `session.ts` (worker request handler; the viewer has its own document slot, `view-*` ops, separate from the converter's). Exported from `src/index.ts`; consumed as TS source. |
 | `apps/web` | Angular 21 app: standalone, zoneless, signals, OnPush, static prerender (`outputMode: static`). |
 | `apps/web/src/app/core` | `SeoService` (per-route `data.seo`), `ThemeService` (`jx-theme`), `engine/` (Web Worker + `EngineClient`). |
 | `apps/web/src/app/features/converter` | `ConverterStore` (state; shared by hero and full converter) and the screens. |
-| `apps/web/src/app/shared` | `JsonEditor` (textarea + gutter), `DataGrid`, `ProblemsList`, `Icon`, `Logo`. |
+| `apps/web/src/app/shared` | `JsonEditor` (textarea + gutter), `DataGrid`, `JsonTree`, `ProblemsList`, `ToolGuide` (below-the-tool content + FAQ JSON-LD), `JsonHandoff` (JSON carried between tools in memory), `Icon`, `Logo`. |
 | `apps/web/src/styles` | `tokens.css` (exact design tokens, light/dark), `base.css`, `components.css`. |
 | `design/` | Approved mockups and spec. |
 | `scripts/check-licenses.mjs` | Licence gate (also in CI). |
@@ -61,4 +61,4 @@ cd apps/web && npx ng build            # static prerender to apps/web/dist/web/b
 
 ## Status
 
-Done: engine, app shell, converter screens 01–05 and 13–14 with the Analysis tab (JSON Intelligence). Next: Viewer, Validator, Formatter, JSON to CSV, Tools and Privacy pages; then sitemap, robots.txt, og:image, CSP, privacy-safe analytics adapter, Cloudflare Pages staging. Deferred: CodeMirror editor, "Open in Viewer", mobile Tree tab, results feedback buttons, offline/PWA.
+Done: engine, app shell, converter screens 01–05 and 13–14 with the Analysis tab (JSON Intelligence), Formatter, Validator (07) and Viewer (06). Next: JSON to CSV, Tools and Privacy pages; then sitemap, robots.txt, og:image, CSP, privacy-safe analytics adapter, Cloudflare Pages staging. Deferred: CodeMirror editor, "Open in Viewer" from the converter, mobile Tree tab (reuse `JsonTree`), results feedback buttons, offline/PWA.

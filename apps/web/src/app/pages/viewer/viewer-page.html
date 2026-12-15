@@ -1,0 +1,207 @@
+<div class="container-wide tool" (dragover)="onDragOver($event)" (drop)="onDrop($event)">
+  <div class="head">
+    <div class="title">
+      <h1>JSON Viewer</h1>
+      <p class="intro">Explore any JSON as a tree. Click a node to see its path and value.</p>
+    </div>
+    <div class="actions">
+      <div class="search" role="search">
+        <app-icon name="search" [size]="18" />
+        <input
+          type="search"
+          aria-label="Search keys and values"
+          placeholder="Search keys and values"
+          autocomplete="off"
+          spellcheck="false"
+          [value]="query()"
+          [disabled]="status() !== 'ready'"
+          (input)="onQuery($any($event.target).value)"
+          (keydown)="onSearchKey($event)"
+        />
+        <span class="counter" aria-live="polite">{{ counter() }}</span>
+      </div>
+      <button type="button" class="btn" [disabled]="status() !== 'ready'" (click)="setAll(true)">Expand all</button>
+      <button type="button" class="btn" [disabled]="status() !== 'ready'" (click)="setAll(false)">Collapse all</button>
+      <button type="button" class="btn btn-primary" [disabled]="status() !== 'ready'" (click)="toConverter()">
+        Convert to Excel
+      </button>
+    </div>
+  </div>
+
+  <div class="frame">
+    <section class="main-pane" aria-label="JSON">
+      <div class="tabbar">
+        <div class="segmented" role="tablist" aria-label="View">
+          @for (t of tabs; track t) {
+            <button
+              type="button"
+              role="tab"
+              [id]="'vt-' + t"
+              [attr.aria-selected]="tab() === t"
+              [attr.aria-controls]="'vp-' + t"
+              [tabindex]="tab() === t ? 0 : -1"
+              (click)="selectTab(t)"
+              (keydown)="onTabKey($event, tabs, tab(), pickTab)"
+            >
+              {{ t === 'tree' ? 'Tree' : t === 'table' ? 'Table' : 'Raw' }}
+            </button>
+          }
+        </div>
+        <span class="file muted">
+          @if (fileName(); as f) {
+            <span class="name">{{ f }}</span> ·
+          }
+          <label class="open">Open file<input type="file" class="visually-hidden" [accept]="accept" (change)="onPick($event)" /></label>
+          · <button type="button" class="linkish" (click)="loadSample()">Try a sample</button>
+        </span>
+      </div>
+
+      <div class="pane-body" role="tabpanel" [id]="'vp-' + tab()" [attr.aria-labelledby]="'vt-' + tab()">
+        @switch (tab()) {
+          @case ('tree') {
+            @if (status() === 'ready') {
+              @if (truncated()) {
+                <p class="cap">Showing the first 5,000 rows. Collapse some nodes to see the rest.</p>
+              }
+              <app-json-tree
+                [rows]="rows()"
+                [query]="query()"
+                [active]="active()"
+                label="JSON tree"
+                (activeChange)="onActive($event)"
+                (toggle)="toggle($event)"
+                (more)="more($event)"
+                (copyValue)="copyValue($event)"
+                (copyPath)="copyPath($event)"
+              />
+            } @else if (status() === 'invalid') {
+              <div class="empty">
+                <p><strong>This JSON has {{ errors().length }} {{ errors().length === 1 ? 'problem' : 'problems' }}.</strong></p>
+                <p class="muted">Fix {{ errors().length === 1 ? 'it' : 'them' }} in the Raw tab to see the tree.</p>
+                <button type="button" class="btn" (click)="selectTab('raw')">Show problems</button>
+              </div>
+            } @else if (status() === 'loading') {
+              <div class="empty"><p class="muted">Reading JSON…</p></div>
+            } @else {
+              <div class="empty">
+                <p><strong>Nothing to explore yet.</strong></p>
+                <p class="muted">Paste JSON in the Raw tab, drop a file here, or try the sample.</p>
+                <div class="row-btns">
+                  <button type="button" class="btn" (click)="selectTab('raw')">Paste JSON</button>
+                  <button type="button" class="btn" (click)="loadSample()">Try a sample</button>
+                </div>
+              </div>
+            }
+          }
+          @case ('table') {
+            @if (table(); as t) {
+              <p class="caption muted">
+                What <a class="inline" href="/" (click)="$event.preventDefault(); toConverter()">JSON to Excel</a> makes from
+                <code class="mono">{{ t.label }}</code> with default settings. Select a node inside another list to see that list.
+              </p>
+              <app-data-grid [workbook]="t.workbook" [maxRows]="100" label="Table preview" />
+            } @else if (status() === 'ready') {
+              <div class="empty"><p class="muted">Building the table…</p></div>
+            } @else {
+              <div class="empty"><p class="muted">The table appears once the JSON is valid.</p></div>
+            }
+          }
+          @case ('raw') {
+            <div class="raw" [class.with-problems]="status() === 'invalid'">
+              <app-json-editor
+                [value]="text()"
+                [readonly]="!editable()"
+                [errorLines]="errorLines()"
+                label="Raw JSON"
+                placeholder='Paste JSON here, e.g. {"name": "Ada", "tags": ["a", "b"]}'
+                (valueChange)="onRawInput($event)"
+              />
+              @if (status() === 'invalid') {
+                <app-problems-list [errors]="errors()" (applyFix)="applyFix($event)" (repair)="repair()" />
+              }
+            </div>
+          }
+        }
+      </div>
+    </section>
+
+    <aside class="inspector" aria-label="Selected node">
+      @if (info(); as n) {
+        <h2 class="label" id="i-path">Path</h2>
+        <div class="field">
+          <output class="box mono" aria-labelledby="i-path">{{ pathText() }}</output>
+          <button type="button" class="btn" (click)="copyPath()">Copy</button>
+        </div>
+        <div class="segmented formats" role="tablist" aria-label="Path format">
+          @for (f of formats; track f.id) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="format() === f.id"
+              [tabindex]="format() === f.id ? 0 : -1"
+              (click)="format.set(f.id)"
+              (keydown)="onTabKey($event, formatIds, format(), pickFormat)"
+            >
+              {{ f.label }}
+            </button>
+          }
+        </div>
+
+        <h2 class="label" id="i-value">Value</h2>
+        <div class="field">
+          <output class="box mono value" [class]="'t-' + n.type" aria-labelledby="i-value">{{ n.display }}@if (n.displayTruncated) {…}</output>
+          <button type="button" class="btn" (click)="copyValue()">Copy</button>
+        </div>
+
+        <dl class="facts">
+          <dt>Type</dt>
+          <dd>{{ n.type }}</dd>
+          @if (n.length !== undefined) {
+            <dt>Length</dt>
+            <dd>
+              {{ n.length.toLocaleString('en-US') }}
+              {{ n.type === 'string' ? (n.length === 1 ? 'character' : 'characters') : n.type === 'array' ? (n.length === 1 ? 'item' : 'items') : n.length === 1 ? 'key' : 'keys' }}
+            </dd>
+          }
+          <dt>Depth</dt>
+          <dd>{{ n.depth }}</dd>
+          @if (n.sameKey; as s) {
+            <dt>Same key in</dt>
+            <dd>{{ s.present.toLocaleString('en-US') }} of {{ s.total.toLocaleString('en-US') }} {{ s.label }}</dd>
+          }
+        </dl>
+      } @else {
+        <p class="pick muted">
+          @if (status() === 'ready') {
+            Select a node to see its path and value.
+          } @else {
+            Paths and values appear here once your JSON is loaded.
+          }
+        </p>
+      }
+
+      @if (summary(); as s) {
+        <div class="summary">
+          <h2>File summary</h2>
+          <dl class="facts">
+            <dt>Size</dt>
+            <dd>{{ fileSize() }}</dd>
+            <dt>Max depth</dt>
+            <dd>{{ s.maxDepth }}</dd>
+            <dt>Keys</dt>
+            <dd>{{ s.properties.toLocaleString('en-US') }}</dd>
+            <dt>Arrays</dt>
+            <dd>{{ s.arrays.toLocaleString('en-US') }}</dd>
+          </dl>
+          @for (note of notes(); track note.code) {
+            <p class="pnote">{{ note.message }}</p>
+          }
+        </div>
+      }
+      <p class="keys muted">Keyboard: ↑ ↓ to move, → to expand, ← to collapse, C to copy value, P to copy path.</p>
+    </aside>
+  </div>
+  <p class="toast" role="status" aria-live="polite">{{ message() }}</p>
+</div>
+
+<app-tool-guide [content]="guide" />

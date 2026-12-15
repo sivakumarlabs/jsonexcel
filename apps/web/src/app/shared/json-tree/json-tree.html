@@ -1,0 +1,51 @@
+<div class="tree mono" role="tree" [attr.aria-label]="label()" (keydown)="onKey($event)">
+  @for (row of rows(); track id(row)) {
+    @let rid = id(row);
+    @if (row.kind === 'node') {
+      <div
+        class="row"
+        role="treeitem"
+        [attr.data-row]="rid"
+        [attr.aria-level]="row.depth + 1"
+        [attr.aria-expanded]="row.size ? !!row.expanded : null"
+        [attr.aria-selected]="rid === active()"
+        [class.on]="rid === active()"
+        [tabindex]="rid === tabStop() ? 0 : -1"
+        [style.--depth]="row.depth"
+        (click)="onRowClick(row)"
+      >
+        @if (row.size) {
+          <span class="caret" aria-hidden="true" (click)="onCaret($event, row)">{{ row.expanded ? '▾' : '▸' }}</span>
+        } @else {
+          <span class="caret" aria-hidden="true"></span>
+        }
+        <span class="key" [class.root]="row.key === null" [class.index]="typeof row.key === 'number'">@for (p of parts(keyText(row)); track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {<span>{{ p.text }}</span>}}</span>
+        @if (row.text !== undefined) {
+          <span class="colon">:</span>
+          <span class="val" [class]="'t-' + row.type">@for (p of parts(row.text); track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {<span>{{ p.text }}</span>}}</span>
+        } @else {
+          <span class="size">{{ row.type === 'array' ? '[' + row.size + ']' : '{' + row.size + '}' }}</span>
+          @if (row.hint) {
+            <span class="hint">{{ row.hint }}</span>
+          }
+        }
+        <button type="button" class="copy" tabindex="-1" (click)="onCopy($event, row)">Copy</button>
+      </div>
+    } @else {
+      <div
+        class="row more"
+        role="treeitem"
+        [attr.data-row]="rid"
+        [attr.aria-level]="row.depth + 1"
+        [attr.aria-selected]="rid === active()"
+        [class.on]="rid === active()"
+        [tabindex]="rid === tabStop() ? 0 : -1"
+        [style.--depth]="row.depth"
+        (click)="onRowClick(row)"
+      >
+        <span class="caret" aria-hidden="true"></span>
+        <span class="muted">{{ row.remaining.toLocaleString('en-US') }} more {{ row.remaining === 1 ? row.unit.slice(0, -1) : row.unit }} · </span><span class="link">Show next {{ row.step.toLocaleString('en-US') }}</span>
+      </div>
+    }
+  }
+</div>

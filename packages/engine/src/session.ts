@@ -12,6 +12,15 @@ import type { JsonValue } from './types';
 import type { CsvOptions } from './write/csv';
 import type { XlsxOptions } from './write/xlsx';
 import { summarizeStructure } from './analyze/structure';
+import {
+  ViewDocument,
+  type NodePath,
+  type ViewLoadResult,
+  type ViewNodeInfo,
+  type ViewRowsResult,
+  type ViewSearchResult,
+  type ViewState,
+} from './view/viewer';
 
 /**
  * The analysis as it crosses a worker boundary: everything except the schema
@@ -56,6 +65,14 @@ export interface EngineOps {
   minify: { args: { text: string; sortKeys?: boolean }; result: FormatResult };
   repair: { args: { text: string }; result: RepairResult };
   clear: { args: object; result: null };
+  /** The viewer keeps its own document, so it never replaces the converter's. */
+  'view-load': { args: { text: string }; result: ViewLoadResult };
+  'view-rows': { args: { state: ViewState }; result: ViewRowsResult };
+  'view-node': { args: { path: NodePath }; result: ViewNodeInfo | null };
+  'view-value': { args: { path: NodePath }; result: string | null };
+  'view-search': { args: { query: string; limit?: number }; result: ViewSearchResult };
+  'view-table': { args: { path: NodePath | null }; result: { workbook: WorkbookData; tablePath: string[] | null } };
+  'view-clear': { args: object; result: null };
 }
 
 export type EngineOp = keyof EngineOps;
@@ -78,6 +95,7 @@ const DEFAULT_PREVIEW_ROWS = 100;
 export class EngineSession {
   private root: JsonValue | undefined;
   private analysis: JsonAnalysis | undefined;
+  private view: ViewDocument | null = null;
 
   get hasDocument(): boolean {
     return this.root !== undefined;
@@ -145,7 +163,31 @@ export class EngineSession {
       case 'clear':
         this.clear();
         return null;
+      case 'view-load': {
+        this.view = null;
+        const loaded = ViewDocument.load(request.text);
+        this.view = loaded.doc;
+        return loaded.result;
+      }
+      case 'view-rows':
+        return this.requireView().rows(request.state);
+      case 'view-node':
+        return this.requireView().node(request.path);
+      case 'view-value':
+        return this.requireView().valueText(request.path);
+      case 'view-search':
+        return this.requireView().search(request.query, request.limit);
+      case 'view-table':
+        return this.requireView().table(request.path);
+      case 'view-clear':
+        this.view = null;
+        return null;
     }
+  }
+
+  private requireView(): ViewDocument {
+    if (!this.view) throw new NoDocumentError();
+    return this.view;
   }
 
   private requireRoot(): JsonValue {

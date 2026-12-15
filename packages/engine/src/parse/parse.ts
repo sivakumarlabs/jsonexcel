@@ -4,7 +4,7 @@ import { explainParseError, type JsonSyntaxError } from './explain';
 import { LineIndex } from './line-index';
 
 export interface ParseNote {
-  code: 'big-integers' | 'json-lines' | 'byte-order-mark';
+  code: 'big-integers' | 'json-lines' | 'byte-order-mark' | 'inexact-numbers';
   message: string;
   count?: number;
 }
@@ -128,8 +128,31 @@ function setProperty(target: JsonObject, key: string, value: JsonValue): void {
   Object.defineProperty(target, key, { value, writable: true, enumerable: true, configurable: true });
 }
 
+/**
+ * Number literals whose text differs from how JavaScript prints the parsed
+ * number (`98.00`, `1e3`, big integers), keyed by the container holding them.
+ * Lets a viewer show numbers exactly as written while the value stays plain JSON.
+ */
+export interface NumberText {
+  /** Container → (key or index → literal text). */
+  readonly inside: WeakMap<JsonObject | JsonArray, Map<string | number, string>>;
+  /** Literal text when the whole document is one such number. */
+  root?: string;
+}
+
+/** Same value as `parseJson` (big integers kept as text), plus the original text of non-canonical numbers. */
+export function parseWithNumberText(text: string): { value: JsonValue; numberText: NumberText; errors: number } {
+  const start = text.charCodeAt(0) === BOM ? 1 : 0;
+  const numberText: NumberText = { inside: new WeakMap() };
+  const result = parsePrecise(start ? text.slice(start) : text, numberText);
+  return { value: result.value, numberText, errors: result.errors };
+}
+
 /** Builds the value with jsonc-parser so the raw text of each number is available. */
-function parsePrecise(text: string): { value: JsonValue; bigIntegers: number; errors: number } {
+function parsePrecise(
+  text: string,
+  numberText?: NumberText,
+): { value: JsonValue; bigIntegers: number; errors: number } {
   const stack: (JsonObject | JsonArray)[] = [];
   let root: JsonValue = null;
   let pendingKey = '';
@@ -141,6 +164,18 @@ function parsePrecise(text: string): { value: JsonValue; bigIntegers: number; er
     if (top === undefined) root = value;
     else if (Array.isArray(top)) top.push(value);
     else setProperty(top, pendingKey, value);
+  };
+
+  const remember = (raw: string) => {
+    if (!numberText) return;
+    const top = stack[stack.length - 1];
+    if (top === undefined) {
+      numberText.root = raw;
+      return;
+    }
+    let map = numberText.inside.get(top);
+    if (!map) numberText.inside.set(top, (map = new Map()));
+    map.set(Array.isArray(top) ? top.length : pendingKey, raw);
   };
 
   visit(
@@ -166,13 +201,15 @@ function parsePrecise(text: string): { value: JsonValue; bigIntegers: number; er
         stack.pop();
       },
       onLiteralValue: (value: JsonValue, offset: number, length: number) => {
-        if (typeof value === 'number' && !Number.isSafeInteger(value)) {
+        if (typeof value === 'number') {
           const raw = text.slice(offset, offset + length);
-          if (/^-?\d+$/.test(raw)) {
+          if (!Number.isSafeInteger(value) && /^-?\d+$/.test(raw)) {
             bigIntegers++;
+            remember(raw);
             add(raw);
             return;
           }
+          if (numberText && raw !== String(value)) remember(raw);
         }
         add(value);
       },

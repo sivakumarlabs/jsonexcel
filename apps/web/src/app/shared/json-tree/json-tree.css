@@ -1,0 +1,158 @@
+:host {
+  display: block;
+}
+
+.tree {
+  padding: 12px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.row {
+  --indent: 22px;
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  min-height: 32px;
+  padding: 4px 12px 4px calc(16px + var(--depth) * var(--indent));
+  white-space: nowrap;
+  cursor: default;
+  /* Indent guides: one hairline per level. */
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0 5px,
+    var(--bd) 5px 6px,
+    transparent 6px var(--indent)
+  );
+  background-size: calc(var(--depth) * var(--indent)) 100%;
+  background-position: 16px 0;
+  background-repeat: no-repeat;
+}
+
+.row:hover {
+  background-color: var(--bg2);
+}
+
+.row.on {
+  background-color: var(--acbg);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: -2px;
+}
+
+.caret {
+  flex: none;
+  width: 18px;
+  color: var(--tx3);
+  font-size: 11px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.key {
+  color: var(--k);
+}
+
+.key.root,
+.key.index {
+  color: var(--tx2);
+}
+
+.colon {
+  margin-right: 0.6ch;
+  color: var(--tx);
+}
+
+.val {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t-string {
+  color: var(--s);
+}
+
+.t-number {
+  color: var(--n);
+}
+
+.t-boolean,
+.t-null {
+  color: var(--b);
+}
+
+.size {
+  margin-left: 0.6ch;
+  color: var(--tx3);
+}
+
+.hint {
+  margin-left: 1.2ch;
+  overflow: hidden;
+  color: var(--tx2);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+mark {
+  border-radius: 3px;
+  background: var(--warnbg);
+  color: inherit;
+  box-shadow: 0 0 0 1px var(--warnbg);
+}
+
+.copy {
+  margin-left: auto;
+  padding: 0 0 0 16px;
+  border: 0;
+  background: none;
+  color: var(--tx2);
+  font: 13px var(--font-ui);
+  cursor: pointer;
+  visibility: hidden;
+}
+
+.row:hover .copy,
+.row.on .copy {
+  visibility: visible;
+}
+
+.copy:hover {
+  color: var(--tx);
+  text-decoration: underline;
+}
+
+.more {
+  font-family: var(--font-ui);
+  cursor: pointer;
+}
+
+.more .muted {
+  white-space: pre;
+}
+
+.link {
+  color: var(--ac);
+  font-weight: 500;
+}
+
+.more:hover .link {
+  text-decoration: underline;
+}
+
+@media (max-width: 767.98px) {
+  .row {
+    --indent: 16px;
+    min-height: 36px;
+    padding-left: calc(8px + var(--depth) * var(--indent));
+    background-position: 8px 0;
+  }
+
+  .copy {
+    display: none;
+  }
+}

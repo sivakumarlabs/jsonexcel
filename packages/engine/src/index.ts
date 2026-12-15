@@ -5,6 +5,20 @@
 export * from './types';
 export * from './path';
 
+export { parseWithNumberText, type NumberText } from './parse/parse';
+export {
+  ViewDocument,
+  pathKey,
+  VIEW_PAGE,
+  VIEW_MAX_ROWS,
+  type NodePath,
+  type ViewLoadResult,
+  type ViewNodeInfo,
+  type ViewRow,
+  type ViewRowsResult,
+  type ViewSearchResult,
+  type ViewState,
+} from './view/viewer';
 export { parseJson, type ParseResult, type ParseSuccess, type ParseFailure, type ParseNote, type ParseOptions } from './parse/parse';
 export { applyEdits, type JsonSyntaxError, type QuickFix, type TextEdit, type SyntaxProblemCode } from './parse/explain';
 export { LineIndex, type TextPosition } from './parse/line-index';
