@@ -8,10 +8,11 @@
     "apps/*"
   ],
   "scripts": {
-    "test": "npm run test --workspaces --if-present && node --test scripts/build-sitemap.test.mjs scripts/build-headers.test.mjs",
+    "test": "npm run test --workspaces --if-present && node --test scripts/build-sitemap.test.mjs scripts/build-headers.test.mjs scripts/finalize-dist.test.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "licenses": "node scripts/check-licenses.mjs",
-    "build": "npm run build -w @jsonexcel/web"
+    "build": "npm run build -w @jsonexcel/web",
+    "deploy:staging": "npm run build && wrangler pages deploy apps/web/dist/web/browser --project-name=jsonexcel --branch=staging --commit-dirty=true"
   },
   "engines": {
     "node": ">=22.12.0"

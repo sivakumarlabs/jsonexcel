@@ -17,6 +17,8 @@ export const PRIVACY_UPDATED = '15 December 2026';
 export class PrivacyPage {
   protected readonly github = SITE.github;
   protected readonly issues = `${SITE.github}/issues`;
-  protected readonly publisher = SITE.publisher;
+  protected readonly owner = SITE.owner;
+  protected readonly brand = SITE.brand;
+  protected readonly country = SITE.country;
   protected readonly updated = PRIVACY_UPDATED;
 }

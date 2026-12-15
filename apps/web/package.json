@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build && node ../../scripts/build-sitemap.mjs dist/web/browser && node ../../scripts/build-headers.mjs dist/web/browser",
+    "build": "ng build && node ../../scripts/build-sitemap.mjs dist/web/browser && node ../../scripts/build-headers.mjs dist/web/browser && node ../../scripts/finalize-dist.mjs dist/web/browser",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.worker.json --noEmit"

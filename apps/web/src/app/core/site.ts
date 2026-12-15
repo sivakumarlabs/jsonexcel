@@ -2,9 +2,14 @@
 export const SITE = {
   name: 'JsonExcel',
   url: 'https://jsonexcel.com',
-  /** Public repository; update once the EvolveEagle GitHub repo exists. */
-  github: 'https://github.com/evolveeagle/jsonexcel',
-  publisher: 'EvolveEagle',
+  /** Public repository (the GitHub account that also hosted the coming-soon page). */
+  github: 'https://github.com/jsonexcel/jsonexcel',
+  /** The site's owner and operator: an individual, not a company. Named in the Terms and footer. */
+  owner: 'Siva Kumar',
+  /** Brand: an unregistered trading name of the owner, so the Terms still name the owner. */
+  brand: 'EvolveEagle',
+  /** Governing law for the Terms of Use. */
+  country: 'India',
   /** Social share image (apps/web/public; source in design/og, rendered by scripts/og-image.mjs). */
   shareImage: {
     path: '/og-image.png',

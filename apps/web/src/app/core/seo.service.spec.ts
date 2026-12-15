@@ -4,7 +4,8 @@ import { provideRouter, Router } from '@angular/router';
 import { routes } from '../app.routes';
 import { SeoService, type PageSeo } from './seo.service';
 
-const pages = routes.filter((r) => r.data?.['seo']).map((r) => r.data!['seo'] as PageSeo);
+// /404 and the catch-all route share one page, so each SEO object is counted once.
+const pages = [...new Set(routes.filter((r) => r.data?.['seo']).map((r) => r.data!['seo'] as PageSeo))];
 
 describe('route SEO data', () => {
   it('gives every page a unique title, description and canonical path', () => {

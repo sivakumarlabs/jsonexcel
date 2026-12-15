@@ -71,6 +71,19 @@ export function headersFile(csp) {
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
     '  Cross-Origin-Opener-Policy: same-origin',
     '',
+    // Content-hashed build files never change, so browsers may keep them for a year.
+    ...['/chunk-*', '/main-*', '/polyfills-*', '/styles-*', '/worker-*', '/media/*'].flatMap((p) => [
+      p,
+      '  Cache-Control: public, max-age=31536000, immutable',
+      '',
+    ]),
+    // Only jsonexcel.com should be indexed, never the *.pages.dev copies (staging, previews).
+    'https://:project.pages.dev/*',
+    '  X-Robots-Tag: noindex',
+    '',
+    'https://:version.:project.pages.dev/*',
+    '  X-Robots-Tag: noindex',
+    '',
   ].join('\n');
 }
 

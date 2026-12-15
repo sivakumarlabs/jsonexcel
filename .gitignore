@@ -11,3 +11,6 @@ test-output/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Wrangler local state
+.wrangler/

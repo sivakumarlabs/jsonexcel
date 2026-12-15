@@ -3,7 +3,7 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
 /**
  * Every page is prerendered to static HTML at build time, so crawlers and
  * no-JavaScript visitors get the full content. Unknown URLs fall back to
- * client rendering (the host serves 404.html for them).
+ * client rendering; /404 is prerendered and served by the host as 404.html.
  */
 export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Prerender },
@@ -13,5 +13,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'json-viewer', renderMode: RenderMode.Prerender },
   { path: 'tools', renderMode: RenderMode.Prerender },
   { path: 'privacy', renderMode: RenderMode.Prerender },
+  { path: 'terms', renderMode: RenderMode.Prerender },
+  { path: '404', renderMode: RenderMode.Prerender },
   { path: '**', renderMode: RenderMode.Client },
 ];

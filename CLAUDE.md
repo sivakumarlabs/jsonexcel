@@ -9,6 +9,7 @@ Privacy-first JSON tools that run entirely in the browser (jsonexcel.com). The p
 - **Licences:** only permissive licences (MIT, ISC, BSD, Apache-2.0, OFL, CC-BY…) so the project can be open source and later sold. Check a package's licence before adding it; `npm run licenses` must pass (MPL-2.0 allowed for dev-only tools; no GPL/LGPL/AGPL/non-commercial).
 - **Ask before** production deploys, DNS changes, replacing the live coming-soon page, pushing, or adding dependencies outside the approved list. Commit only when asked; commits use the repo-local identity already configured.
 - **Follow the approved mockups** in `design/prototype/*.png` and `design/design-system.md.md`. Don't redesign; if something is unclear, propose before changing it.
+- **Owner:** the site is run by Siva Kumar, an individual in India (not a company). "EvolveEagle" is his unregistered trading name: use it as the brand ("An EvolveEagle product"), but the Terms, LICENSE and copyright name him. Source repo: `github.com/jsonexcel/jsonexcel` (`SITE` in `core/site.ts`). Change `PRIVACY_UPDATED` / `TERMS_UPDATED` whenever that text changes.
 - Keep copy truthful: don't claim features that aren't built (e.g. offline/PWA, analytics).
 
 ## Commands
@@ -21,7 +22,8 @@ npm run typecheck                      # all workspaces, incl. the worker tsconf
 npm run licenses                       # licence gate for every installed package
 npm test -w @jsonexcel/engine          # engine only
 cd apps/web && npx ng serve            # dev server on http://localhost:4200
-npm run build                          # static prerender to apps/web/dist/web/browser + sitemap.xml
+npm run build                          # static prerender to apps/web/dist/web/browser + sitemap.xml, _headers, flat pages
+npm run deploy:staging                 # build + wrangler pages deploy to staging.<project>.pages.dev (needs wrangler login)
 ```
 
 - Node on this machine is 22.14, hence **Angular 21** (not 22), TypeScript ~5.9 and Vitest 4. Don't upgrade Angular unless the user upgrades Node and asks.
@@ -47,7 +49,8 @@ npm run build                          # static prerender to apps/web/dist/web/b
 - **Converter = states of `/`**, not separate URLs: `?app=start|edit|settings|done` (screens 02–05). `/json-to-excel`, `/json-explorer`, `/about` are 301s in `public/_redirects` (Cloudflare Pages).
 - **Hydration:** prerendered HTML is always the plain page. Anything that differs in the browser (converter states, samples, engine calls) must start after `afterNextRender`, or hydration breaks. The hero sample loads only in the browser and never on `?app=` URLs.
 - **Sitemap:** `scripts/build-sitemap.mjs` writes `sitemap.xml` after the build from each prerendered page's canonical link (noindex pages skipped) and fails on a canonical that doesn't match its path. Always build with `npm run build`, not bare `ng build`. `robots.txt` is in `apps/web/public`.
-- **CSP and security headers:** `scripts/build-headers.mjs` writes the Cloudflare `_headers` file after the build, allowing inline scripts by SHA-256 hash computed from the built pages; `connect-src 'self'` enforces the privacy promise. It refuses to write if a page has an inline event handler (so `inlineCritical` is off in production). Never add third-party origins without approval. Share image: `design/og/og-image.html` → `node scripts/og-image.mjs` → `apps/web/public/og-image.png`.
+- **CSP and security headers:** `scripts/build-headers.mjs` writes the Cloudflare `_headers` file after the build, allowing inline scripts by SHA-256 hash computed from the built pages; `connect-src 'self'` enforces the privacy promise. It refuses to write if a page has an inline event handler (so `inlineCritical` is off in production). Never add third-party origins without approval. It also sets a one-year immutable cache on content-hashed files and `X-Robots-Tag: noindex` on every `*.pages.dev` host.
+- **Hosting (Cloudflare Pages, direct upload with wrangler):** `scripts/finalize-dist.mjs` runs last in the build: copies the licence notices to `/third-party-licenses.txt` (linked in the footer; the bundled packages' licences require it); `tools/index.html` → `tools.html`, because Pages serves folders only with a trailing slash and our canonicals have none; `/404` is prerendered to `404.html`, which Pages returns with status 404 for unknown URLs (this disables the SPA fallback, by design); `index.csr.html` is deleted. Check locally with `wrangler pages dev apps/web/dist/web/browser` (add `--compatibility-date` if it complains). Staging = the `staging` branch alias; the production branch `main` only reaches `jsonexcel.pages.dev`. Attaching jsonexcel.com, DNS and production deploys need approval. Share image: `design/og/og-image.html` → `node scripts/og-image.mjs` → `apps/web/public/og-image.png`.
 - **SEO:** each route sets `data.seo` (unique title ≤70 chars, description 70–160, canonical path, optional JSON-LD). Add every new page to `app.routes.server.ts` as Prerender. A test enforces uniqueness and lengths.
 - `ConversionConfig` is plain JSON (options, `arrayStrategies`, per-sheet column overrides); presets save only general options to `localStorage` (`jx-preset`).
 - Size limits: editor goes read-only above 5 MB, warning above 50 MB, refused above 300 MB. Excel caps (1,048,576 rows) are reported, never silently hit.
@@ -63,4 +66,4 @@ npm run build                          # static prerender to apps/web/dist/web/b
 
 ## Status
 
-Done: engine, app shell, converter screens 01–05 and 13–14 with the Analysis tab (JSON Intelligence), Formatter, Validator (07), Viewer (06), JSON to CSV (10), Tools directory (09) and About and Privacy (11): every launch page is real, no stubs; sitemap.xml, robots.txt, og:image and CSP/security headers. Next: privacy-safe analytics adapter, Cloudflare Pages staging. Deferred: CodeMirror editor, "Open in Viewer" from the converter, mobile Tree tab (reuse `JsonTree`), results feedback buttons, offline/PWA.
+Done: engine, app shell, converter screens 01–05 and 13–14 with the Analysis tab (JSON Intelligence), Formatter, Validator (07), Viewer (06), JSON to CSV (10), Tools directory (09), About and Privacy (11) and Terms of Use (`/terms`, no mockup; follows the Privacy layout): every launch page is real, no stubs; sitemap.xml, robots.txt, og:image, CSP/security headers and the Cloudflare Pages build layout (404.html, clean URLs, caching). Next: first staging deploy (needs `wrangler login`), privacy-safe analytics adapter. Deferred: CodeMirror editor, "Open in Viewer" from the converter, mobile Tree tab (reuse `JsonTree`), results feedback buttons, offline/PWA.

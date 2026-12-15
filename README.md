@@ -44,7 +44,7 @@ npm install
 npm test            # all workspaces
 npm run typecheck
 npm run licenses
-npm run build       # static site + sitemap.xml in apps/web/dist/web/browser
+npm run build       # static site + sitemap.xml and _headers in apps/web/dist/web/browser
 
 cd apps/web
 npx ng serve        # http://localhost:4200

@@ -13,12 +13,24 @@ function page(seo: PageSeo) {
   return { seo };
 }
 
+const notFound = {
+  loadComponent: () => import('./pages/not-found-page').then((m) => m.NotFoundPage),
+  data: page({
+    title: 'Page not found | JsonExcel',
+    description:
+      'This page does not exist. Try the JSON to Excel converter or one of the other JSON tools.',
+    path: '/404',
+    noindex: true,
+  }),
+};
+
 /**
  * One URL per search intent (design spec, "Sitemap and SEO mapping").
  * Converter steps 02–05 are states of "/", not URLs. Old or alternative
  * URLs (/json-to-excel, /json-explorer, /about) are 301-redirected by the
  * host (public/_redirects), so they never compete with the canonical page.
  */
+
 export const routes: Routes = [
   {
     path: '',
@@ -37,7 +49,7 @@ export const routes: Routes = [
           applicationCategory: 'DeveloperApplication',
           operatingSystem: 'Any (runs in the browser)',
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-          publisher: { '@type': 'Organization', name: SITE.publisher },
+          publisher: { '@type': 'Person', name: SITE.owner },
         },
         faqJsonLd(FAQS),
       ],
@@ -128,14 +140,16 @@ export const routes: Routes = [
     }),
   },
   {
-    path: '**',
-    loadComponent: () => import('./pages/not-found-page').then((m) => m.NotFoundPage),
+    path: 'terms',
+    loadComponent: () => import('./pages/terms/terms-page').then((m) => m.TermsPage),
     data: page({
-      title: 'Page not found | JsonExcel',
+      title: 'Terms of Use | JsonExcel',
       description:
-        'This page does not exist. Try the JSON to Excel converter or one of the other JSON tools.',
-      path: '/404',
-      noindex: true,
+        'The terms for using JsonExcel, the free browser-based JSON tools: your data and output, the MIT-licensed code, no warranty, and Indian law.',
+      path: '/terms',
     }),
   },
+  // /404 is prerendered to 404.html, which the host serves for every unknown URL.
+  { path: '404', ...notFound },
+  { path: '**', ...notFound },
 ];

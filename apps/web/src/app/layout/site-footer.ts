@@ -39,6 +39,8 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     title: 'JsonExcel',
     links: [
       { label: 'About and privacy', path: '/privacy' },
+      { label: 'Terms of use', path: '/terms' },
+      { label: 'Third-party licences', href: '/third-party-licenses.txt' },
       { label: 'GitHub', href: SITE.github },
     ],
   },
@@ -54,4 +56,6 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
 export class SiteFooter {
   protected readonly columns = FOOTER_COLUMNS;
   protected readonly year = 2026;
+  protected readonly owner = SITE.owner;
+  protected readonly brand = SITE.brand;
 }

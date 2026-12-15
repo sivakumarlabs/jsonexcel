@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { contentSecurityPolicy, inlineHandlers, inlineScriptHashes } from './build-headers.mjs';
+import { contentSecurityPolicy, headersFile, inlineHandlers, inlineScriptHashes } from './build-headers.mjs';
 
 const sha = (s) => `'sha256-${createHash('sha256').update(s, 'utf8').digest('base64')}'`;
 
@@ -27,4 +27,11 @@ test('allows connections only to the site itself', () => {
   assert.match(csp, /script-src 'self' 'sha256-abc'/);
   assert.match(csp, /object-src 'none'/);
   assert.doesNotMatch(csp, /unsafe-eval/);
+});
+
+test('caches hashed files and keeps pages.dev out of search', () => {
+  const file = headersFile("default-src 'self'");
+  assert.match(file, /\/chunk-\*\n  Cache-Control: public, max-age=31536000, immutable/);
+  assert.match(file, /https:\/\/:version\.:project\.pages\.dev\/\*\n  X-Robots-Tag: noindex/);
+  assert.doesNotMatch(file, /^\/\*\n(?:  .*\n)*  Cache-Control/m);
 });

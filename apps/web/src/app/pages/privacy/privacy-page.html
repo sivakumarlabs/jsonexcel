@@ -79,7 +79,10 @@
 
   <section class="ruled" aria-labelledby="who-h">
     <h2 id="who-h">Who builds JsonExcel</h2>
-    <p>JsonExcel is an independent product from {{ publisher }}. There are no ads and no data to sell.</p>
+    <p>
+      JsonExcel is an {{ brand }} product, built and run by {{ owner }}, an independent developer in {{ country }}.
+      There are no ads and no data to sell.
+    </p>
     <p>
       The core tools will always be free. If we add paid features later, such as batch conversion or saved
       templates, they will follow the same rule: your data stays on your device.
@@ -89,6 +92,9 @@
   <section class="ruled" aria-labelledby="contact-h">
     <h2 id="contact-h" class="h3">Contact</h2>
     <p>Bugs, feature ideas and questions: <a [href]="issues" target="_blank" rel="noopener">GitHub issues</a>.</p>
-    <p class="small">Privacy policy last updated {{ updated }}</p>
+    <p class="small">
+      Privacy policy last updated {{ updated }}. Using the site is also covered by the
+      <a routerLink="/terms">Terms of Use</a>.
+    </p>
   </section>
 </article>
