@@ -172,3 +172,26 @@ describe('repairJson', () => {
     expect(repairJson('{"a":1}')).toEqual({ ok: true, text: '{"a":1}', changed: false });
   });
 });
+
+// The JSON Validator page promises these repairs and explanations; keep them true.
+describe('validator page claims', () => {
+  it('repairs quotes, commas, comments and Python values', () => {
+    const broken = "{\n  // user\n  name: 'Ada',\n  \"tags\": [\"a\", \"b\",],\n  \"admin\": True,\n  \"boss\": None\n  \"id\": 1\n}";
+    const r = repairJson(broken);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(JSON.parse(r.text)).toEqual({ name: 'Ada', tags: ['a', 'b'], admin: true, boss: null, id: 1 });
+  });
+
+  it('explains each common error from the page table', () => {
+    const code = (text: string) => {
+      const r = parseJson(text, { allowJsonLines: false });
+      return r.ok ? 'ok' : r.errors[0]!.code;
+    };
+    expect(code('["a", "b",]')).toBe('trailing-comma');
+    expect(code('{"a": 1 "b": 2}')).toBe('missing-comma');
+    expect(code("{'name': 'Ada'}")).toBe('single-quotes');
+    expect(code('{name: "Ada"}')).toBe('unquoted-key');
+    expect(code('{"a": 1 // note\n}')).toBe('comment');
+    expect(code('{"a": True}')).toBe('python-literal');
+  });
+});

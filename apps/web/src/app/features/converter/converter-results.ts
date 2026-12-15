@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Icon } from '../../shared/icon';
 import { ConverterNav } from './converter-nav';
 import { ConverterStore, type ExportKind } from './converter.store';
-import { formatBytes } from './file-input';
+import { formatBytes } from '../../shared/file-input';
 import { Stepper } from './stepper';
 
 /** Step 3: what was generated, any notes, and what to do next (mockup 05). */

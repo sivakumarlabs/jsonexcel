@@ -60,3 +60,16 @@ describe('minifyJson', () => {
     expect(minifyJson('{"b":1,"a":2}', { sortKeys: true })).toEqual({ ok: true, text: '{"a":2,"b":1}' });
   });
 });
+
+// The JSON Formatter page promises these; keep them true.
+describe('formatter page claims', () => {
+  it('keeps long numbers, trailing zeros, escapes and duplicate keys', () => {
+    const r = formatJson('{"n":12345678901234567890,"d":98.00,"s":"caf\\u00e9","a":1,"a":2}');
+    expect(r.ok && r.text).toBe('{\n  "n": 12345678901234567890,\n  "d": 98.00,\n  "s": "caf\\u00e9",\n  "a": 1,\n  "a": 2\n}');
+  });
+
+  it('sorts keys only when asked', () => {
+    expect(minifyJson('{ "b": 1, "a": [ 1, 2 ] }')).toEqual({ ok: true, text: '{"b":1,"a":[1,2]}' });
+    expect(minifyJson('{ "b": 1, "a": [ 1, 2 ] }', { sortKeys: true })).toEqual({ ok: true, text: '{"a":[1,2],"b":1}' });
+  });
+});

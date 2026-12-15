@@ -1,35 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { EngineSession } from '@jsonexcel/engine';
-import { EngineClient, type EngineTransport } from '../../core/engine/engine-client';
-import type { WorkerMessage, WorkerReply } from '../../core/engine/engine-protocol';
+import { EngineClient } from '../../core/engine/engine-client';
+import { inPageWorker, settle } from '../../testing/in-page-worker';
 import { ConverterStore } from './converter.store';
-import { checkFile, baseName } from './file-input';
-
-function inPageWorker(): EngineTransport {
-  const session = new EngineSession();
-  const t: EngineTransport = {
-    onmessage: null,
-    onerror: null,
-    terminate: () => undefined,
-    postMessage({ id, request }: WorkerMessage) {
-      queueMicrotask(() => {
-        let data: WorkerReply;
-        try {
-          data = { id, ok: true, result: session.handle(request) };
-        } catch (e) {
-          data = { id, ok: false, error: { name: (e as Error).name, message: (e as Error).message } };
-        }
-        t.onmessage?.({ data } as MessageEvent<WorkerReply>);
-      });
-    },
-  };
-  return t;
-}
-
-/** Waits until queued worker replies and follow-up requests have settled. */
-async function settle(): Promise<void> {
-  for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0));
-}
+import { checkFile, baseName } from '../../shared/file-input';
 
 describe('ConverterStore', () => {
   let store: ConverterStore;

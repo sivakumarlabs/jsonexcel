@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { Icon } from '../../shared/icon';
-import { ACCEPT } from './file-input';
+import { ACCEPT } from '../../shared/file-input';
 
 /**
  * File picker and drop target. Files are read in the browser by the caller;

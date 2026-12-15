@@ -1,0 +1,141 @@
+@let r = result();
+<div class="container tool">
+  <div class="head">
+    <div>
+      <h1>JSON Validator</h1>
+      <p class="intro">
+        Find syntax errors with exact line and column, explained in plain English.
+      </p>
+    </div>
+    <label class="btn upload">
+      Upload file
+      <input type="file" class="visually-hidden" [accept]="accept" (change)="onPick($event)" />
+    </label>
+  </div>
+
+  <div
+    class="banner"
+    role="status"
+    aria-live="polite"
+    [class.err]="r.state === 'invalid'"
+    [class.ok]="r.state === 'valid'"
+  >
+    @switch (r.state) {
+      @case ('invalid') {
+        <app-icon name="alert" [size]="20" [stroke]="2" />
+        <p>
+          <strong
+            >Invalid JSON: {{ r.errors.length }}
+            {{ r.errors.length === 1 ? 'problem' : 'problems' }} found.</strong
+          >
+          @if (r.errors.length > 1) {
+            The first one stops parsing; fix it and the rest will be re-checked.
+          }
+        </p>
+        <button type="button" class="btn btn-danger" (click)="fixAll()">
+          Fix all automatically
+        </button>
+      }
+      @case ('valid') {
+        <app-icon name="check" [size]="20" [stroke]="2.4" />
+        <p>
+          <strong>Valid {{ r.jsonLines ? 'JSON Lines' : 'JSON' }}.</strong>
+          {{ summaryText() }}
+        </p>
+      }
+      @case ('checking') {
+        <p>Checking…</p>
+      }
+      @default {
+        <app-icon name="info" [size]="20" />
+        <p>
+          Paste JSON below or upload a file. It’s checked as you type, right here in your browser.
+        </p>
+      }
+    }
+  </div>
+  @if (note(); as n) {
+    <p class="note" role="status">{{ n }}</p>
+  }
+
+  <div class="frame">
+    <section
+      class="editor-pane"
+      aria-label="JSON"
+      (dragover)="onDragOver($event)"
+      (drop)="onDrop($event)"
+    >
+      <app-json-editor
+        [value]="text()"
+        [errorLines]="errorLines()"
+        label="JSON to validate"
+        describedBy="problems-h"
+        placeholder='{"paste": "your JSON here"}'
+        (valueChange)="onInput($event)"
+      />
+    </section>
+
+    <aside class="problems" aria-labelledby="problems-h">
+      <h2 id="problems-h">
+        Problems <span class="count">{{ errors().length }}</span>
+      </h2>
+      @if (r.state === 'valid') {
+        <div class="clean">
+          <p>
+            <app-icon name="check" [size]="16" [stroke]="2.4" /> No problems. This is valid JSON.
+          </p>
+          <p class="muted">Next:</p>
+          <div class="next">
+            <button type="button" class="btn btn-sm" (click)="next('/json-formatter')">
+              Format it
+            </button>
+            <button type="button" class="btn btn-sm" (click)="next('/json-viewer')">
+              Explore as a tree
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" (click)="next('/')">
+              Convert to Excel
+            </button>
+          </div>
+        </div>
+      } @else {
+        <ol class="list">
+          @for (e of errors(); track e.offset + e.code; let i = $index) {
+            <li [class.first]="i === 0">
+              <div class="meta">
+                <span class="label">Error</span>
+                <span class="mono where">Line {{ e.line }}, column {{ e.column }}</span>
+              </div>
+              <h3>{{ e.title }}</h3>
+              <p class="why">{{ e.explanation }}</p>
+              @if (diffs()[i]; as d) {
+                <pre
+                  class="diff mono"
+                  aria-label="Suggested change"
+                ><span class="del">- {{ d.before }}</span>@if (d.after) {
+<span class="add">+ {{ d.after }}</span>}</pre>
+              }
+              <div class="acts">
+                @if (e.fix; as fix) {
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [class.btn-primary]="i === 0"
+                    (click)="applyFix(fix)"
+                  >
+                    {{ fix.label }}
+                  </button>
+                }
+                <button type="button" class="btn btn-sm" (click)="goTo(e)">Go to line</button>
+              </div>
+            </li>
+          } @empty {
+            <li class="none muted">Problems appear here with their line and column.</li>
+          }
+        </ol>
+      }
+    </aside>
+  </div>
+  <p class="foot mono">{{ footer() }}</p>
+</div>
+
+<app-tool-guide [content]="guide" />

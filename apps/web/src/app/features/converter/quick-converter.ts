@@ -7,7 +7,7 @@ import { JsonEditor } from '../../shared/json-editor/json-editor';
 import { ConverterNav } from './converter-nav';
 import { ConverterStore, type ExportKind } from './converter.store';
 import { DropZone } from './drop-zone';
-import { ACCEPT, EDITABLE_LIMIT, formatBytes } from './file-input';
+import { ACCEPT, EDITABLE_LIMIT, formatBytes } from '../../shared/file-input';
 
 /** The live converter in the homepage hero (mockup 01; mobile 13). */
 @Component({

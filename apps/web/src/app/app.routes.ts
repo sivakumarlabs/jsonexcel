@@ -3,6 +3,9 @@ import type { PageSeo } from './core/seo.service';
 import { SITE } from './core/site';
 import type { StubData } from './pages/page-stub';
 import { FAQS } from './pages/home/home-content';
+import { FORMATTER_GUIDE } from './pages/formatter/formatter-content';
+import { VALIDATOR_GUIDE } from './pages/validator/validator-content';
+import { faqJsonLd } from './shared/faq-json-ld';
 
 const stub = () => import('./pages/page-stub').then((m) => m.PageStub);
 
@@ -36,15 +39,7 @@ export const routes: Routes = [
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           publisher: { '@type': 'Organization', name: SITE.publisher },
         },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: FAQS.map((f) => ({
-            '@type': 'Question',
-            name: f.q,
-            acceptedAnswer: { '@type': 'Answer', text: f.a },
-          })),
-        },
+        faqJsonLd(FAQS),
       ],
     }),
   },
@@ -60,35 +55,32 @@ export const routes: Routes = [
       },
       {
         heading: 'JSON to CSV converter',
-        intro: 'Turn a JSON array into a CSV file you can open anywhere. Nested fields become columns. Runs in your browser, nothing is uploaded.',
+        intro:
+          'Turn a JSON array into a CSV file you can open anywhere. Nested fields become columns. Runs in your browser, nothing is uploaded.',
       },
     ),
   },
   {
     path: 'json-formatter',
-    loadComponent: stub,
-    data: page(
-      {
-        title: 'JSON Formatter & Beautifier – Pretty Print or Minify | JsonExcel',
-        description:
-          'Pretty print or minify JSON with 2 spaces, 4 spaces or tabs, and optionally sort keys. Numbers and escapes are kept exactly. Private, in your browser.',
-        path: '/json-formatter',
-      },
-      { heading: 'JSON Formatter', intro: 'Pretty print or minify JSON with your preferred indentation.' },
-    ),
+    loadComponent: () => import('./pages/formatter/formatter-page').then((m) => m.FormatterPage),
+    data: page({
+      title: 'JSON Formatter & Beautifier – Pretty Print or Minify | JsonExcel',
+      description:
+        'Pretty print or minify JSON with 2 spaces, 4 spaces or tabs, and optionally sort keys. Numbers and escapes are kept exactly. Private, in your browser.',
+      path: '/json-formatter',
+      jsonLd: [faqJsonLd(FORMATTER_GUIDE.faqs)],
+    }),
   },
   {
     path: 'json-validator',
-    loadComponent: stub,
-    data: page(
-      {
-        title: 'JSON Validator – Find Errors by Line and Column | JsonExcel',
-        description:
-          'Check JSON for syntax errors with the exact line and column, a plain-English explanation and a one-click fix. Runs privately in your browser.',
-        path: '/json-validator',
-      },
-      { heading: 'JSON Validator', intro: 'Find syntax errors with exact line and column, explained in plain English.' },
-    ),
+    loadComponent: () => import('./pages/validator/validator-page').then((m) => m.ValidatorPage),
+    data: page({
+      title: 'JSON Validator – Find Errors by Line and Column | JsonExcel',
+      description:
+        'Check JSON for syntax errors with the exact line and column, a plain-English explanation and a one-click fix. Runs privately in your browser.',
+      path: '/json-validator',
+      jsonLd: [faqJsonLd(VALIDATOR_GUIDE.faqs)],
+    }),
   },
   {
     path: 'json-viewer',
@@ -100,7 +92,10 @@ export const routes: Routes = [
           'Explore any JSON as a collapsible tree. Search keys and values, and copy paths as JSONPath, JavaScript, Python or jq. Private, in your browser.',
         path: '/json-viewer',
       },
-      { heading: 'JSON Viewer', intro: 'Explore any JSON as a tree. Click a node to see its path and value.' },
+      {
+        heading: 'JSON Viewer',
+        intro: 'Explore any JSON as a tree. Click a node to see its path and value.',
+      },
     ),
   },
   {
@@ -115,7 +110,8 @@ export const routes: Routes = [
       },
       {
         heading: 'JSON tools',
-        intro: 'Every tool runs entirely in your browser. No sign-up, no uploads, no limits on how often you use them.',
+        intro:
+          'Every tool runs entirely in your browser. No sign-up, no uploads, no limits on how often you use them.',
       },
     ),
   },
@@ -141,7 +137,8 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/not-found-page').then((m) => m.NotFoundPage),
     data: page({
       title: 'Page not found | JsonExcel',
-      description: 'This page does not exist. Try the JSON to Excel converter or one of the other JSON tools.',
+      description:
+        'This page does not exist. Try the JSON to Excel converter or one of the other JSON tools.',
       path: '/404',
       noindex: true,
     }),

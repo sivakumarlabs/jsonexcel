@@ -49,6 +49,11 @@ describe('SeoService', () => {
     expect(types).toEqual(['WebApplication', 'FAQPage']);
 
     await router.navigateByUrl('/json-formatter');
+    const tool = doc.querySelectorAll('script[type="application/ld+json"]');
+    expect(tool).toHaveLength(1);
+    expect((JSON.parse(tool[0]!.textContent!) as { '@type': string })['@type']).toBe('FAQPage');
+
+    await router.navigateByUrl('/privacy');
     expect(doc.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
 
     await router.navigateByUrl('/no-such-page');

@@ -1,0 +1,85 @@
+@let c = content();
+<div class="container guide">
+  <div class="main">
+    <section aria-labelledby="g-how">
+      <h2 id="g-how">{{ c.howTo.title }}</h2>
+      <ol class="steps">
+        @for (s of c.howTo.steps; track s.lead) {
+          <li>
+            <strong>{{ s.lead }}</strong> {{ s.text }}
+          </li>
+        }
+      </ol>
+    </section>
+
+    @if (c.table; as t) {
+      <section aria-labelledby="g-table">
+        <h2 id="g-table">{{ t.title }}</h2>
+        <p class="p">{{ t.intro }}</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                @for (col of t.columns; track col) {
+                  <th scope="col">{{ col }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of t.rows; track row[0]) {
+                <tr>
+                  <th scope="row">{{ row[0] }}</th>
+                  <td class="mono">{{ row[1] }}</td>
+                  <td>{{ row[2] }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @for (s of c.sections ?? []; track s.title; let i = $index) {
+      <section [attr.aria-labelledby]="'g-s' + i">
+        <h2 [id]="'g-s' + i">{{ s.title }}</h2>
+        <p class="p">
+          @for (part of s.body; track $index) {
+            {{ part.text }}
+            @if (part.link; as l) {
+              <a [routerLink]="l.path">{{ l.label }}</a>{{ part.after ?? '' }}
+            }
+          }
+        </p>
+      </section>
+    }
+
+    <section aria-labelledby="g-faq">
+      <h2 id="g-faq">{{ c.faqTitle }}</h2>
+      <div class="faq">
+        @for (f of c.faqs; track f.q; let first = $first) {
+          <details [open]="first">
+            <summary>{{ f.q }}</summary>
+            <p>{{ f.a }}</p>
+          </details>
+        }
+      </div>
+    </section>
+  </div>
+
+  <aside class="side">
+    <nav class="card box" aria-labelledby="g-rel">
+      <h2 id="g-rel">Related tools</h2>
+      <ul>
+        @for (r of c.related; track r.path) {
+          <li>
+            <a [routerLink]="r.path">{{ r.label }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+    <div class="card box soft">
+      <h2>Private by design</h2>
+      <p>This page works on your data on your device. <a routerLink="/privacy">How it works</a></p>
+    </div>
+  </aside>
+</div>

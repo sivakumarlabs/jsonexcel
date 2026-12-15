@@ -14,7 +14,7 @@ import { map } from 'rxjs';
 import { ConverterNav, parseStep } from '../../features/converter/converter-nav';
 import { ConverterStore } from '../../features/converter/converter.store';
 import { ConverterWorkspace } from '../../features/converter/converter-workspace';
-import { ACCEPT } from '../../features/converter/file-input';
+import { ACCEPT } from '../../shared/file-input';
 import { QuickConverter } from '../../features/converter/quick-converter';
 import { Icon } from '../../shared/icon';
 import { FAQS } from './home-content';

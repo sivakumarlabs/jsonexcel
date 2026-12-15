@@ -16,7 +16,7 @@ import type {
   XlsxOptions,
 } from '@jsonexcel/engine';
 import { EngineClient } from '../../core/engine/engine-client';
-import { baseName, checkFile, utf8Length } from './file-input';
+import { baseName, checkFile, utf8Length } from '../../shared/file-input';
 import { sampleById, type Sample } from './samples';
 
 export type InputStatus = 'empty' | 'checking' | 'valid' | 'invalid';

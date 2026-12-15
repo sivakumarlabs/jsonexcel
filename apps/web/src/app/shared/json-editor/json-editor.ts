@@ -38,6 +38,8 @@ export class JsonEditor {
   /** Show a read-only excerpt instead of a live editor (very large files). */
   readonly readonly = input(false);
   readonly compact = input(false);
+  /** A live, selectable editor that can't be typed in (e.g. formatter output). */
+  readonly locked = input(false);
   readonly describedBy = input<string | null>(null);
 
   readonly valueChange = output<string>();

@@ -7,7 +7,7 @@ import { ProblemsList } from '../../shared/problems-list';
 import { AnalysisPanel } from './analysis-panel';
 import { ConverterNav } from './converter-nav';
 import { ConverterStore, type ExportKind } from './converter.store';
-import { ACCEPT, EDITABLE_LIMIT, formatBytes } from './file-input';
+import { ACCEPT, EDITABLE_LIMIT, formatBytes } from '../../shared/file-input';
 
 /** Step 2: JSON on the left, the sheets on the right (mockup 03; mobile 14). */
 @Component({
