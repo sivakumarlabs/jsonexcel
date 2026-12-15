@@ -12,7 +12,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "licenses": "node scripts/check-licenses.mjs",
     "build": "npm run build -w @jsonexcel/web",
-    "deploy:staging": "npm run build && wrangler pages deploy apps/web/dist/web/browser --project-name=jsonexcel --branch=staging --commit-dirty=true"
+    "deploy:staging": "node scripts/deploy.mjs staging",
+    "deploy:production": "node scripts/deploy.mjs production"
   },
   "engines": {
     "node": ">=22.12.0"
