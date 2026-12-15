@@ -6,7 +6,8 @@ import { FAQS } from './pages/home/home-content';
 import { FORMATTER_GUIDE } from './pages/formatter/formatter-content';
 import { VALIDATOR_GUIDE } from './pages/validator/validator-content';
 import { VIEWER_GUIDE } from './pages/viewer/viewer-content';
-import { faqJsonLd } from './shared/faq-json-ld';
+import { JSON_TO_CSV_GUIDE } from './pages/json-to-csv/json-to-csv-content';
+import { breadcrumbJsonLd, faqJsonLd } from './shared/faq-json-ld';
 
 const stub = () => import('./pages/page-stub').then((m) => m.PageStub);
 
@@ -46,20 +47,21 @@ export const routes: Routes = [
   },
   {
     path: 'json-to-csv',
-    loadComponent: stub,
-    data: page(
-      {
-        title: 'JSON to CSV Converter – Nested JSON to CSV Online | JsonExcel',
-        description:
-          'Turn a JSON array into CSV you can open anywhere. Nested fields become columns, with your choice of delimiter. Runs in your browser; nothing is uploaded.',
-        path: '/json-to-csv',
-      },
-      {
-        heading: 'JSON to CSV converter',
-        intro:
-          'Turn a JSON array into a CSV file you can open anywhere. Nested fields become columns. Runs in your browser, nothing is uploaded.',
-      },
-    ),
+    loadComponent: () => import('./pages/json-to-csv/json-to-csv-page').then((m) => m.JsonToCsvPage),
+    data: page({
+      title: 'JSON to CSV Converter – Nested JSON to CSV Online | JsonExcel',
+      description:
+        'Turn a JSON array into CSV you can open anywhere. Nested fields become columns, with your choice of delimiter. Runs in your browser; nothing is uploaded.',
+      path: '/json-to-csv',
+      jsonLd: [
+        faqJsonLd(JSON_TO_CSV_GUIDE.faqs),
+        breadcrumbJsonLd([
+          ['Home', '/'],
+          ['Tools', '/tools'],
+          ['JSON to CSV', '/json-to-csv'],
+        ]),
+      ],
+    }),
   },
   {
     path: 'json-formatter',

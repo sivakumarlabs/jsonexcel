@@ -61,4 +61,4 @@ cd apps/web && npx ng build            # static prerender to apps/web/dist/web/b
 
 ## Status
 
-Done: engine, app shell, converter screens 01–05 and 13–14 with the Analysis tab (JSON Intelligence), Formatter, Validator (07) and Viewer (06). Next: JSON to CSV, Tools and Privacy pages; then sitemap, robots.txt, og:image, CSP, privacy-safe analytics adapter, Cloudflare Pages staging. Deferred: CodeMirror editor, "Open in Viewer" from the converter, mobile Tree tab (reuse `JsonTree`), results feedback buttons, offline/PWA.
+Done: engine, app shell, converter screens 01–05 and 13–14 with the Analysis tab (JSON Intelligence), Formatter, Validator (07), Viewer (06) and JSON to CSV (10). Next: Tools and Privacy pages; then sitemap, robots.txt, og:image, CSP, privacy-safe analytics adapter, Cloudflare Pages staging. Deferred: CodeMirror editor, "Open in Viewer" from the converter, mobile Tree tab (reuse `JsonTree`), results feedback buttons, offline/PWA.

@@ -1,6 +1,6 @@
 import { analyzeJson, type JsonAnalysis } from './analyze/analyze';
 import type { StructureSummary } from './analyze/structure';
-import { convertToCsv, convertToXlsx } from './convert';
+import { convertToCsv, convertToXlsx, jsonToCsv, type JsonToCsvOptions, type JsonToCsvResult } from './convert';
 import { formatJson, minifyJson, type FormatOptions, type FormatResult } from './format/format';
 import type { JsonSyntaxError } from './parse/explain';
 import { parseJson, type ParseNote } from './parse/parse';
@@ -64,6 +64,8 @@ export interface EngineOps {
   format: { args: { text: string; options?: FormatOptions }; result: FormatResult };
   minify: { args: { text: string; sortKeys?: boolean }; result: FormatResult };
   repair: { args: { text: string }; result: RepairResult };
+  /** Stateless JSON text → one CSV (the JSON to CSV page). */
+  'json-to-csv': { args: { text: string; options?: JsonToCsvOptions }; result: JsonToCsvResult };
   clear: { args: object; result: null };
   /** The viewer keeps its own document, so it never replaces the converter's. */
   'view-load': { args: { text: string }; result: ViewLoadResult };
@@ -160,6 +162,8 @@ export class EngineSession {
         return minifyJson(request.text, { sortKeys: request.sortKeys });
       case 'repair':
         return repairJson(request.text);
+      case 'json-to-csv':
+        return jsonToCsv(request.text, request.options);
       case 'clear':
         this.clear();
         return null;

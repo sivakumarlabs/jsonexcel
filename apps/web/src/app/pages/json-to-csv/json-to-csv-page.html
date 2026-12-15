@@ -1,0 +1,112 @@
+<section class="band">
+  <div class="container tool">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a routerLink="/">Home</a></li>
+        <li><a routerLink="/tools">Tools</a></li>
+        <li aria-current="page">JSON to CSV</li>
+      </ol>
+    </nav>
+    <h1>JSON to CSV converter</h1>
+    <p class="intro">
+      Turn a JSON array into a CSV file you can open anywhere. Nested fields become columns. Runs in your
+      browser, nothing is uploaded.
+    </p>
+
+    <div class="frame">
+      <div class="panes">
+        <section class="pane" aria-labelledby="c-in" (dragover)="onDragOver($event)" (drop)="onDrop($event)">
+          <div class="pane-head">
+            <h2 id="c-in">JSON</h2>
+            <span class="muted">
+              Paste, drop or
+              <label class="open">open a file<input type="file" class="visually-hidden" [accept]="accept" (change)="onPick($event)" /></label>
+            </span>
+          </div>
+          <div class="pane-body">
+            <app-json-editor
+              [value]="input()"
+              [readonly]="!editable()"
+              [errorLines]="errorLines()"
+              label="JSON input"
+              placeholder='[{"name": "Ada", "team": {"id": 7}}]'
+              (valueChange)="onInput($event)"
+            />
+          </div>
+        </section>
+
+        <section class="pane out" aria-labelledby="c-out">
+          <div class="pane-head">
+            <h2 id="c-out">CSV</h2>
+            <label class="opt">
+              Delimiter
+              <select class="select select-sm" [value]="delimiter()" (change)="delimiter.set($any($event.target).value)">
+                <option value="comma">Comma</option>
+                <option value="semicolon">Semicolon</option>
+                <option value="tab">Tab</option>
+                <option value="pipe">Pipe</option>
+              </select>
+            </label>
+          </div>
+          <div class="pane-body">
+            @if (errors().length) {
+              <app-problems-list [errors]="errors()" (locate)="locate($event)" (applyFix)="applyFix($event)" (repair)="repair()" />
+            } @else {
+              <textarea
+                class="csv mono"
+                readonly
+                aria-label="CSV output"
+                spellcheck="false"
+                wrap="off"
+                [value]="preview().text"
+              ></textarea>
+            }
+          </div>
+        </section>
+      </div>
+
+      <div class="bar">
+        <label class="opt">
+          Arrays of objects
+          <select class="select select-sm" [value]="objectArrays()" (change)="objectArrays.set($any($event.target).value)">
+            <option value="rows">One row per item</option>
+            <option value="join">One cell, joined</option>
+            <option value="json">JSON text</option>
+          </select>
+        </label>
+        <label class="opt">
+          Arrays of values
+          <select class="select select-sm" [value]="valueArrays()" (change)="valueArrays.set($any($event.target).value)">
+            <option value="join">Joined with “; ”</option>
+            <option value="columns">One column per item</option>
+            <option value="json">JSON text</option>
+          </select>
+        </label>
+        <label class="opt check">
+          <input type="checkbox" [checked]="bom()" (change)="bom.set($any($event.target).checked)" />
+          Add UTF-8 BOM
+        </label>
+        <span class="spacer"></span>
+        <span class="stats muted" role="status">{{ working() ? 'Converting…' : stats() }}</span>
+        <button type="button" class="btn" [disabled]="!ready()" (click)="copy()">Copy CSV</button>
+        <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">
+          Download .{{ delimiter() === 'tab' ? 'tsv' : 'csv' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="below" role="status" aria-live="polite">
+      @if (message(); as m) {
+        <p>{{ m }}</p>
+      }
+      @if (ready() && preview().cut) {
+        <p>The preview shows the first 1,000 lines. Copy and download include all {{ rows().toLocaleString('en-US') }} rows.</p>
+      }
+      @for (n of notes(); track $index) {
+        <p>{{ n }}</p>
+      }
+    </div>
+  </div>
+</section>
+
+<app-tool-guide [content]="guide" />

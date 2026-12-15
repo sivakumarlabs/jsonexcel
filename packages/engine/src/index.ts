@@ -73,7 +73,17 @@ export { sanitizeSheetName, uniqueSheetNames, uniqueHeaders, singular } from './
 export { writeXlsx, columnLetter, type XlsxOptions } from './write/xlsx';
 export { writeCsv, writeCsvZip, cellText, safeFileName, type CsvOptions } from './write/csv';
 export { parseIsoDate, classifyString, type ParsedDate, type StringFormat } from './values/dates';
-export { convertToXlsx, convertToCsv, type XlsxExport, type CsvExport } from './convert';
+export {
+  convertToXlsx,
+  convertToCsv,
+  jsonToCsv,
+  type XlsxExport,
+  type CsvExport,
+  type JsonToCsvOptions,
+  type JsonToCsvResult,
+  type CsvObjectArrays,
+  type CsvValueArrays,
+} from './convert';
 export {
   EngineSession,
   NoDocumentError,
