@@ -2,12 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  PLATFORM_ID,
+  afterNextRender,
   computed,
+  inject,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export interface CursorPosition {
   line: number;
@@ -74,6 +78,24 @@ export class JsonEditor {
   });
 
   protected readonly markers = computed(() => [...new Set(this.errorLines())].filter((l) => l >= 1).slice(0, 200));
+
+  constructor() {
+    // The prerendered textarea accepts typing and pasting before the app hydrates, and
+    // hydration then re-applies [value] and wipes it. The constructor runs before the first
+    // binding update, so text typed early is read here and handed back once the app is live.
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const prerendered = host.querySelector('textarea');
+    // Only text the user changed counts: the prerendered content itself is the page's own.
+    if (!prerendered || prerendered.value === prerendered.defaultValue) return;
+    const early = prerendered.value;
+    afterNextRender(() => {
+      const area = this.area()?.nativeElement;
+      if (!area || this.readonly() || this.locked() || early === this.value()) return;
+      area.value = early;
+      this.valueChange.emit(early);
+    });
+  }
 
   focus(): void {
     this.area()?.nativeElement.focus();
