@@ -31,7 +31,11 @@ test('allows connections only to the site itself', () => {
 
 test('caches hashed files and keeps pages.dev out of search', () => {
   const file = headersFile("default-src 'self'");
-  assert.match(file, /\/chunk-\*\n  Cache-Control: public, max-age=31536000, immutable/);
+  assert.match(file, /\/chunk-\*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable, no-transform/);
   assert.match(file, /https:\/\/:version\.:project\.pages\.dev\/\*\n  X-Robots-Tag: noindex/);
-  assert.doesNotMatch(file, /^\/\*\n(?:  .*\n)*  Cache-Control/m);
+});
+
+test('forbids Cloudflare from rewriting pages (no injected analytics beacon)', () => {
+  const file = headersFile("default-src 'self'");
+  assert.match(file, /^\/\*\n(?:  .*\n)*  Cache-Control: public, max-age=0, must-revalidate, no-transform\n/m);
 });

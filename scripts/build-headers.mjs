@@ -70,11 +70,17 @@ export function headersFile(csp) {
     '  Referrer-Policy: strict-origin-when-cross-origin',
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
     '  Cross-Origin-Opener-Policy: same-origin',
+    // no-transform: Cloudflare must never rewrite our responses. In particular its automatic
+    // Web Analytics (RUM) injects a third-party beacon into HTML unless this is set, which would
+    // break the "no analytics" promise (the CSP blocks it, but it shouldn't be there at all).
+    '  Cache-Control: public, max-age=0, must-revalidate, no-transform',
     '',
     // Content-hashed build files never change, so browsers may keep them for a year.
+    // "! Cache-Control" detaches the value set by /* above instead of joining the two.
     ...['/chunk-*', '/main-*', '/polyfills-*', '/styles-*', '/worker-*', '/media/*'].flatMap((p) => [
       p,
-      '  Cache-Control: public, max-age=31536000, immutable',
+      '  ! Cache-Control',
+      '  Cache-Control: public, max-age=31536000, immutable, no-transform',
       '',
     ]),
     // Only jsonexcel.com should be indexed, never the *.pages.dev copies (staging, previews).
