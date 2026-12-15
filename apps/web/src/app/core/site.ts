@@ -2,8 +2,8 @@
 export const SITE = {
   name: 'JsonExcel',
   url: 'https://jsonexcel.com',
-  /** Public repository (the GitHub account that also hosted the coming-soon page). */
-  github: 'https://github.com/jsonexcel/jsonexcel',
+  /** Public source repository (the coming-soon page lives in sivakumarlabs/jsonexcel.com until launch). */
+  github: 'https://github.com/sivakumarlabs/jsonexcel',
   /** The site's owner and operator: an individual, not a company. Named in the Terms and footer. */
   owner: 'Siva Kumar',
   /** Brand: an unregistered trading name of the owner, so the Terms still name the owner. */

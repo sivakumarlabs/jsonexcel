@@ -9,7 +9,7 @@ Privacy-first JSON tools that run entirely in the browser (jsonexcel.com). The p
 - **Licences:** only permissive licences (MIT, ISC, BSD, Apache-2.0, OFL, CC-BY…) so the project can be open source and later sold. Check a package's licence before adding it; `npm run licenses` must pass (MPL-2.0 allowed for dev-only tools; no GPL/LGPL/AGPL/non-commercial).
 - **Ask before** production deploys, DNS changes, replacing the live coming-soon page, pushing, or adding dependencies outside the approved list. Commit only when asked; commits use the repo-local identity already configured.
 - **Follow the approved mockups** in `design/prototype/*.png` and `design/design-system.md.md`. Don't redesign; if something is unclear, propose before changing it.
-- **Owner:** the site is run by Siva Kumar, an individual in India (not a company). "EvolveEagle" is his unregistered trading name: use it as the brand ("An EvolveEagle product"), but the Terms, LICENSE and copyright name him. Source repo: `github.com/jsonexcel/jsonexcel` (`SITE` in `core/site.ts`). Change `PRIVACY_UPDATED` / `TERMS_UPDATED` whenever that text changes.
+- **Owner:** the site is run by Siva Kumar, an individual in India (not a company). "EvolveEagle" is his unregistered trading name: use it as the brand ("An EvolveEagle product"), but the Terms, LICENSE and copyright name him. Source repo: `github.com/sivakumarlabs/jsonexcel` (`SITE` in `core/site.ts`). Change `PRIVACY_UPDATED` / `TERMS_UPDATED` whenever that text changes.
 - Keep copy truthful: don't claim features that aren't built (e.g. offline/PWA, analytics).
 
 ## Commands
