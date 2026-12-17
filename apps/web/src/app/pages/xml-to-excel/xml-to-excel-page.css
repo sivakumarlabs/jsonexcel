@@ -1,0 +1,9 @@
+.pane.out .pane-body {
+  background: var(--bg);
+}
+
+@media (max-width: 1023.98px) {
+  .pane.out {
+    height: 440px;
+  }
+}

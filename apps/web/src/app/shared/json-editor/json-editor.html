@@ -9,7 +9,7 @@
       </div>
     </div>
   }
-  @if (readonly()) {
+  @if (preview()) {
     <pre
       class="area mono readonly"
       tabindex="0"
@@ -37,5 +37,8 @@
       (click)="emitCursor()"
       (keyup)="emitCursor()"
     ></textarea>
+  }
+  @if (cutNote(); as note) {
+    <p class="cut" role="note">{{ note }}</p>
   }
 </div>

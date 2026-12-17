@@ -1,0 +1,102 @@
+<app-tool-band
+  crumb="JSON Diff"
+  heading="JSON Diff: compare two JSON documents"
+  intro="See exactly what was added, removed or changed between two JSON documents, path by path. Formatting and key order are ignored. Runs in your browser."
+>
+  <div class="frame">
+    <div class="panes">
+      <app-input-pane
+        #leftPane
+        heading="Original"
+        label="Original JSON"
+        placeholder='{"status": "paid"}'
+        [value]="input()"
+        [errorLines]="leftLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+      <app-input-pane
+        #rightPane
+        heading="Changed"
+        label="Changed JSON"
+        placeholder='{"status": "shipped"}'
+        [value]="right()"
+        [errorLines]="rightLines()"
+        (valueChange)="onRight($event)"
+        (fileLoaded)="onRightFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+    </div>
+
+    <section class="result" aria-labelledby="d-res">
+      <div class="pane-head">
+        <h2 id="d-res">Differences</h2>
+        <span class="muted" role="status">{{ working() ? 'Comparing…' : summary() }}</span>
+      </div>
+      @if (errors(); as e) {
+        <p class="side">The {{ e.side === 'left' ? 'original' : 'changed' }} document is not valid JSON.</p>
+        <app-problems-list [errors]="e.list" (locate)="locate($event)" (applyFix)="applyFix($event)" (repair)="repair()" />
+      } @else if (ready() && total() === 0) {
+        <p class="empty"><span class="ok">Identical.</span> Both documents have the same keys and values.</p>
+      } @else if (changes().length) {
+        <ol class="changes">
+          @for (c of changes(); track $index) {
+            <li [class]="c.kind">
+              <span class="kind">{{ kindLabel[c.kind] }}</span>
+              <span class="path mono">{{ c.jsonPath }}</span>
+              <span class="values mono">
+                @if (c.kind === 'changed') {
+                  <span class="before">{{ c.before }}</span>
+                  <span class="arrow" aria-label="becomes">→</span>
+                  <span class="after">{{ c.after }}</span>
+                } @else if (c.kind === 'added') {
+                  <span class="after">{{ c.after }}</span>
+                } @else {
+                  <span class="before">{{ c.before }}</span>
+                }
+              </span>
+              <button type="button" class="where mono" (click)="show(c)" [attr.aria-label]="'Show ' + c.jsonPath + ' in both documents'">
+                {{ c.leftLine ? 'L' + c.leftLine : '–' }} · {{ c.rightLine ? 'R' + c.rightLine : '–' }}
+              </button>
+            </li>
+          }
+        </ol>
+        @if (truncated()) {
+          <p class="empty">The first {{ changes().length.toLocaleString('en-US') }} differences are listed; the counts include all of them.</p>
+        }
+      } @else {
+        <p class="empty">Paste a document on each side to compare them.</p>
+      }
+    </section>
+
+    <div class="bar">
+      <label class="opt">
+        Match list items
+        <select class="select select-sm" [value]="arrays()" (change)="arrays.set($any($event.target).value)">
+          <option value="auto">By id when possible</option>
+          <option value="index">By position</option>
+        </select>
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="ignoreCase()" (change)="ignoreCase.set($any($event.target).checked)" />
+        Ignore upper and lower case
+      </label>
+      <button type="button" class="btn btn-sm" (click)="swap()">Swap sides</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="copyReport()">Copy report</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download report</button>
+    </div>
+  </div>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @if (matchedBy().length) {
+      <p>Lists matched by key: {{ matchedBy().join(', ') }}.</p>
+    }
+  </div>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

@@ -1,0 +1,81 @@
+@let r = result();
+<app-tool-band
+  crumb="JSON Schema Validator"
+  heading="JSON Schema validator"
+  intro="Check JSON data against a JSON Schema. Every problem shows the rule it breaks and its line in your data. Runs in your browser."
+>
+  <div class="frame">
+    <div class="panes tall">
+      <app-input-pane
+        #dataPane
+        heading="JSON data"
+        label="JSON data to validate"
+        placeholder='[{"id": 1, "email": "a@example.com"}]'
+        [value]="input()"
+        [errorLines]="dataLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+      <app-input-pane
+        #schemaPane
+        heading="JSON Schema"
+        label="JSON Schema"
+        placeholder='{"type": "object", "required": ["id"]}'
+        [value]="schema()"
+        [errorLines]="schemaLines()"
+        (valueChange)="onSchema($event)"
+        (fileLoaded)="onSchemaFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+    </div>
+
+    <div class="bar">
+      <label class="opt">
+        Draft
+        <select class="select select-sm" [value]="draft()" (change)="draft.set($any($event.target).value)">
+          <option value="auto">From $schema</option>
+          <option value="2020-12">2020-12</option>
+          <option value="2019-09">2019-09</option>
+          <option value="7">Draft 7 (and 6)</option>
+          <option value="4">Draft 4</option>
+        </select>
+      </label>
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? 'Checking…' : '' }}</span>
+    </div>
+  </div>
+
+  <section class="results" aria-labelledby="sv-result">
+    <div
+      class="verdict"
+      role="status"
+      aria-live="polite"
+      [class.ok]="r.state === 'valid'"
+      [class.err]="r.state !== 'valid' && r.state !== 'empty'"
+    >
+      @if (r.state === 'valid') {
+        <app-icon name="check" [size]="20" [stroke]="2.4" />
+      } @else if (r.state !== 'empty') {
+        <app-icon name="alert" [size]="20" [stroke]="2" />
+      } @else {
+        <app-icon name="info" [size]="20" />
+      }
+      <p>
+        <strong id="sv-result">{{ heading() }}</strong>
+        {{ detail() }}
+      </p>
+    </div>
+    @if (problems().length) {
+      <app-problems-list [errors]="problems()" [repairable]="false" (locate)="locate($event)" (applyFix)="applyFix($event)" />
+    }
+  </section>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+  </div>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

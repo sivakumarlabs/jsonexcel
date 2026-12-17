@@ -21,6 +21,49 @@ import {
   type ViewSearchResult,
   type ViewState,
 } from './view/viewer';
+import type { SchemaGenOptions } from './analyze/to-json-schema';
+import type { SampleOptions } from './generate/sample';
+import type { CsvReadOptions } from './read/csv';
+import type { XlsxReadOptions } from './read/xlsx';
+import { diffJson, type DiffOptions, type DiffResult } from './transform/diff';
+import type { FilterOptions } from './transform/filter';
+import type { FlattenOptions } from './transform/flatten';
+import { validateJsonSchema, type SchemaDraftChoice, type SchemaValidateResult } from './validate/schema';
+import { formatXml, type XmlFormatOptions, type XmlFormatResult } from './xml/format';
+import type { JsonToXmlOptions, JsonToXmlResult, XmlToJsonOptions } from './xml/convert';
+import {
+  XmlViewDocument,
+  type XmlNodeInfo,
+  type XmlNodePath,
+  type XmlViewLoadResult,
+  type XmlViewRowsResult,
+  type XmlViewSearchResult,
+} from './xml/view';
+import {
+  csvToJson,
+  excelToJson,
+  filterText,
+  flattenText,
+  jsonPathText,
+  jsonToXml,
+  sampleText,
+  schemaText,
+  validateXml,
+  xmlToJsonText,
+  xmlToTable,
+  type CsvToJsonResult,
+  type ExcelToJsonResult,
+  type FilterTextResult,
+  type FlattenTextResult,
+  type Indent,
+  type JsonPathTextResult,
+  type SampleTextResult,
+  type SchemaTextResult,
+  type XmlTableOptions,
+  type XmlTableResult,
+  type XmlToJsonTextResult,
+  type XmlValidateResult,
+} from './tools';
 
 /**
  * The analysis as it crosses a worker boundary: everything except the schema
@@ -75,6 +118,30 @@ export interface EngineOps {
   'view-search': { args: { query: string; limit?: number }; result: ViewSearchResult };
   'view-table': { args: { path: NodePath | null }; result: { workbook: WorkbookData; tablePath: string[] | null } };
   'view-clear': { args: object; result: null };
+
+  // Single-purpose tools: stateless, text in and text out.
+  'csv-to-json': { args: { text: string; options?: CsvReadOptions; indent?: Indent }; result: CsvToJsonResult };
+  'excel-to-json': { args: { bytes: Uint8Array; options?: XlsxReadOptions & { sheet?: string | null }; indent?: Indent }; result: ExcelToJsonResult };
+  flatten: { args: { text: string; direction: 'flatten' | 'unflatten'; options?: FlattenOptions; indent?: Indent }; result: FlattenTextResult };
+  'json-diff': { args: { left: string; right: string; options?: DiffOptions }; result: DiffResult };
+  jsonpath: { args: { text: string; query: string; output?: 'values' | 'paths'; indent?: Indent }; result: JsonPathTextResult };
+  'json-filter': { args: { text: string; options: FilterOptions; indent?: Indent }; result: FilterTextResult };
+  'schema-generate': { args: { text: string; options?: SchemaGenOptions; indent?: Indent }; result: SchemaTextResult };
+  'schema-validate': { args: { data: string; schema: string; draft?: SchemaDraftChoice }; result: SchemaValidateResult };
+  'sample-data': { args: { text: string; options?: SampleOptions; indent?: Indent }; result: SampleTextResult };
+  'xml-validate': { args: { text: string }; result: XmlValidateResult };
+  'xml-format': { args: { text: string; options?: XmlFormatOptions }; result: XmlFormatResult };
+  'xml-to-json': { args: { text: string; options?: XmlToJsonOptions; indent?: Indent }; result: XmlToJsonTextResult };
+  'json-to-xml': { args: { text: string; options?: JsonToXmlOptions }; result: JsonToXmlResult };
+  'xml-table': { args: { text: string; options: XmlTableOptions }; result: XmlTableResult };
+
+  /** The XML viewer keeps its own document too. */
+  'xml-view-load': { args: { text: string }; result: XmlViewLoadResult };
+  'xml-view-rows': { args: { state: ViewState }; result: XmlViewRowsResult };
+  'xml-view-node': { args: { path: XmlNodePath }; result: XmlNodeInfo | null };
+  'xml-view-value': { args: { path: XmlNodePath }; result: string | null };
+  'xml-view-search': { args: { query: string; limit?: number }; result: XmlViewSearchResult };
+  'xml-view-clear': { args: object; result: null };
 }
 
 export type EngineOp = keyof EngineOps;
@@ -98,6 +165,7 @@ export class EngineSession {
   private root: JsonValue | undefined;
   private analysis: JsonAnalysis | undefined;
   private view: ViewDocument | null = null;
+  private xmlView: XmlViewDocument | null = null;
 
   get hasDocument(): boolean {
     return this.root !== undefined;
@@ -186,7 +254,57 @@ export class EngineSession {
       case 'view-clear':
         this.view = null;
         return null;
+      case 'csv-to-json':
+        return csvToJson(request.text, request.options, request.indent);
+      case 'excel-to-json':
+        return excelToJson(request.bytes, request.options, request.indent);
+      case 'flatten':
+        return flattenText(request.text, request.direction, request.options, request.indent);
+      case 'json-diff':
+        return diffJson(request.left, request.right, request.options);
+      case 'jsonpath':
+        return jsonPathText(request.text, request.query, request.output, request.indent);
+      case 'json-filter':
+        return filterText(request.text, request.options, request.indent);
+      case 'schema-generate':
+        return schemaText(request.text, request.options, request.indent);
+      case 'schema-validate':
+        return validateJsonSchema(request.data, request.schema, request.draft);
+      case 'sample-data':
+        return sampleText(request.text, request.options, request.indent);
+      case 'xml-validate':
+        return validateXml(request.text);
+      case 'xml-format':
+        return formatXml(request.text, request.options);
+      case 'xml-to-json':
+        return xmlToJsonText(request.text, request.options, request.indent);
+      case 'json-to-xml':
+        return jsonToXml(request.text, request.options);
+      case 'xml-table':
+        return xmlToTable(request.text, request.options);
+      case 'xml-view-load': {
+        this.xmlView = null;
+        const loaded = XmlViewDocument.load(request.text);
+        this.xmlView = loaded.doc;
+        return loaded.result;
+      }
+      case 'xml-view-rows':
+        return this.requireXmlView().rows(request.state);
+      case 'xml-view-node':
+        return this.requireXmlView().node(request.path);
+      case 'xml-view-value':
+        return this.requireXmlView().valueText(request.path);
+      case 'xml-view-search':
+        return this.requireXmlView().search(request.query, request.limit);
+      case 'xml-view-clear':
+        this.xmlView = null;
+        return null;
     }
+  }
+
+  private requireXmlView(): XmlViewDocument {
+    if (!this.xmlView) throw new NoDocumentError();
+    return this.xmlView;
   }
 
   private requireView(): ViewDocument {

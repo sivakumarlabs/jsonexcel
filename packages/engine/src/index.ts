@@ -99,3 +99,83 @@ export {
   type EngineOp,
   type EngineRequest,
 } from './session';
+
+export type { SourceProblem } from './parse/explain';
+
+// XML
+export {
+  parseXml,
+  xmlTextContent,
+  type XmlDocument,
+  type XmlElement,
+  type XmlNode,
+  type XmlAttribute,
+  type XmlSyntaxError,
+  type XmlProblemCode,
+  type XmlParseResult,
+  type XmlParseNote,
+  type XmlParseOptions,
+} from './xml/parse';
+export { formatXml, serializeXml, escapeXmlText, escapeXmlAttribute, type XmlFormatOptions, type XmlFormatResult } from './xml/format';
+export {
+  xmlToJson,
+  xmlDocumentToJson,
+  jsonValueToXml,
+  toXmlName,
+  type XmlToJsonOptions,
+  type XmlToJsonResult,
+  type JsonToXmlOptions,
+  type JsonToXmlResult,
+} from './xml/convert';
+export {
+  XmlViewDocument,
+  XML_VIEW_PAGE,
+  type XmlNodePath,
+  type XmlNodeType,
+  type XmlNodeInfo,
+  type XmlSummary,
+  type XmlViewLoadResult,
+  type XmlViewRow,
+  type XmlViewRowsResult,
+  type XmlViewSearchResult,
+} from './xml/view';
+
+// Readers
+export { readCsv, splitCsv, sniffDelimiter, type CsvDelimiter, type CsvReadOptions, type CsvReadResult, type CsvReadNote } from './read/csv';
+export { readXlsx, serialToIso, isDateFormat, type XlsxReadOptions, type XlsxReadResult, type XlsxSheetJson } from './read/xlsx';
+
+// Transforms, queries, schemas, samples
+export { flattenJson, unflattenJson, type FlattenOptions, type FlattenResult, type UnflattenResult } from './transform/flatten';
+export { diffJson, diffValues, type DiffChange, type DiffKind, type DiffOptions, type DiffResult } from './transform/diff';
+export { queryJsonPath, parseJsonPath, compileFilter, JsonPathSyntaxError, type JsonPathMatch, type JsonPathResult } from './query/jsonpath';
+export { filterJson, rowFields, type FilterCondition, type FilterOp, type FilterOptions, type FilterResult } from './transform/filter';
+export { generateJsonSchema, type SchemaGenOptions } from './analyze/to-json-schema';
+export { generateSamples, SAMPLE_MAX, type SampleOptions, type SampleResult } from './generate/sample';
+export { validateJsonSchema, type SchemaProblem, type SchemaValidateResult, type SchemaDraftChoice } from './validate/schema';
+export {
+  stringifyJson,
+  validateXml,
+  xmlToJsonText,
+  jsonToXml,
+  xmlToTable,
+  csvToJson,
+  excelToJson,
+  flattenText,
+  jsonPathText,
+  filterText,
+  schemaText,
+  sampleText,
+  type Indent,
+  type XmlValidateResult,
+  type XmlSummaryResult,
+  type XmlToJsonTextResult,
+  type XmlTableOptions,
+  type XmlTableResult,
+  type CsvToJsonResult,
+  type ExcelToJsonResult,
+  type FlattenTextResult,
+  type JsonPathTextResult,
+  type FilterTextResult,
+  type SchemaTextResult,
+  type SampleTextResult,
+} from './tools';

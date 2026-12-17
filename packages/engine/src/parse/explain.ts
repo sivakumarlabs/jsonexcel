@@ -433,6 +433,21 @@ function describeSymbol(text: string, offset: number, length: number): Problem {
   };
 }
 
+/**
+ * A problem at a place in some source text (JSON, XML, CSV, a schema…), in
+ * the shape the problems list shows: every parser's errors fit it.
+ */
+export interface SourceProblem {
+  code: string;
+  title: string;
+  explanation: string;
+  offset: number;
+  length: number;
+  line: number;
+  column: number;
+  fix?: QuickFix;
+}
+
 export function applyEdits(text: string, edits: readonly TextEdit[]): string {
   const sorted = [...edits].sort((a, b) => b.offset - a.offset);
   let out = text;

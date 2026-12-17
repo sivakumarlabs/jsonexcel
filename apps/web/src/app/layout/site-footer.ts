@@ -14,9 +14,9 @@ interface FooterColumn {
 }
 
 /**
- * Footer from the mockups. Links to pages that don't exist yet (CSV to JSON,
- * Excel to JSON, guides, changelog) are added as those pages ship, so the
- * site never links to a 404.
+ * Footer from the mockups. Links to pages that don't exist yet (guides,
+ * changelog) are added as those pages ship, so the site never links to a 404.
+ * Every other tool is one click away under "All tools".
  */
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
@@ -24,6 +24,8 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: 'JSON to Excel', path: '/' },
       { label: 'JSON to CSV', path: '/json-to-csv' },
+      { label: 'CSV to JSON', path: '/csv-to-json' },
+      { label: 'Excel to JSON', path: '/excel-to-json' },
     ],
   },
   {
@@ -32,7 +34,17 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'Formatter', path: '/json-formatter' },
       { label: 'Validator', path: '/json-validator' },
       { label: 'Viewer', path: '/json-viewer' },
+      { label: 'JSON Diff', path: '/json-diff' },
       { label: 'All tools', path: '/tools' },
+    ],
+  },
+  {
+    title: 'XML tools',
+    links: [
+      { label: 'XML Viewer', path: '/xml-viewer' },
+      { label: 'XML Formatter', path: '/xml-formatter' },
+      { label: 'XML to JSON', path: '/xml-to-json' },
+      { label: 'XML to Excel', path: '/xml-to-excel' },
     ],
   },
   {

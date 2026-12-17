@@ -13,12 +13,15 @@ describe('ToolsPage', () => {
     return { fixture, el, names, headings };
   }
 
-  it('lists every tool by category; only available ones are links', async () => {
+  it('lists every tool by category, each a link to its page', async () => {
     const { el, names, headings } = await render();
-    expect(headings()).toEqual(['Convert', 'View and check', 'Transform', 'Generate']);
-    expect(names()).toHaveLength(14);
+    expect(headings()).toEqual(['Convert', 'View and check', 'Transform', 'Generate', 'XML']);
+    expect(names()).toHaveLength(21);
     const links = [...el.querySelectorAll('a.tool')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/', '/json-to-csv', '/json-viewer', '/json-validator', '/json-formatter']);
+    expect(links).toHaveLength(21);
+    expect(links).toContain('/xml-viewer');
+    expect(links).toContain('/json-schema-validator');
+    expect(new Set(links).size).toBe(21);
     expect(el.querySelectorAll('.tool.later a')).toHaveLength(0);
   });
 
@@ -28,7 +31,7 @@ describe('ToolsPage', () => {
     input.value = 'csv';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(names()).toEqual(['JSON to CSV', 'CSV to JSON']);
+    expect(names()).toEqual(['JSON to CSV', 'CSV to JSON', 'XML to Excel']);
 
     input.value = '';
     input.dispatchEvent(new Event('input'));

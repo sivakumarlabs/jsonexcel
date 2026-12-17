@@ -1,0 +1,76 @@
+<app-tool-band
+  crumb="XML to Excel"
+  heading="XML to Excel converter"
+  intro="Turn XML into an Excel spreadsheet: repeating elements become rows, attributes and child elements become columns. Runs in your browser."
+>
+  <div class="frame">
+    <div class="panes tall">
+      <app-input-pane
+        heading="XML"
+        kind="xml"
+        label="XML input"
+        placeholder="<orders><order id=&quot;1&quot;/></orders>"
+        [value]="input()"
+        [errorLines]="errorLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+      <section class="pane out" aria-labelledby="xe-out">
+        <div class="pane-head">
+          <h2 id="xe-out">Preview</h2>
+          <span class="muted">{{ ready() ? 'First 100 rows of each sheet' : '' }}</span>
+        </div>
+        <div class="pane-body">
+          @if (errors().length) {
+            <app-problems-list [errors]="errors()" [repairable]="false" (locate)="locate($event)" (applyFix)="applyFix($event)" />
+          } @else if (preview(); as wb) {
+            <app-data-grid [workbook]="wb" [compact]="true" [maxRows]="100" label="Spreadsheet preview" />
+          } @else {
+            <p class="empty">{{ working() ? 'Reading XML…' : 'The spreadsheet preview appears here.' }}</p>
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="bar">
+      <label class="opt">
+        Format
+        <select class="select select-sm" [value]="format()" (change)="format.set($any($event.target).value)">
+          <option value="xlsx">Excel (.xlsx)</option>
+          <option value="csv">CSV</option>
+        </select>
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="types()" (change)="types.set($any($event.target).checked)" />
+        Detect numbers and booleans
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="stripPrefixes()" (change)="stripPrefixes.set($any($event.target).checked)" />
+        Remove namespace prefixes
+      </label>
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? 'Converting…' : saving() ? 'Building file…' : summary() }}</span>
+      <button type="button" class="btn btn-primary" [disabled]="!ready() || saving()" (click)="download()">
+        Download .{{ format() }}
+      </button>
+    </div>
+  </div>
+
+  <p class="next">
+    Next:
+    <button type="button" class="link" [disabled]="!ready()" (click)="customize()">Customize in the converter</button>
+    <button type="button" class="link" [disabled]="!ready()" (click)="next('/xml-to-json', input(), 'xml')">Convert to JSON instead</button>
+  </p>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @for (n of notes(); track $index) {
+      <p>{{ n }}</p>
+    }
+  </div>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

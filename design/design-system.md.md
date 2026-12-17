@@ -41,6 +41,8 @@ Ship 5 tools at launch, all built on one shared engine, so each extra tool costs
 
 Demand ratings are directional from competitor density and common search phrasing, not measured volumes. Check them in Google Search Console after 4–6 weeks of indexing before committing to v1.1.
 
+**Status, December 2026:** every tool in this table is built, plus an XML family (Viewer, Formatter, Validator, XML to JSON, JSON to XML, XML to Excel and CSV, XPath tester). Schema validation uses @cfworker/json-schema (MIT) instead of Ajv, because Ajv compiles schemas with `new Function`, which the CSP (no `unsafe-eval`) forbids. The new pages reuse the approved layouts: tool landing (10) for converters and transforms, 06 for the XML Viewer, 07 for the XML Validator, 08 for the XML Formatter.
+
 ## Sitemap and SEO mapping
 
 One URL per distinct search intent, each with a working tool above the fold and unique help content below it. The homepage is the JSON to Excel tool, so the strongest page targets the main keyword.
@@ -58,7 +60,9 @@ One URL per distinct search intent, each with a working tool above the fold and 
 | /guides/flatten-nested-json | flatten nested json |  | content page |
 | /guides/fix-json-errors | invalid json errors | unexpected token json | content page |
 | /about, /privacy | brand and trust |  | 11 |
-| v1.1: /csv-to-json, /excel-to-json, /json-diff, /json-schema-generator | each its own intent |  | 09 lists them |
+| /csv-to-json, /excel-to-json, /json-diff, /flatten-json, /json-schema-generator, /json-schema-validator, /jsonpath, /json-filter, /json-sample-data | each its own intent |  | 10 Tool landing |
+| /xml-viewer, /xml-formatter, /xml-validator | xml viewer, xml formatter, xml validator |  | 06, 08, 07 |
+| /xml-to-json, /json-to-xml, /xml-to-excel, /xpath-tester | each its own intent |  | 10 Tool landing |
 
 **SEO rules**
 

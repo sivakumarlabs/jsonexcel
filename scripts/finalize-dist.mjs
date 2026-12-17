@@ -7,10 +7,13 @@
 //
 // The licences of the bundled packages (MIT, ISC, Apache-2.0, OFL…) require their notices to ship
 // with the code. Angular writes them to ../3rdpartylicenses.txt, outside the deployed folder; they
-// are copied to /third-party-licenses.txt, which the footer links to.
+// are copied to /third-party-licenses.txt, which the footer links to. A package published without
+// a LICENSE file gets an empty entry there; its notice is kept in scripts/license-notices/
+// ("@scope/name" saved as "@scope__name.txt", copied from the project's repository) and filled in.
+// The build fails if a bundled package would still ship without its licence text.
 //
 // Usage: node scripts/finalize-dist.mjs <dist/browser dir>  (run after sitemap and headers)
-import { copyFileSync, existsSync, readdirSync, renameSync, rmdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,6 +39,35 @@ export function flattenPages(dir) {
   return moved;
 }
 
+const RULE = '-'.repeat(80);
+
+/**
+ * Fills in entries of Angular's licence file that have no text, from
+ * `notices` (package name → notice). Throws if an entry stays empty.
+ */
+export function fillNotices(text, notices) {
+  return text
+    .split(RULE)
+    .map((entry) => {
+      const m = entry.match(/^(\s*Package: (.+)\nLicense: .+\n)([\s\S]*)$/);
+      if (!m || m[3].trim()) return entry;
+      const notice = notices[m[2].trim()];
+      if (!notice) throw new Error(`no licence text for ${m[2].trim()}: add scripts/license-notices/${m[2].trim().replace('/', '__')}.txt`);
+      return `${m[1]}\n${notice.trim()}\n\n`;
+    })
+    .join(RULE);
+}
+
+/** scripts/license-notices/*.txt as package name → notice. */
+function noticeFiles() {
+  const dir = join(dirname(fileURLToPath(import.meta.url)), 'license-notices');
+  const out = {};
+  for (const name of existsSync(dir) ? readdirSync(dir) : []) {
+    if (name.endsWith('.txt')) out[name.slice(0, -4).replace('__', '/')] = readFileSync(join(dir, name), 'utf8');
+  }
+  return out;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const dir = process.argv[2];
   if (!dir) {
@@ -51,7 +83,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.error('finalize-dist: no 3rdpartylicenses.txt next to the browser folder (is extractLicenses on?).');
     process.exit(1);
   }
-  copyFileSync(notices, join(dir, 'third-party-licenses.txt'));
+  writeFileSync(join(dir, 'third-party-licenses.txt'), fillNotices(readFileSync(notices, 'utf8'), noticeFiles()));
   const moved = flattenPages(dir);
   console.log(`Pages flattened: ${moved.length} (including 404.html); third-party-licenses.txt copied.`);
 }

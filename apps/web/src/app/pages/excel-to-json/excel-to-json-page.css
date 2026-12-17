@@ -1,0 +1,102 @@
+.workbook {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 136px;
+  padding: 20px;
+  border: 1px dashed var(--bd);
+  border-radius: var(--r8);
+  background: var(--bg2);
+  color: var(--tx2);
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.drop:hover,
+.drop.over {
+  border-color: var(--ac);
+}
+
+.drop:focus-within {
+  outline: 2px solid var(--ac);
+  outline-offset: 2px;
+}
+
+.drop-main {
+  color: var(--tx);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.open {
+  color: var(--ac);
+}
+
+.sheets {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sheets legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sheet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sheet input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ac);
+}
+
+.sheet-name {
+  font-weight: 500;
+}
+
+.sheet .muted {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.problem {
+  margin: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--bd);
+  border-left: 3px solid var(--err);
+  border-radius: var(--r8);
+}
+
+.problem .title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.problem .why {
+  margin: 4px 0 0;
+  color: var(--tx2);
+  font-size: 13px;
+}

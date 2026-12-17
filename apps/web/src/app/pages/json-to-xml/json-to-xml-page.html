@@ -1,0 +1,98 @@
+<app-tool-band
+  crumb="JSON to XML"
+  heading="JSON to XML converter"
+  intro="Convert JSON to well-formed XML. Keys become elements, @keys become attributes, and special characters are escaped for you. Runs in your browser."
+>
+  <div class="frame">
+    <div class="panes">
+      <app-input-pane
+        heading="JSON"
+        label="JSON input"
+        placeholder='{"order": {"@id": 1, "city": "Lisbon"}}'
+        [value]="input()"
+        [errorLines]="errorLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+      <app-output-pane
+        heading="XML"
+        label="XML output"
+        [value]="output()"
+        [errors]="errors()"
+        (locate)="locate($event)"
+        (applyFix)="applyFix($event)"
+        (repair)="repair()"
+      >
+        <label head class="opt">
+          Indent
+          <select class="select select-sm" [value]="indent()" (change)="indent.set($any($event.target).value)">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tabs</option>
+            <option value="minify">None (minify)</option>
+          </select>
+        </label>
+      </app-output-pane>
+    </div>
+
+    <div class="bar">
+      <label class="opt">
+        Root element
+        <input
+          #root
+          class="input input-sm mono name"
+          type="text"
+          spellcheck="false"
+          [value]="rootName()"
+          (change)="setName('root', root.value, root)"
+        />
+      </label>
+      <label class="opt">
+        Item element
+        <input
+          #item
+          class="input input-sm mono name"
+          type="text"
+          spellcheck="false"
+          [value]="itemName()"
+          (change)="setName('item', item.value, item)"
+        />
+      </label>
+      <label class="opt">
+        Attribute keys
+        <select class="select select-sm" [value]="prefix()" (change)="prefix.set($any($event.target).value)">
+          <option value="@">Start with &#64;</option>
+          <option value="_">Start with _</option>
+          <option value="-">Start with -</option>
+        </select>
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="declaration()" (change)="declaration.set($any($event.target).checked)" />
+        XML declaration
+      </label>
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? 'Converting…' : ready() ? stats(output()) : '' }}</span>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="copyOut()">Copy XML</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download .xml</button>
+    </div>
+  </div>
+
+  <p class="next">
+    Next:
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/xml-viewer', 'xml')">Open in XML Viewer</button>
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/xml-formatter', 'xml')">Format it</button>
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/xpath-tester', 'xml')">Test an XPath</button>
+  </p>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @for (n of notes(); track $index) {
+      <p>{{ n }}</p>
+    }
+  </div>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

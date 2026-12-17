@@ -1,0 +1,31 @@
+.query {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--bg2);
+}
+
+.query .input {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.query .input[aria-invalid='true'] {
+  border-color: var(--err);
+}
+
+.q-err {
+  margin: 6px 0 0;
+  color: var(--err);
+  font-size: 13px;
+}
+
+.example {
+  font-size: 12px;
+}
+
+@media (max-width: 1023.98px) {
+  .pane.out {
+    height: 420px;
+  }
+}

@@ -68,7 +68,7 @@ export const VALIDATOR_GUIDE: GuideContent = {
     },
     {
       q: 'Does the validator check against a JSON Schema?',
-      a: 'Not yet. It checks syntax: whether the text is valid JSON. Schema validation is planned.',
+      a: 'This page checks syntax: whether the text is valid JSON. To check the data against a JSON Schema (required keys, types, allowed values), use the JSON Schema Validator at jsonexcel.com/json-schema-validator.',
     },
     {
       q: 'Is my JSON sent to a server to validate it?',
@@ -79,6 +79,6 @@ export const VALIDATOR_GUIDE: GuideContent = {
     { label: 'JSON Formatter', path: '/json-formatter' },
     { label: 'JSON Viewer', path: '/json-viewer' },
     { label: 'JSON to Excel', path: '/' },
-    { label: 'JSON to CSV', path: '/json-to-csv' },
+    { label: 'JSON Schema Validator', path: '/json-schema-validator' },
   ],
 };

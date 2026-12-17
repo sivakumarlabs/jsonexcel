@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { flattenPages } from './finalize-dist.mjs';
+import { fillNotices, flattenPages } from './finalize-dist.mjs';
 
 test('moves folder pages to .html files and keeps the root page', () => {
   const dir = mkdtempSync(join(tmpdir(), 'jx-finalize-'));
@@ -24,4 +24,13 @@ test('moves folder pages to .html files and keeps the root page', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('fills licence entries that have no text, and refuses to ship one without', () => {
+  const rule = '-'.repeat(80);
+  const text = `\nPackage: a\nLicense: "MIT"\n\nCopyright A\n\n${rule}\nPackage: @s/b\nLicense: "MIT"\n\n\n${rule}\n`;
+  const out = fillNotices(text, { '@s/b': 'Copyright B\n' });
+  assert.match(out, /Package: a\nLicense: "MIT"\n\nCopyright A/);
+  assert.match(out, /Package: @s\/b\nLicense: "MIT"\n\nCopyright B/);
+  assert.throws(() => fillNotices(text, {}), /@s\/b/);
 });

@@ -1,4 +1,4 @@
-export type ToolCategory = 'convert' | 'check' | 'transform' | 'generate';
+export type ToolCategory = 'convert' | 'check' | 'transform' | 'generate' | 'xml';
 export type ToolStatus = 'available' | 'soon' | 'planned';
 
 export interface ToolEntry {
@@ -17,6 +17,7 @@ export const CATEGORIES: { id: ToolCategory; label: string }[] = [
   { id: 'check', label: 'View and check' },
   { id: 'transform', label: 'Transform' },
   { id: 'generate', label: 'Generate' },
+  { id: 'xml', label: 'XML' },
 ];
 
 export const STATUS_LABEL: Record<ToolStatus, string> = {
@@ -25,20 +26,27 @@ export const STATUS_LABEL: Record<ToolStatus, string> = {
   planned: 'Planned',
 };
 
-/** The directory (mockup 09). Statuses follow the roadmap: v1 available, v1.1 coming soon, v2 planned. */
+/** The directory (mockup 09). Every tool on the roadmap is available; XML tools have their own group. */
 export const TOOLS: ToolEntry[] = [
   { name: 'JSON to Excel', summary: 'Nested JSON to multi-sheet .xlsx', category: 'convert', status: 'available', path: '/', keywords: 'xlsx spreadsheet sheets' },
   { name: 'JSON to CSV', summary: 'Flat CSV or TSV from any array', category: 'convert', status: 'available', path: '/json-to-csv', keywords: 'tsv delimiter' },
-  { name: 'CSV to JSON', summary: 'Typed JSON from CSV with header detection', category: 'convert', status: 'soon' },
-  { name: 'Excel to JSON', summary: 'Each sheet to an array of objects', category: 'convert', status: 'soon', keywords: 'xlsx spreadsheet' },
+  { name: 'CSV to JSON', summary: 'Typed JSON from CSV with header detection', category: 'convert', status: 'available', path: '/csv-to-json', keywords: 'tsv delimiter' },
+  { name: 'Excel to JSON', summary: 'Each sheet to an array of objects', category: 'convert', status: 'available', path: '/excel-to-json', keywords: 'xlsx spreadsheet' },
   { name: 'JSON Viewer', summary: 'Searchable, collapsible tree with paths', category: 'check', status: 'available', path: '/json-viewer', keywords: 'explorer tree jsonpath jq' },
   { name: 'JSON Validator', summary: 'Errors with line, column and fixes', category: 'check', status: 'available', path: '/json-validator', keywords: 'lint syntax check' },
   { name: 'JSON Formatter', summary: 'Pretty print, minify, sort keys', category: 'check', status: 'available', path: '/json-formatter', keywords: 'beautify prettify minify' },
-  { name: 'Schema Validator', summary: 'Validate data against a JSON Schema', category: 'check', status: 'planned' },
-  { name: 'JSON Diff', summary: 'Compare two documents side by side', category: 'transform', status: 'soon', keywords: 'compare' },
-  { name: 'Flatten JSON', summary: 'Nested objects to dot-notation keys', category: 'transform', status: 'soon' },
-  { name: 'JSONPath Query', summary: 'Filter and extract with JSONPath', category: 'transform', status: 'planned' },
-  { name: 'JSON Filter', summary: 'Keep rows that match conditions', category: 'transform', status: 'planned' },
-  { name: 'Schema Generator', summary: 'Infer a JSON Schema from samples', category: 'generate', status: 'soon' },
-  { name: 'Sample Data', summary: 'Mock JSON from a schema or template', category: 'generate', status: 'planned', keywords: 'mock fake' },
+  { name: 'Schema Validator', summary: 'Validate data against a JSON Schema', category: 'check', status: 'available', path: '/json-schema-validator', keywords: 'json schema draft 2020-12' },
+  { name: 'JSON Diff', summary: 'Compare two documents side by side', category: 'transform', status: 'available', path: '/json-diff', keywords: 'compare difference' },
+  { name: 'Flatten JSON', summary: 'Nested objects to dot-notation keys and back', category: 'transform', status: 'available', path: '/flatten-json', keywords: 'unflatten dot notation' },
+  { name: 'JSONPath Query', summary: 'Filter and extract with JSONPath', category: 'transform', status: 'available', path: '/jsonpath', keywords: 'query tester rfc 9535' },
+  { name: 'JSON Filter', summary: 'Keep rows that match conditions', category: 'transform', status: 'available', path: '/json-filter', keywords: 'search where' },
+  { name: 'Schema Generator', summary: 'Infer a JSON Schema from samples', category: 'generate', status: 'available', path: '/json-schema-generator', keywords: 'json schema infer' },
+  { name: 'Sample Data', summary: 'Mock JSON from a schema or template', category: 'generate', status: 'available', path: '/json-sample-data', keywords: 'mock fake test data' },
+  { name: 'XML Viewer', summary: 'Searchable tree with XPath for every node', category: 'xml', status: 'available', path: '/xml-viewer', keywords: 'explorer tree' },
+  { name: 'XML Formatter', summary: 'Pretty print or minify XML', category: 'xml', status: 'available', path: '/xml-formatter', keywords: 'beautify prettify minify' },
+  { name: 'XML Validator', summary: 'Well-formedness errors with line and fixes', category: 'xml', status: 'available', path: '/xml-validator', keywords: 'lint syntax check' },
+  { name: 'XML to JSON', summary: 'Attributes, arrays and typed values', category: 'xml', status: 'available', path: '/xml-to-json', keywords: 'convert' },
+  { name: 'JSON to XML', summary: 'Well-formed XML from any JSON', category: 'xml', status: 'available', path: '/json-to-xml', keywords: 'convert' },
+  { name: 'XML to Excel', summary: 'Repeating elements to rows, as .xlsx or CSV', category: 'xml', status: 'available', path: '/xml-to-excel', keywords: 'xlsx csv spreadsheet' },
+  { name: 'XPath Tester', summary: 'Run XPath expressions against XML', category: 'xml', status: 'available', path: '/xpath-tester', keywords: 'query xpath 1.0' },
 ];

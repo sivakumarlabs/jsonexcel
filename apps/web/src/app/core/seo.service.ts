@@ -61,13 +61,18 @@ export class SeoService {
     this.setJsonLd(seo.jsonLd);
   }
 
+  /** The deepest route's SEO, with its resolved FAQ JSON-LD (`faqLd`) first. */
   private deepestSeo(route: ActivatedRouteSnapshot): PageSeo | undefined {
     let found: PageSeo | undefined;
+    let faq: Record<string, unknown> | undefined;
     for (let r: ActivatedRouteSnapshot | null = route; r; r = r.firstChild) {
       const seo = r.data['seo'] as PageSeo | undefined;
-      if (seo) found = seo;
+      if (seo) {
+        found = seo;
+        faq = r.data['faqLd'] as Record<string, unknown> | undefined;
+      }
     }
-    return found;
+    return found && faq ? { ...found, jsonLd: [faq, ...(found.jsonLd ?? [])] } : found;
   }
 
   private setCanonical(url: string): void {

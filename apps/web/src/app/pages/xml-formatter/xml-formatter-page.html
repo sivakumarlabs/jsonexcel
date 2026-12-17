@@ -1,0 +1,89 @@
+<div class="container-wide tool">
+  <h1>XML Formatter</h1>
+  <p class="intro">Pretty print or minify XML with your preferred indentation. Text and attributes stay exactly as written.</p>
+
+  <div class="frame">
+    <div class="bar">
+      <div class="segmented" role="radiogroup" aria-label="Mode">
+        <button type="button" role="radio" [attr.aria-checked]="mode() === 'pretty'" (click)="mode.set('pretty')">Pretty print</button>
+        <button type="button" role="radio" [attr.aria-checked]="mode() === 'minify'" (click)="mode.set('minify')">Minify</button>
+      </div>
+      <label class="opt">
+        Indent
+        <select class="select" [value]="indent()" [disabled]="mode() === 'minify'" (change)="indent.set($any($event.target).value)">
+          <option value="2">2 spaces</option>
+          <option value="4">4 spaces</option>
+          <option value="tab">Tabs</option>
+        </select>
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="removeComments()" (change)="removeComments.set($any($event.target).checked)" />
+        Remove comments
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="keepDeclaration()" (change)="keepDeclaration.set($any($event.target).checked)" />
+        Keep declaration
+      </label>
+      <span class="spacer"></span>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="copyOut()"><app-icon name="copy" [size]="16" /> Copy</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download .xml</button>
+    </div>
+
+    @if (message(); as n) {
+      <p class="note" role="status">{{ n }}</p>
+    }
+
+    <div class="panes">
+      <section class="pane" aria-labelledby="xf-in" (dragover)="onDragOver($event)" (drop)="onDrop($event)">
+        <div class="pane-head">
+          <h2 id="xf-in">Input</h2>
+          <span class="muted">
+            {{ inputStats() ? inputStats() + ' ·' : 'Paste, drop or' }}
+            <label class="open">open a file<input type="file" class="visually-hidden" [accept]="accept" (change)="onPick($event)" /></label>
+          </span>
+        </div>
+        <div class="pane-body">
+          <app-json-editor
+            #inputEditor
+            [value]="input()"
+            [errorLines]="errorLines()"
+            label="XML to format"
+            placeholder="<note><to>Ada</to></note>"
+            (valueChange)="onInput($event)"
+          />
+        </div>
+      </section>
+
+      <section class="pane out" aria-labelledby="xf-out">
+        <div class="pane-head">
+          <h2 id="xf-out">Output</h2>
+          <span class="muted" role="status">
+            @if (ready()) {
+              {{ outputStats() }} · <span class="ok">Well-formed</span>
+            } @else if (errors().length) {
+              <span class="bad">Not well-formed XML</span>
+            } @else if (working()) {
+              Formatting…
+            }
+          </span>
+        </div>
+        <div class="pane-body">
+          @if (errors().length) {
+            <app-problems-list [errors]="errors()" [repairable]="false" (locate)="locate($event)" (applyFix)="applyFix($event)" />
+          } @else {
+            <app-json-editor [value]="output()" [locked]="true" label="Formatted XML" />
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <p class="next">
+    Next:
+    <button type="button" class="link" (click)="send('/xml-viewer')">Open in Viewer</button>
+    <button type="button" class="link" (click)="send('/xml-to-json')">Convert to JSON</button>
+    <button type="button" class="link" (click)="send('/xml-to-excel')">Convert to Excel</button>
+  </p>
+</div>
+
+<app-tool-guide [content]="guide" />

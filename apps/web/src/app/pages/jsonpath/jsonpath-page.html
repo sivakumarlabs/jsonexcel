@@ -1,0 +1,79 @@
+<app-tool-band
+  crumb="JSONPath Query"
+  heading="JSONPath query tester"
+  intro="Run JSONPath expressions against your JSON and see every match and its path as you type. Standard RFC 9535 syntax. Runs in your browser."
+>
+  <div class="frame">
+    <div class="panes tall">
+      <app-input-pane
+        heading="JSON"
+        label="JSON to query"
+        placeholder='{"store": {"book": []}}'
+        [value]="input()"
+        [errorLines]="errorLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+
+      <section class="pane out" aria-labelledby="jp-out">
+        <div class="pane-head">
+          <h2 id="jp-out">Matches</h2>
+          <div class="segmented" role="radiogroup" aria-label="Show">
+            <button type="button" role="radio" [attr.aria-checked]="shown() === 'values'" (click)="shown.set('values')">Values</button>
+            <button type="button" role="radio" [attr.aria-checked]="shown() === 'paths'" (click)="shown.set('paths')">Paths</button>
+          </div>
+        </div>
+        <div class="query">
+          <label for="jp-q" class="visually-hidden">JSONPath expression</label>
+          <input
+            id="jp-q"
+            class="input mono"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="$.store.book[*].title"
+            [value]="query()"
+            [attr.aria-invalid]="!!queryError()"
+            [attr.aria-describedby]="queryError() ? 'jp-err' : null"
+            (input)="query.set($any($event.target).value)"
+          />
+          @if (queryError(); as e) {
+            <p id="jp-err" class="q-err">{{ e.message }} (at character {{ e.offset + 1 }})</p>
+          }
+        </div>
+        <div class="pane-body">
+          @if (errors().length) {
+            <app-problems-list [errors]="errors()" (locate)="locate($event)" (applyFix)="applyFix($event)" (repair)="repair()" />
+          } @else if (!queryError() && !working() && count() === 0 && input().trim()) {
+            <p class="empty">Nothing matches this path.</p>
+          } @else {
+            <app-json-editor [value]="queryError() ? '' : output()" [locked]="true" label="Query result" />
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="bar">
+      <span class="opt">Try:</span>
+      @for (x of examples; track x) {
+        <button type="button" class="btn btn-sm mono example" (click)="query.set(x)">{{ x }}</button>
+      }
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? 'Running…' : summary() }}</span>
+      <button type="button" class="btn" [disabled]="!ready() || !!queryError()" (click)="copyOut()">Copy result</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready() || !!queryError()" (click)="download()">Download .json</button>
+    </div>
+  </div>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @for (n of notes(); track $index) {
+      <p>{{ n }}</p>
+    }
+  </div>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

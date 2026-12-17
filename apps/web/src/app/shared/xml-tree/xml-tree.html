@@ -1,0 +1,70 @@
+<div class="tree mono" role="tree" [attr.aria-label]="label()" (keydown)="onKey($event)">
+  @for (row of rows(); track id(row)) {
+    @let rid = id(row);
+    @if (row.kind === 'node') {
+      <div
+        class="row"
+        role="treeitem"
+        [attr.data-row]="rid"
+        [attr.aria-level]="row.depth + 1"
+        [attr.aria-expanded]="row.size ? !!row.expanded : null"
+        [attr.aria-selected]="rid === active()"
+        [class.on]="rid === active()"
+        [tabindex]="rid === tabStop() ? 0 : -1"
+        [style.--depth]="row.depth"
+        (click)="onRowClick(row)"
+      >
+        @if (row.size) {
+          <span class="caret" aria-hidden="true" (click)="onCaret($event, row)">{{ row.expanded ? '▾' : '▸' }}</span>
+        } @else {
+          <span class="caret" aria-hidden="true"></span>
+        }
+        @switch (row.type) {
+          @case ('element') {
+            <span class="punct">&lt;</span><span class="key">@for (p of parts(row.name ?? ''); track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {<span>{{ p.text }}</span>}}</span>
+            @for (a of row.attributes ?? []; track a.name) {
+              <span class="attr"> {{ a.name }}=</span><span class="t-string">"@for (p of parts(a.value); track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {<span>{{ p.text }}</span>}}"</span>
+            }
+            @if (row.moreAttributes) {
+              <span class="size"> +{{ row.moreAttributes }}</span>
+            }
+            <span class="punct">&gt;</span>
+            @if (row.text !== undefined) {
+              <span class="val text">@for (p of parts(row.text); track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {<span>{{ p.text }}</span>}}</span>
+            } @else if (row.size) {
+              <span class="size">{{ row.size }} {{ row.size === 1 ? 'child' : 'children' }}</span>
+            }
+          }
+          @case ('comment') {
+            <span class="val note">&lt;!-- {{ row.text }} --&gt;</span>
+          }
+          @case ('cdata') {
+            <span class="punct">CDATA </span><span class="val text">@for (p of parts(row.text ?? ''); track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {<span>{{ p.text }}</span>}}</span>
+          }
+          @case ('pi') {
+            <span class="val note">&lt;?{{ row.name }} {{ row.text }}?&gt;</span>
+          }
+          @default {
+            <span class="val text">@for (p of parts(row.text ?? ''); track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {<span>{{ p.text }}</span>}}</span>
+          }
+        }
+        <button type="button" class="copy" tabindex="-1" (click)="onCopy($event, row)">Copy</button>
+      </div>
+    } @else {
+      <div
+        class="row more"
+        role="treeitem"
+        [attr.data-row]="rid"
+        [attr.aria-level]="row.depth + 1"
+        [attr.aria-selected]="rid === active()"
+        [class.on]="rid === active()"
+        [tabindex]="rid === tabStop() ? 0 : -1"
+        [style.--depth]="row.depth"
+        (click)="onRowClick(row)"
+      >
+        <span class="caret" aria-hidden="true"></span>
+        <span class="muted">{{ row.remaining.toLocaleString('en-US') }} more {{ row.remaining === 1 ? 'node' : 'nodes' }} · </span><span class="link">Show next {{ row.step.toLocaleString('en-US') }}</span>
+      </div>
+    }
+  }
+</div>

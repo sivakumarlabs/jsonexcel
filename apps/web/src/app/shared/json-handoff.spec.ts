@@ -21,6 +21,13 @@ describe('JsonHandoff', () => {
     expect(handoff.take()).toBeNull();
   });
 
+  it('gives a document only to a tool of the same kind', () => {
+    handoff.give('<a/>', 'a.xml', 'xml');
+    expect(handoff.take('json-schema')).toBeNull();
+    expect(handoff.take('xml')).toEqual({ text: '<a/>', name: 'a.xml' });
+    expect(handoff.take('xml')).toBeNull();
+  });
+
   it("falls back to the converter's JSON, but never to an auto-loaded sample", async () => {
     store.loadSample('orders');
     await settle();

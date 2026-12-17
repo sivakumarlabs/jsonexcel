@@ -1,0 +1,50 @@
+.q-hint {
+  margin: 6px 0 0;
+  color: var(--tx2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.matches {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.matches li {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--bd);
+}
+
+.where {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.where .mono {
+  color: var(--k);
+  overflow-wrap: anywhere;
+}
+
+.matches pre {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.value-out {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  font-size: 13px;
+}
+
+.big {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}

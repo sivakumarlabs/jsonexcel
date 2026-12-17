@@ -1,0 +1,95 @@
+@let o = outcome();
+<app-tool-band
+  crumb="XPath Tester"
+  heading="XPath tester"
+  intro="Run XPath expressions against your XML and see every matching node, its location and its text as you type. Runs in your browser."
+>
+  <div class="frame">
+    <div class="panes tall">
+      <app-input-pane
+        heading="XML"
+        kind="xml"
+        label="XML to query"
+        placeholder="<orders><order id=&quot;1&quot;/></orders>"
+        [value]="input()"
+        [errorLines]="errorLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+
+      <section class="pane out" aria-labelledby="xp-out">
+        <div class="pane-head">
+          <h2 id="xp-out">Matches</h2>
+          <div class="segmented" role="radiogroup" aria-label="Show">
+            <button type="button" role="radio" [attr.aria-checked]="shown() === 'xml'" (click)="shown.set('xml')">XML</button>
+            <button type="button" role="radio" [attr.aria-checked]="shown() === 'text'" (click)="shown.set('text')">Text</button>
+          </div>
+        </div>
+        <div class="query">
+          <label for="xp-q" class="visually-hidden">XPath expression</label>
+          <input
+            id="xp-q"
+            class="input mono"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="//order/customer/name"
+            [value]="query()"
+            [attr.aria-invalid]="!!queryError()"
+            [attr.aria-describedby]="queryError() ? 'xp-err' : defaultNs() ? 'xp-ns' : null"
+            (input)="query.set($any($event.target).value)"
+          />
+          @if (queryError(); as e) {
+            <p id="xp-err" class="q-err">{{ e }}</p>
+          } @else if (defaultNs(); as ns) {
+            <p id="xp-ns" class="q-hint">This document has a default namespace ({{ ns.uri }}). Select its elements with the prefix d:, for example /d:{{ ns.root }}.</p>
+          }
+        </div>
+        <div class="pane-body">
+          @if (errors().length) {
+            <app-problems-list [errors]="errors()" [repairable]="false" (locate)="locate($event)" (applyFix)="applyFix($event)" />
+          } @else if (o.kind === 'value') {
+            <div class="value-out">
+              <span class="muted">Result ({{ o.type }})</span>
+              <output class="mono big">{{ o.value }}</output>
+            </div>
+          } @else if (o.kind === 'nodes') {
+            @if (o.matches.length) {
+              <ol class="matches">
+                @for (m of o.matches; track $index) {
+                  <li>
+                    <div class="where"><span class="mono">{{ m.where }}</span><span class="muted">{{ m.kind }}</span></div>
+                    <pre class="mono">{{ shown() === 'xml' ? m.xml : m.text }}</pre>
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p class="empty">Nothing matches this XPath.</p>
+            }
+          } @else if (!queryError()) {
+            <p class="empty">{{ working() ? 'Running…' : 'Type an XPath to see what it selects.' }}</p>
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="bar">
+      <span class="opt">Try:</span>
+      @for (x of examples; track x) {
+        <button type="button" class="btn btn-sm mono example" (click)="query.set(x)">{{ x }}</button>
+      }
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? 'Running…' : summary() }}</span>
+      <button type="button" class="btn btn-primary" [disabled]="o.kind === 'none' || !!errors().length" (click)="copyResult()">Copy result</button>
+    </div>
+  </div>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+  </div>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

@@ -1,0 +1,112 @@
+<app-tool-band
+  crumb="Excel to JSON"
+  heading="Excel to JSON converter"
+  intro="Turn each sheet of an .xlsx workbook into a JSON array of objects. Dates, numbers and booleans keep their types. The file never leaves your browser."
+>
+  <div class="frame">
+    <div class="panes">
+      <section
+        class="pane"
+        aria-labelledby="xj-in"
+        (dragover)="onDragOver($event)"
+        (dragleave)="dragging.set(false)"
+        (drop)="onDrop($event)"
+      >
+        <div class="pane-head">
+          <h2 id="xj-in">Workbook</h2>
+          @if (fileName(); as name) {
+            <span class="muted">{{ sample() ? 'Sample workbook' : name }} · {{ sizeLabel() }}</span>
+          }
+        </div>
+        <div class="pane-body workbook">
+          <label class="drop" [class.over]="dragging()">
+            <app-icon name="file-up" [size]="22" />
+            <span class="drop-main">Drop an .xlsx file here or <span class="open">choose a file</span></span>
+            <span class="muted">Excel, Google Sheets, Numbers or LibreOffice workbooks</span>
+            <input type="file" class="visually-hidden" [accept]="accept" (change)="onPick($event)" />
+          </label>
+
+          @if (sheets().length) {
+            <fieldset class="sheets">
+              <legend>Sheet</legend>
+              @for (s of sheets(); track s.name) {
+                <label class="sheet">
+                  <input type="radio" name="sheet" [checked]="sheet() === s.name" (change)="pickSheet(s.name)" />
+                  <span class="sheet-name">{{ s.name }}</span>
+                  <span class="muted">{{ s.rows.toLocaleString('en-US') }} {{ s.rows === 1 ? 'row' : 'rows' }}{{ s.hidden ? ' · hidden' : '' }}</span>
+                </label>
+              }
+              @if (sheets().length > 1) {
+                <label class="sheet">
+                  <input type="radio" name="sheet" [checked]="sheet() === null" (change)="pickSheet('*')" />
+                  <span class="sheet-name">All sheets</span>
+                  <span class="muted">One object, a list per sheet</span>
+                </label>
+              }
+            </fieldset>
+          }
+        </div>
+      </section>
+
+      <section class="pane out" aria-labelledby="xj-out">
+        <div class="pane-head">
+          <h2 id="xj-out">JSON</h2>
+          <label class="opt">
+            Indent
+            <select class="select select-sm" [value]="indent()" (change)="indent.set($any($event.target).value)">
+              <option value="2">2 spaces</option>
+              <option value="4">4 spaces</option>
+              <option value="tab">Tabs</option>
+            </select>
+          </label>
+        </div>
+        <div class="pane-body">
+          @if (problem(); as p) {
+            <div class="problem" role="alert">
+              <p class="title">{{ p.title }}</p>
+              <p class="why">{{ p.explanation }}</p>
+            </div>
+          } @else {
+            <app-json-editor [value]="output()" [locked]="true" label="JSON output" />
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="bar">
+      <label class="opt check">
+        <input type="checkbox" [checked]="header()" (change)="header.set($any($event.target).checked)" />
+        First row is the header
+      </label>
+      <label class="opt">
+        Dates
+        <select class="select select-sm" [value]="dates()" (change)="dates.set($any($event.target).value)">
+          <option value="iso">ISO text (2024-02-29)</option>
+          <option value="serial">Excel serial numbers</option>
+        </select>
+      </label>
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? 'Reading…' : stats() }}</span>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="copy()">Copy JSON</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download .json</button>
+    </div>
+  </div>
+
+  <p class="next">
+    Next:
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-viewer')">Open in Viewer</button>
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-filter')">Filter rows</button>
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-schema-generator')">Generate a schema</button>
+  </p>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @for (n of notes(); track $index) {
+      <p>{{ n }}</p>
+    }
+  </div>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

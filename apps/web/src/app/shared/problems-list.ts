@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import type { JsonSyntaxError, QuickFix } from '@jsonexcel/engine';
+import type { QuickFix, SourceProblem } from '@jsonexcel/engine';
 import { Icon } from './icon';
 
-/** Syntax problems with line, column, a plain-English explanation and a fix. */
+/** Problems (JSON, XML, CSV or schema) with line, column, a plain-English explanation and a fix. */
 @Component({
   selector: 'app-problems-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -10,7 +10,9 @@ import { Icon } from './icon';
   template: `
     <div class="head">
       <h3><app-icon name="alert" [size]="16" [stroke]="2" class="err" /> {{ errors().length }} {{ errors().length === 1 ? 'problem' : 'problems' }} found</h3>
-      <button type="button" class="btn btn-sm" (click)="repair.emit()">Try automatic repair</button>
+      @if (repairable()) {
+        <button type="button" class="btn btn-sm" (click)="repair.emit()">Try automatic repair</button>
+      }
     </div>
     <ol class="list">
       @for (e of errors(); track e.offset + ':' + e.code) {
@@ -96,9 +98,11 @@ import { Icon } from './icon';
     }
   `,
 })
-export class ProblemsList {
-  readonly errors = input.required<readonly JsonSyntaxError[]>();
-  readonly locate = output<JsonSyntaxError>();
+export class ProblemsList<T extends SourceProblem = SourceProblem> {
+  readonly errors = input.required<readonly T[]>();
+  /** Offer "Try automatic repair" (JSON only). */
+  readonly repairable = input(true);
+  readonly locate = output<T>();
   readonly applyFix = output<QuickFix>();
   readonly repair = output<void>();
 }

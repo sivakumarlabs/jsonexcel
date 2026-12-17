@@ -1,0 +1,188 @@
+<div class="container-wide tool" (dragover)="onDragOver($event)" (drop)="onDrop($event)">
+  <div class="head">
+    <div class="title">
+      <h1>XML Viewer</h1>
+      <p class="intro">Explore any XML as a tree. Click a node to see its XPath and text.</p>
+    </div>
+    <div class="actions">
+      <div class="search" role="search">
+        <app-icon name="search" [size]="18" />
+        <input
+          type="search"
+          aria-label="Search names, attributes and text"
+          placeholder="Search names, attributes, text"
+          autocomplete="off"
+          spellcheck="false"
+          [value]="query()"
+          [disabled]="status() !== 'ready'"
+          (input)="onQuery($any($event.target).value)"
+          (keydown)="onSearchKey($event)"
+        />
+        <span class="counter" aria-live="polite">{{ counter() }}</span>
+      </div>
+      <button type="button" class="btn" [disabled]="status() !== 'ready'" (click)="setAll(true)">Expand all</button>
+      <button type="button" class="btn" [disabled]="status() !== 'ready'" (click)="setAll(false)">Collapse all</button>
+      <button type="button" class="btn btn-primary" [disabled]="status() !== 'ready'" (click)="next('/xml-to-excel')">
+        Convert to Excel
+      </button>
+    </div>
+  </div>
+
+  <div class="frame">
+    <section class="main-pane" aria-label="XML">
+      <div class="tabbar">
+        <div class="segmented" role="tablist" aria-label="View">
+          @for (t of tabs; track t) {
+            <button
+              type="button"
+              role="tab"
+              [id]="'xt-' + t"
+              [attr.aria-selected]="tab() === t"
+              [attr.aria-controls]="'xp-' + t"
+              [tabindex]="tab() === t ? 0 : -1"
+              (click)="tab.set(t)"
+              (keydown)="onTabKey($event)"
+            >
+              {{ t === 'tree' ? 'Tree' : 'Raw' }}
+            </button>
+          }
+        </div>
+        <span class="file muted">
+          @if (fileName(); as f) {
+            <span class="name">{{ f }}</span> ·
+          }
+          <label class="open">Open file<input type="file" class="visually-hidden" [accept]="accept" (change)="onPick($event)" /></label>
+          · <button type="button" class="linkish" (click)="loadSample()">Try a sample</button>
+        </span>
+      </div>
+
+      <div class="pane-body" role="tabpanel" [id]="'xp-' + tab()" [attr.aria-labelledby]="'xt-' + tab()">
+        @if (tab() === 'tree') {
+          @if (status() === 'ready') {
+            @if (truncated()) {
+              <p class="cap">Showing the first 5,000 rows. Collapse some nodes to see the rest.</p>
+            }
+            <app-xml-tree
+              [rows]="rows()"
+              [query]="query()"
+              [active]="active()"
+              (activeChange)="onActive($event)"
+              (toggle)="toggle($event)"
+              (more)="more($event)"
+              (copyValue)="copyValue($event)"
+              (copyPath)="copyPath($event)"
+            />
+          } @else if (status() === 'invalid') {
+            <div class="empty">
+              <p><strong>This XML has {{ errors().length }} {{ errors().length === 1 ? 'problem' : 'problems' }}.</strong></p>
+              <p class="muted">Fix {{ errors().length === 1 ? 'it' : 'them' }} in the Raw tab to see the tree.</p>
+              <button type="button" class="btn" (click)="tab.set('raw')">Show problems</button>
+            </div>
+          } @else if (status() === 'loading') {
+            <div class="empty"><p class="muted">Reading XML…</p></div>
+          } @else {
+            <div class="empty">
+              <p><strong>Nothing to explore yet.</strong></p>
+              <p class="muted">Paste XML in the Raw tab, drop a file here, or try the sample.</p>
+              <div class="row-btns">
+                <button type="button" class="btn" (click)="tab.set('raw')">Paste XML</button>
+                <button type="button" class="btn" (click)="loadSample()">Try a sample</button>
+              </div>
+            </div>
+          }
+        } @else {
+          <div class="raw" [class.with-problems]="status() === 'invalid'">
+            <app-json-editor
+              [value]="text()"
+              [readonly]="!editable()"
+              [errorLines]="errorLines()"
+              label="Raw XML"
+              placeholder="Paste XML here, e.g. <note><to>Ada</to></note>"
+              (valueChange)="onRawInput($event)"
+            />
+            @if (status() === 'invalid') {
+              <app-problems-list [errors]="errors()" [repairable]="false" (applyFix)="applyFix($event)" />
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <aside class="inspector" aria-label="Selected node">
+      @if (info(); as n) {
+        <h2 class="label" id="xi-path">XPath</h2>
+        <div class="field">
+          <output class="box mono" aria-labelledby="xi-path">{{ n.xpath }}</output>
+          <button type="button" class="btn" (click)="copyPath()">Copy</button>
+        </div>
+
+        <h2 class="label" id="xi-value">{{ n.type === 'element' ? 'Text content' : 'Text' }}</h2>
+        <div class="field">
+          <output class="box mono value" aria-labelledby="xi-value">{{ n.text || '(empty)' }}@if (n.textTruncated) {…}</output>
+          <button type="button" class="btn" (click)="copyValue()">{{ n.type === 'element' && n.childElements > 0 ? 'Copy XML' : 'Copy' }}</button>
+        </div>
+
+        <dl class="facts">
+          <dt>Type</dt>
+          <dd>{{ n.type === 'pi' ? 'processing instruction' : n.type }}</dd>
+          @if (n.name) {
+            <dt>Name</dt>
+            <dd class="mono">{{ n.name }}</dd>
+          }
+          @if (n.type === 'element') {
+            <dt>Child elements</dt>
+            <dd>{{ n.childElements.toLocaleString('en-US') }}</dd>
+          }
+          <dt>Depth</dt>
+          <dd>{{ n.depth }}</dd>
+          @for (a of n.attributes; track a.name) {
+            <dt class="mono">&#64;{{ a.name }}</dt>
+            <dd class="mono">{{ a.value }}</dd>
+          }
+        </dl>
+      } @else {
+        <p class="pick muted">
+          @if (status() === 'ready') {
+            Select a node to see its XPath and text.
+          } @else {
+            XPaths and text appear here once your XML is loaded.
+          }
+        </p>
+      }
+
+      @if (summary(); as s) {
+        <div class="summary">
+          <h2>File summary</h2>
+          <dl class="facts">
+            <dt>Size</dt>
+            <dd>{{ fileSize() }}</dd>
+            <dt>Root</dt>
+            <dd class="mono">{{ s.root }}</dd>
+            <dt>Elements</dt>
+            <dd>{{ s.elements.toLocaleString('en-US') }}</dd>
+            <dt>Attributes</dt>
+            <dd>{{ s.attributes.toLocaleString('en-US') }}</dd>
+            <dt>Max depth</dt>
+            <dd>{{ s.maxDepth }}</dd>
+            @if (s.namespaces) {
+              <dt>Namespaces</dt>
+              <dd>{{ s.namespaces }}</dd>
+            }
+          </dl>
+          @for (note of notes(); track $index) {
+            <p class="pnote">{{ note.message }}</p>
+          }
+        </div>
+        <p class="pnote">
+          Next:
+          <button type="button" class="linkish" (click)="next('/xml-to-json')">Convert to JSON</button> ·
+          <button type="button" class="linkish" (click)="next('/xpath-tester')">Test an XPath</button>
+        </p>
+      }
+      <p class="keys muted">Keyboard: ↑ ↓ to move, → to expand, ← to collapse, C to copy text, P to copy XPath.</p>
+    </aside>
+  </div>
+  <p class="toast" role="status" aria-live="polite">{{ message() }}</p>
+</div>
+
+<app-tool-guide [content]="guide" />

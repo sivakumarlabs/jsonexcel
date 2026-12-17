@@ -1,0 +1,95 @@
+<app-tool-band
+  crumb="XML to JSON"
+  heading="XML to JSON converter"
+  intro="Convert XML to clean JSON: attributes, repeated elements and typed values handled the same way for every record. Runs in your browser."
+>
+  <div class="frame">
+    <div class="panes">
+      <app-input-pane
+        heading="XML"
+        kind="xml"
+        label="XML input"
+        placeholder="<orders><order id=&quot;1&quot;/></orders>"
+        [value]="input()"
+        [errorLines]="errorLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+      <app-output-pane
+        heading="JSON"
+        label="JSON output"
+        [value]="output()"
+        [errors]="errors()"
+        [repairable]="false"
+        (locate)="locate($event)"
+        (applyFix)="applyFix($event)"
+      >
+        <label head class="opt">
+          Indent
+          <select class="select select-sm" [value]="indent()" (change)="indent.set($any($event.target).value)">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tabs</option>
+          </select>
+        </label>
+      </app-output-pane>
+    </div>
+
+    <div class="bar">
+      <label class="opt">
+        Attributes as
+        <select class="select select-sm" [value]="prefix()" (change)="prefix.set($any($event.target).value)">
+          <option value="@">&#64;id</option>
+          <option value="_">_id</option>
+          <option value="">id</option>
+        </select>
+      </label>
+      <label class="opt">
+        Arrays
+        <select class="select select-sm" [value]="arrays()" (change)="arrays.set($any($event.target).value)">
+          <option value="auto">Repeated elements</option>
+          <option value="always">Every element</option>
+        </select>
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="types()" (change)="types.set($any($event.target).checked)" />
+        Detect numbers and booleans
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="stripPrefixes()" (change)="stripPrefixes.set($any($event.target).checked)" />
+        Remove prefixes
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="dropXmlns()" (change)="dropXmlns.set($any($event.target).checked)" />
+        Drop xmlns
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="includeRoot()" (change)="includeRoot.set($any($event.target).checked)" />
+        Keep root element
+      </label>
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? 'Converting…' : ready() ? stats(output()) : '' }}</span>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="copyOut()">Copy JSON</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download .json</button>
+    </div>
+  </div>
+
+  <p class="next">
+    Next:
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-viewer')">Open in Viewer</button>
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/')">Convert to Excel</button>
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-to-xml')">Back to XML</button>
+  </p>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @for (n of notes(); track $index) {
+      <p>{{ n }}</p>
+    }
+  </div>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

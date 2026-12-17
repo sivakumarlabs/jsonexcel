@@ -1,0 +1,19 @@
+/* XML additions to the shared tree styles (json-tree.css). */
+.punct {
+  color: var(--tx3);
+}
+
+.attr {
+  color: var(--tx2);
+  white-space: pre;
+}
+
+.text {
+  margin-left: 0.8ch;
+  color: var(--tx);
+}
+
+.note {
+  color: var(--tx3);
+  font-style: italic;
+}

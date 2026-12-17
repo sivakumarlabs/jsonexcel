@@ -20,6 +20,10 @@ export interface CursorPosition {
 
 const MAX_GUTTER_LINES = 200_000;
 const READONLY_PREVIEW_LINES = 1_000;
+/** A preview also stops here, for files that are one very long line. */
+const PREVIEW_CHARS = 200_000;
+/** Read-only output above this size is shown as a preview: browsers stall on huge textareas. */
+const LOCKED_PREVIEW_CHARS = 5 * 1024 * 1024;
 
 /**
  * Plain-text JSON editor: a native textarea with line numbers and error
@@ -46,6 +50,16 @@ export class JsonEditor {
   readonly locked = input(false);
   readonly describedBy = input<string | null>(null);
 
+  /** Show the first lines only: a large input (`readonly`), or locked output too large for a textarea. */
+  protected readonly preview = computed(() => this.readonly() || (this.locked() && this.value().length > LOCKED_PREVIEW_CHARS));
+  /** For large output: the preview leaves lines out, so say where the rest is. */
+  protected readonly cutNote = computed(() => {
+    if (!this.locked() || !this.preview()) return '';
+    const lines = this.lineCount();
+    const shown = lines > READONLY_PREVIEW_LINES ? `the first ${READONLY_PREVIEW_LINES.toLocaleString('en-US')} of ${lines.toLocaleString('en-US')} lines` : 'the start';
+    return `Too large to show in full: showing ${shown}. Copy and download include everything.`;
+  });
+
   readonly valueChange = output<string>();
   readonly cursorChange = output<CursorPosition>();
 
@@ -63,18 +77,18 @@ export class JsonEditor {
   protected readonly showGutter = computed(() => this.lineCount() <= MAX_GUTTER_LINES);
   protected readonly gutterText = computed(() => {
     if (!this.showGutter()) return '';
-    const n = this.readonly() ? Math.min(this.lineCount(), READONLY_PREVIEW_LINES) : this.lineCount();
+    const n = this.preview() ? Math.min(this.lineCount(), READONLY_PREVIEW_LINES) : this.lineCount();
     let out = '';
     for (let i = 1; i <= n; i++) out += i === n ? `${i}` : `${i}\n`;
     return out;
   });
 
   protected readonly excerpt = computed(() => {
-    if (!this.readonly()) return '';
+    if (!this.preview()) return '';
     const text = this.value();
     let end = 0;
     for (let i = 0; i < READONLY_PREVIEW_LINES && end !== -1; i++) end = text.indexOf('\n', end + 1);
-    return end === -1 ? text : text.slice(0, end);
+    return (end === -1 ? text : text.slice(0, end)).slice(0, PREVIEW_CHARS);
   });
 
   protected readonly markers = computed(() => [...new Set(this.errorLines())].filter((l) => l >= 1).slice(0, 200));

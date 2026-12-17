@@ -2,15 +2,29 @@ import { Routes } from '@angular/router';
 import type { PageSeo } from './core/seo.service';
 import { SITE } from './core/site';
 import { FAQS } from './pages/home/home-content';
-import { FORMATTER_GUIDE } from './pages/formatter/formatter-content';
-import { VALIDATOR_GUIDE } from './pages/validator/validator-content';
-import { VIEWER_GUIDE } from './pages/viewer/viewer-content';
-import { JSON_TO_CSV_GUIDE } from './pages/json-to-csv/json-to-csv-content';
 import { TOOLS } from './pages/tools/tools-content';
 import { breadcrumbJsonLd, faqJsonLd } from './shared/faq-json-ld';
+import type { GuideContent } from './shared/tool-guide/tool-guide';
 
 function page(seo: PageSeo) {
   return { seo };
+}
+
+/**
+ * A tool page's FAQ JSON-LD, resolved with the page instead of shipping every
+ * guide in the initial bundle. SeoService adds it before the route's jsonLd.
+ */
+function lazyFaq(load: () => Promise<GuideContent>) {
+  return () => load().then((guide) => faqJsonLd(guide.faqs));
+}
+
+/** Home › Tools › this page. */
+function crumbs(label: string, path: string) {
+  return breadcrumbJsonLd([
+    ['Home', '/'],
+    ['Tools', '/tools'],
+    [label, path],
+  ]);
 }
 
 const notFound = {
@@ -58,13 +72,13 @@ export const routes: Routes = [
   {
     path: 'json-to-csv',
     loadComponent: () => import('./pages/json-to-csv/json-to-csv-page').then((m) => m.JsonToCsvPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-to-csv/json-to-csv-content').then((m) => m.JSON_TO_CSV_GUIDE)) },
     data: page({
       title: 'JSON to CSV Converter – Nested JSON to CSV Online | JsonExcel',
       description:
         'Turn a JSON array into CSV you can open anywhere. Nested fields become columns, with your choice of delimiter. Runs in your browser; nothing is uploaded.',
       path: '/json-to-csv',
       jsonLd: [
-        faqJsonLd(JSON_TO_CSV_GUIDE.faqs),
         breadcrumbJsonLd([
           ['Home', '/'],
           ['Tools', '/tools'],
@@ -74,45 +88,237 @@ export const routes: Routes = [
     }),
   },
   {
+    path: 'csv-to-json',
+    loadComponent: () => import('./pages/csv-to-json/csv-to-json-page').then((m) => m.CsvToJsonPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/csv-to-json/csv-to-json-content').then((m) => m.CSV_TO_JSON_GUIDE)) },
+    data: page({
+      title: 'CSV to JSON Converter – Typed JSON from CSV or TSV | JsonExcel',
+      description:
+        'Convert CSV or TSV to JSON with header detection and typed numbers. Leading zeros and long IDs stay exact. Runs in your browser; nothing is uploaded.',
+      path: '/csv-to-json',
+      jsonLd: [crumbs('CSV to JSON', '/csv-to-json')],
+    }),
+  },
+  {
+    path: 'excel-to-json',
+    loadComponent: () => import('./pages/excel-to-json/excel-to-json-page').then((m) => m.ExcelToJsonPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/excel-to-json/excel-to-json-content').then((m) => m.EXCEL_TO_JSON_GUIDE)) },
+    data: page({
+      title: 'Excel to JSON Converter – XLSX Sheets to JSON Online | JsonExcel',
+      description:
+        'Convert Excel (.xlsx) sheets to JSON with real numbers and ISO dates. Pick a sheet or convert them all. Runs in your browser; the file is never uploaded.',
+      path: '/excel-to-json',
+      jsonLd: [crumbs('Excel to JSON', '/excel-to-json')],
+    }),
+  },
+  {
+    path: 'json-diff',
+    loadComponent: () => import('./pages/json-diff/json-diff-page').then((m) => m.JsonDiffPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-diff/json-diff-content').then((m) => m.JSON_DIFF_GUIDE)) },
+    data: page({
+      title: 'JSON Diff – Compare Two JSON Files Side by Side | JsonExcel',
+      description:
+        'Compare two JSON documents and see every added, removed and changed value with its path and line. Key order is ignored. Private, in your browser.',
+      path: '/json-diff',
+      jsonLd: [crumbs('JSON Diff', '/json-diff')],
+    }),
+  },
+  {
+    path: 'flatten-json',
+    loadComponent: () => import('./pages/flatten-json/flatten-json-page').then((m) => m.FlattenJsonPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/flatten-json/flatten-json-content').then((m) => m.FLATTEN_GUIDE)) },
+    data: page({
+      title: 'Flatten JSON Online – Nested JSON to Dot Keys and Back | JsonExcel',
+      description:
+        'Flatten nested JSON into dot-notation keys, or unflatten dot keys back into objects and arrays. Choose the separator. Runs in your browser.',
+      path: '/flatten-json',
+      jsonLd: [crumbs('Flatten JSON', '/flatten-json')],
+    }),
+  },
+  {
+    path: 'json-schema-generator',
+    loadComponent: () => import('./pages/schema-generator/schema-generator-page').then((m) => m.SchemaGeneratorPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/schema-generator/schema-generator-content').then((m) => m.SCHEMA_GENERATOR_GUIDE)) },
+    data: page({
+      title: 'JSON Schema Generator – Create a Schema from JSON | JsonExcel',
+      description:
+        'Generate a JSON Schema (2020-12, 2019-09 or draft-07) from sample data, with required keys, formats and enums detected. Runs in your browser.',
+      path: '/json-schema-generator',
+      jsonLd: [crumbs('JSON Schema Generator', '/json-schema-generator')],
+    }),
+  },
+  {
+    path: 'json-schema-validator',
+    loadComponent: () => import('./pages/schema-validator/schema-validator-page').then((m) => m.SchemaValidatorPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/schema-validator/schema-validator-content').then((m) => m.SCHEMA_VALIDATOR_GUIDE)) },
+    data: page({
+      title: 'JSON Schema Validator – Check JSON Against a Schema | JsonExcel',
+      description:
+        'Validate JSON data against a JSON Schema (draft 4 to 2020-12). Every problem names the rule, the value and its line. Private, in your browser.',
+      path: '/json-schema-validator',
+      jsonLd: [crumbs('JSON Schema Validator', '/json-schema-validator')],
+    }),
+  },
+  {
+    path: 'jsonpath',
+    loadComponent: () => import('./pages/jsonpath/jsonpath-page').then((m) => m.JsonPathPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/jsonpath/jsonpath-content').then((m) => m.JSONPATH_GUIDE)) },
+    data: page({
+      title: 'JSONPath Tester – Run JSONPath Queries Online | JsonExcel',
+      description:
+        'Test JSONPath expressions (RFC 9535) against your JSON and see every match and its path as you type. Filters and functions supported. In your browser.',
+      path: '/jsonpath',
+      jsonLd: [crumbs('JSONPath Query', '/jsonpath')],
+    }),
+  },
+  {
+    path: 'json-filter',
+    loadComponent: () => import('./pages/json-filter/json-filter-page').then((m) => m.JsonFilterPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-filter/json-filter-content').then((m) => m.JSON_FILTER_GUIDE)) },
+    data: page({
+      title: 'JSON Filter – Filter a JSON Array by Conditions Online | JsonExcel',
+      description:
+        'Keep only the JSON records that match your conditions, and only the fields you need. No code required; see the JSONPath too. Runs in your browser.',
+      path: '/json-filter',
+      jsonLd: [crumbs('JSON Filter', '/json-filter')],
+    }),
+  },
+  {
+    path: 'json-sample-data',
+    loadComponent: () => import('./pages/sample-data/sample-data-page').then((m) => m.SampleDataPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/sample-data/sample-data-content').then((m) => m.SAMPLE_DATA_GUIDE)) },
+    data: page({
+      title: 'JSON Sample Data Generator – Mock Data from a Schema | JsonExcel',
+      description:
+        'Generate realistic mock JSON records from a JSON Schema or an example record. Up to 10,000 records, repeatable with a seed. Runs in your browser.',
+      path: '/json-sample-data',
+      jsonLd: [crumbs('Sample Data', '/json-sample-data')],
+    }),
+  },
+  {
+    path: 'xml-viewer',
+    loadComponent: () => import('./pages/xml-viewer/xml-viewer-page').then((m) => m.XmlViewerPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/xml-viewer/xml-viewer-content').then((m) => m.XML_VIEWER_GUIDE)) },
+    data: page({
+      title: 'XML Viewer – Explore XML as a Searchable Tree | JsonExcel',
+      description:
+        'Explore any XML file as a collapsible tree. Search names, attributes and text, and copy the XPath of any node. Private, in your browser.',
+      path: '/xml-viewer',
+      jsonLd: [crumbs('XML Viewer', '/xml-viewer')],
+    }),
+  },
+  {
+    path: 'xml-formatter',
+    loadComponent: () => import('./pages/xml-formatter/xml-formatter-page').then((m) => m.XmlFormatterPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/xml-formatter/xml-formatter-content').then((m) => m.XML_FORMATTER_GUIDE)) },
+    data: page({
+      title: 'XML Formatter & Beautifier – Pretty Print or Minify XML | JsonExcel',
+      description:
+        'Pretty print or minify XML with 2 spaces, 4 spaces or tabs. Text, CDATA and mixed content stay exactly as written. Private, in your browser.',
+      path: '/xml-formatter',
+      jsonLd: [crumbs('XML Formatter', '/xml-formatter')],
+    }),
+  },
+  {
+    path: 'xml-validator',
+    loadComponent: () => import('./pages/xml-validator/xml-validator-page').then((m) => m.XmlValidatorPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/xml-validator/xml-validator-content').then((m) => m.XML_VALIDATOR_GUIDE)) },
+    data: page({
+      title: 'XML Validator – Check Well-Formed XML by Line and Column | JsonExcel',
+      description:
+        'Check that XML is well-formed, with the exact line and column, a plain-English explanation and a one-click fix. Runs privately in your browser.',
+      path: '/xml-validator',
+      jsonLd: [crumbs('XML Validator', '/xml-validator')],
+    }),
+  },
+  {
+    path: 'xml-to-json',
+    loadComponent: () => import('./pages/xml-to-json/xml-to-json-page').then((m) => m.XmlToJsonPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/xml-to-json/xml-to-json-content').then((m) => m.XML_TO_JSON_GUIDE)) },
+    data: page({
+      title: 'XML to JSON Converter – Attributes, Arrays and Types | JsonExcel',
+      description:
+        'Convert XML to clean JSON. Attributes, repeated elements and numbers are handled the same way for every record. Runs in your browser; nothing is uploaded.',
+      path: '/xml-to-json',
+      jsonLd: [crumbs('XML to JSON', '/xml-to-json')],
+    }),
+  },
+  {
+    path: 'json-to-xml',
+    loadComponent: () => import('./pages/json-to-xml/json-to-xml-page').then((m) => m.JsonToXmlPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-to-xml/json-to-xml-content').then((m) => m.JSON_TO_XML_GUIDE)) },
+    data: page({
+      title: 'JSON to XML Converter – Well-Formed XML from JSON | JsonExcel',
+      description:
+        'Convert JSON to well-formed XML. Keys become elements, @keys become attributes, and special characters are escaped. Runs in your browser.',
+      path: '/json-to-xml',
+      jsonLd: [crumbs('JSON to XML', '/json-to-xml')],
+    }),
+  },
+  {
+    path: 'xml-to-excel',
+    loadComponent: () => import('./pages/xml-to-excel/xml-to-excel-page').then((m) => m.XmlToExcelPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/xml-to-excel/xml-to-excel-content').then((m) => m.XML_TO_EXCEL_GUIDE)) },
+    data: page({
+      title: 'XML to Excel Converter – XML to XLSX or CSV Online | JsonExcel',
+      description:
+        'Convert XML to an Excel spreadsheet or CSV. Repeating elements become rows, attributes and child elements become columns. Nothing is uploaded.',
+      path: '/xml-to-excel',
+      jsonLd: [crumbs('XML to Excel', '/xml-to-excel')],
+    }),
+  },
+  {
+    path: 'xpath-tester',
+    loadComponent: () => import('./pages/xpath-tester/xpath-page').then((m) => m.XPathPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/xpath-tester/xpath-content').then((m) => m.XPATH_GUIDE)) },
+    data: page({
+      title: 'XPath Tester – Run XPath Expressions Against XML Online | JsonExcel',
+      description:
+        'Test XPath 1.0 expressions against your XML and see each matching node, its location and text as you type. Namespaces supported. In your browser.',
+      path: '/xpath-tester',
+      jsonLd: [crumbs('XPath Tester', '/xpath-tester')],
+    }),
+  },
+  {
     path: 'json-formatter',
     loadComponent: () => import('./pages/formatter/formatter-page').then((m) => m.FormatterPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/formatter/formatter-content').then((m) => m.FORMATTER_GUIDE)) },
     data: page({
       title: 'JSON Formatter & Beautifier – Pretty Print or Minify | JsonExcel',
       description:
         'Pretty print or minify JSON with 2 spaces, 4 spaces or tabs, and optionally sort keys. Numbers and escapes are kept exactly. Private, in your browser.',
       path: '/json-formatter',
-      jsonLd: [faqJsonLd(FORMATTER_GUIDE.faqs)],
     }),
   },
   {
     path: 'json-validator',
     loadComponent: () => import('./pages/validator/validator-page').then((m) => m.ValidatorPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/validator/validator-content').then((m) => m.VALIDATOR_GUIDE)) },
     data: page({
       title: 'JSON Validator – Find Errors by Line and Column | JsonExcel',
       description:
         'Check JSON for syntax errors with the exact line and column, a plain-English explanation and a one-click fix. Runs privately in your browser.',
       path: '/json-validator',
-      jsonLd: [faqJsonLd(VALIDATOR_GUIDE.faqs)],
     }),
   },
   {
     path: 'json-viewer',
     loadComponent: () => import('./pages/viewer/viewer-page').then((m) => m.ViewerPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/viewer/viewer-content').then((m) => m.VIEWER_GUIDE)) },
     data: page({
       title: 'JSON Viewer – Explore JSON as a Searchable Tree | JsonExcel',
       description:
         'Explore any JSON as a collapsible tree. Search keys and values, and copy paths as JSONPath, JavaScript, Python or jq. Private, in your browser.',
       path: '/json-viewer',
-      jsonLd: [faqJsonLd(VIEWER_GUIDE.faqs)],
     }),
   },
   {
     path: 'tools',
     loadComponent: () => import('./pages/tools/tools-page').then((m) => m.ToolsPage),
     data: page({
-      title: 'Free JSON Tools – Convert, Format, Validate, View | JsonExcel',
+      title: 'Free JSON and XML Tools – Convert, Format, Validate | JsonExcel',
       description:
-        'Every JsonExcel tool runs entirely in your browser: JSON to Excel, JSON to CSV, formatter, validator and viewer. No sign-up and no uploads.',
+        '21 free JSON and XML tools that run entirely in your browser: converters, formatters, validators, viewers, diff, JSONPath and XPath. No uploads.',
       path: '/tools',
       jsonLd: [
         {

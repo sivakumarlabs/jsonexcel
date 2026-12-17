@@ -1,0 +1,87 @@
+<app-tool-band
+  crumb="JSON Schema Generator"
+  heading="JSON Schema generator"
+  intro="Infer a JSON Schema from sample data: types, required keys, formats and nested objects. Runs in your browser, nothing is uploaded."
+>
+  <div class="frame">
+    <div class="panes">
+      <app-input-pane
+        heading="Sample JSON"
+        label="Sample JSON"
+        placeholder='[{"id": 1, "email": "a@example.com"}]'
+        [value]="input()"
+        [errorLines]="errorLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+      <app-output-pane
+        heading="JSON Schema"
+        label="Generated JSON Schema"
+        [value]="output()"
+        [errors]="errors()"
+        (locate)="locate($event)"
+        (applyFix)="applyFix($event)"
+        (repair)="repair()"
+      >
+        <label head class="opt">
+          Draft
+          <select class="select select-sm" [value]="draft()" (change)="draft.set($any($event.target).value)">
+            <option value="2020-12">2020-12</option>
+            <option value="2019-09">2019-09</option>
+            <option value="07">Draft-07</option>
+          </select>
+        </label>
+      </app-output-pane>
+    </div>
+
+    <div class="bar">
+      <label class="opt">
+        Required keys
+        <select class="select select-sm" [value]="required() ? 'present' : 'none'" (change)="required.set($any($event.target).value === 'present')">
+          <option value="present">Keys in every sample</option>
+          <option value="none">None required</option>
+        </select>
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="formats()" (change)="formats.set($any($event.target).checked)" />
+        Detect formats
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="enums()" (change)="enums.set($any($event.target).checked)" />
+        Detect enums
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="strict()" (change)="strict.set($any($event.target).checked)" />
+        No extra keys
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="examples()" (change)="examples.set($any($event.target).checked)" />
+        Add examples
+      </label>
+      <span class="spacer"></span>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="copyOut()">Copy schema</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download .json</button>
+    </div>
+  </div>
+
+  <p class="next">
+    Next:
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-schema-validator', 'json-schema')">Validate data against it</button>
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-sample-data', 'json-schema')">Generate sample data</button>
+  </p>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (working()) {
+      <p>Generating…</p>
+    }
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @for (n of notes(); track $index) {
+      <p>{{ n }}</p>
+    }
+  </div>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />
