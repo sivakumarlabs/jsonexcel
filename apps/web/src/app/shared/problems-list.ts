@@ -108,9 +108,10 @@ export class ProblemsList<T extends SourceProblem = SourceProblem> {
   readonly repair = output<void>();
 
   constructor() {
-    // Counted once per page view: that a tool showed problems, never what they were.
+    // Counted: only the general kind of each problem, from its fixed code (see core/analytics).
     effect(() => {
-      if (this.errors().length) track({ kind: 'problem' });
+      const errors = this.errors();
+      if (errors.length) track({ kind: 'problem', codes: errors.map((e) => e.code) });
     });
   }
 }

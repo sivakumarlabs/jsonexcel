@@ -74,5 +74,12 @@ describe('collect (/api/event)', () => {
       'xml-formatter',
       'xml-to-json',
     ]);
+    expect(dataPoint({ e: 'problem', t: 'xml-validator', c: 'xml-tags' }, 'production').blobs).toEqual([
+      'production',
+      'problem',
+      'xml-validator',
+      'xml-tags',
+    ]);
+    expect(dataPoint({ e: 'problem', t: 'xml-validator' }, 'production').blobs).toEqual(['production', 'problem', 'xml-validator']);
   });
 });

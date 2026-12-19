@@ -65,11 +65,15 @@ describe('Analytics', () => {
     const router = TestBed.inject(Router);
 
     await router.navigateByUrl('/json-formatter');
+    track({ kind: 'problem', codes: ['missing-comma'] }); // the page's own sample: not counted
     track({ kind: 'use', via: 'type', bytes: 10 });
     track({ kind: 'use', via: 'type', bytes: 20 });
     track({ kind: 'use', via: 'file', bytes: 2 * 1024 * 1024 });
-    track({ kind: 'problem' });
-    track({ kind: 'problem' });
+    track({
+      kind: 'problem',
+      codes: ['missing-comma', 'trailing-comma', 'empty', 'Unexpected token at secret'],
+    });
+    track({ kind: 'problem', codes: ['missing-comma', 'missing-close-brace'] });
     track({ kind: 'download', fileName: 'Acme customers.json' });
     track({ kind: 'handoff' });
     await router.navigateByUrl('/json-viewer?x=1');
@@ -84,7 +88,9 @@ describe('Analytics', () => {
       { e: 'page', p: '/json-formatter', r: 'direct' },
       { e: 'use', t: 'json-formatter', via: 'type', s: '<100KB' },
       { e: 'use', t: 'json-formatter', via: 'file', s: '1-10MB' },
-      { e: 'problem', t: 'json-formatter' },
+      { e: 'problem', t: 'json-formatter', c: 'json-punctuation' },
+      { e: 'problem', t: 'json-formatter', c: 'other' },
+      { e: 'problem', t: 'json-formatter', c: 'json-brackets' },
       { e: 'download', t: 'json-formatter', f: 'json' },
       { e: 'handoff', t: 'json-formatter', to: 'json-viewer' },
       { e: 'page', p: '/json-viewer', r: 'internal' },

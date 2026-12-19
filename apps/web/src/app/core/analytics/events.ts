@@ -51,6 +51,136 @@ export const FORMATS = ['xlsx', 'csv', 'json', 'xml', 'zip', 'txt', 'other'] as 
 export const FEEDBACK = ['yes', 'no', 'sheets', 'nesting', 'values', 'missing', 'other'] as const;
 export type FeedbackAnswer = (typeof FEEDBACK)[number];
 
+/**
+ * The general kind of a problem a tool showed, mapped from the engine's fixed problem
+ * codes. Never the message, the position or anything from the document.
+ */
+export const PROBLEMS = [
+  'json-punctuation',
+  'json-quotes',
+  'json-brackets',
+  'json-not-standard',
+  'json-values',
+  'xml-tags',
+  'xml-attributes',
+  'xml-entities',
+  'xml-other',
+  'csv-quotes',
+  'schema-required',
+  'schema-type',
+  'schema-other',
+  'other',
+] as const;
+export type ProblemCategory = (typeof PROBLEMS)[number];
+
+const CATEGORY_OF: Record<string, ProblemCategory> = {
+  // JSON syntax (SyntaxProblemCode)
+  'missing-comma': 'json-punctuation',
+  'trailing-comma': 'json-punctuation',
+  'missing-colon': 'json-punctuation',
+  'unquoted-key': 'json-quotes',
+  'unquoted-value': 'json-quotes',
+  'unclosed-string': 'json-quotes',
+  'invalid-string-character': 'json-quotes',
+  'invalid-escape': 'json-quotes',
+  'missing-close-brace': 'json-brackets',
+  'missing-close-bracket': 'json-brackets',
+  'unexpected-end': 'json-brackets',
+  'extra-content': 'json-brackets',
+  comment: 'json-not-standard',
+  'single-quotes': 'json-not-standard',
+  'python-literal': 'json-not-standard',
+  'invalid-literal': 'json-not-standard',
+  'invalid-number': 'json-values',
+  'expected-value': 'json-values',
+  'expected-property': 'json-values',
+  'unexpected-character': 'json-values',
+  // XML well-formedness (XmlProblemCode)
+  'no-root': 'xml-tags',
+  'multiple-roots': 'xml-tags',
+  'text-outside-root': 'xml-tags',
+  'unclosed-tag': 'xml-tags',
+  'mismatched-tag': 'xml-tags',
+  'unexpected-close-tag': 'xml-tags',
+  'unclosed-start-tag': 'xml-tags',
+  'duplicate-attribute': 'xml-attributes',
+  'unquoted-attribute': 'xml-attributes',
+  'missing-attribute-value': 'xml-attributes',
+  'missing-attribute-space': 'xml-attributes',
+  'lt-in-attribute': 'xml-attributes',
+  'unescaped-ampersand': 'xml-entities',
+  'unknown-entity': 'xml-entities',
+  'invalid-character-reference': 'xml-entities',
+  'misplaced-declaration': 'xml-other',
+  'invalid-name': 'xml-other',
+  'unclosed-comment': 'xml-other',
+  'double-hyphen-in-comment': 'xml-other',
+  'unclosed-cdata': 'xml-other',
+  'unclosed-pi': 'xml-other',
+  'unclosed-doctype': 'xml-other',
+  'unbound-prefix': 'xml-other',
+  'invalid-character': 'xml-other',
+  // CSV
+  'unclosed-quote': 'csv-quotes',
+  // JSON Schema keywords
+  required: 'schema-required',
+  type: 'schema-type',
+};
+
+/** JSON Schema keywords that aren't 'required' or 'type' (the validator reports the failing keyword). */
+const SCHEMA_KEYWORDS = new Set([
+  'const',
+  'enum',
+  'format',
+  'pattern',
+  'minLength',
+  'maxLength',
+  'minimum',
+  'maximum',
+  'exclusiveMinimum',
+  'exclusiveMaximum',
+  'multipleOf',
+  'minItems',
+  'maxItems',
+  'uniqueItems',
+  'contains',
+  'minContains',
+  'maxContains',
+  'items',
+  'prefixItems',
+  'additionalItems',
+  'unevaluatedItems',
+  'properties',
+  'patternProperties',
+  'additionalProperties',
+  'unevaluatedProperties',
+  'propertyNames',
+  'minProperties',
+  'maxProperties',
+  'dependentRequired',
+  'dependentSchemas',
+  'dependencies',
+  'allOf',
+  'anyOf',
+  'oneOf',
+  'not',
+  'if',
+  'then',
+  'else',
+  '$ref',
+  '$dynamicRef',
+  'false',
+]);
+
+/**
+ * The category counted for a problem code, or null for codes that aren't counted
+ * (empty input is not a problem). Unknown codes count as 'other'.
+ */
+export function problemCategory(code: string): ProblemCategory | null {
+  if (code === 'empty') return null;
+  return CATEGORY_OF[code] ?? (SCHEMA_KEYWORDS.has(code) ? 'schema-other' : 'other');
+}
+
 export type SizeBucket = (typeof SIZES)[number];
 export type Format = (typeof FORMATS)[number];
 
@@ -58,7 +188,7 @@ export type Format = (typeof FORMATS)[number];
 export type AnalyticsEvent =
   | { e: 'page'; p: PagePath; r: string }
   | { e: 'use'; t: Tool; via: (typeof VIA)[number]; s: SizeBucket }
-  | { e: 'problem'; t: Tool }
+  | { e: 'problem'; t: Tool; c?: ProblemCategory }
   | { e: 'download'; t: Tool; f: Format }
   | { e: 'copy'; t: Tool }
   | { e: 'handoff'; t: Tool; to: Tool }
@@ -140,7 +270,11 @@ export function checkEvent(value: unknown): AnalyticsEvent | null {
         ? { e: 'use', t: v['t'], via: v['via'], s: v['s'] }
         : null;
     case 'problem':
-      return keys === 'e,t' && isTool(v['t']) ? { e: 'problem', t: v['t'] } : null;
+      // 'e,t' is the shape before categories (pages still open from an older version).
+      if (keys === 'e,t' && isTool(v['t'])) return { e: 'problem', t: v['t'] };
+      return keys === 'c,e,t' && isTool(v['t']) && oneOf(PROBLEMS, v['c'])
+        ? { e: 'problem', t: v['t'], c: v['c'] }
+        : null;
     case 'copy':
       return keys === 'e,t' && isTool(v['t']) ? { e: 'copy', t: v['t'] } : null;
     case 'download':
@@ -167,7 +301,7 @@ export function checkEvent(value: unknown): AnalyticsEvent | null {
  */
 export type Signal =
   | { kind: 'use'; via: (typeof VIA)[number]; bytes: number }
-  | { kind: 'problem' }
+  | { kind: 'problem'; codes: readonly string[] }
   | { kind: 'download'; fileName: string }
   | { kind: 'copy' }
   | { kind: 'handoff' }

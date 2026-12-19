@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import type { JsonSyntaxError, QuickFix, StructureSummary } from '@jsonexcel/engine';
+import { track } from '../../core/analytics/events';
 import { EngineClient } from '../../core/engine/engine-client';
 import { ACCEPT, checkFile, formatBytes, utf8Length } from '../../shared/file-input';
 import { Icon } from '../../shared/icon';
@@ -85,6 +86,11 @@ export class ValidatorPage {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
+    // Counted: only the general kind of each problem, from its fixed code (see core/analytics).
+    effect(() => {
+      const errors = this.errors();
+      if (errors.length) track({ kind: 'problem', codes: errors.map((e) => e.code) });
+    });
     afterNextRender(() => {
       const doc = this.handoff.take();
       if (doc) {

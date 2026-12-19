@@ -3,6 +3,8 @@ import {
   PAGES,
   TOOLS,
   checkEvent,
+  PROBLEMS,
+  problemCategory,
   formatOf,
   pageOf,
   referrerOf,
@@ -66,6 +68,11 @@ describe('analytics events', () => {
     expect(checkEvent({ e: 'handoff', t: 'json-formatter', to: 'json-viewer' })).not.toBeNull();
     expect(checkEvent({ e: 'copy', t: 'jsonpath' })).not.toBeNull();
     expect(checkEvent({ e: 'problem', t: 'json-validator' })).not.toBeNull();
+    expect(checkEvent({ e: 'problem', t: 'xml-validator', c: 'xml-tags' })).toEqual({
+      e: 'problem',
+      t: 'xml-validator',
+      c: 'xml-tags',
+    });
     expect(checkEvent({ e: 'feedback', t: 'json-to-excel', a: 'no' })).not.toBeNull();
     expect(checkEvent({ e: 'feedback', t: 'json-to-excel', a: 'nesting' })).not.toBeNull();
   });
@@ -82,6 +89,9 @@ describe('analytics events', () => {
       { e: 'use', t: 'my-tool', via: 'file', s: '<100KB' },
       { e: 'download', t: 'json-to-excel', f: 'Acme.xlsx' },
       { e: 'problem', t: 'json-validator', message: 'Unexpected token at "secret"' },
+      { e: 'problem', t: 'json-validator', c: 'missing-comma' },
+      { e: 'problem', t: 'json-validator', c: 'Unexpected token at "secret"' },
+      { e: 'problem', t: 'json-validator', c: 'json-quotes', line: 3 },
       { e: 'handoff', t: 'json-formatter', to: 'tools' },
       { e: 'click', t: 'jsonpath' },
       { e: 'feedback', t: 'json-to-excel', a: 'the totals column is wrong' },
@@ -98,5 +108,23 @@ describe('analytics events', () => {
     });
     expect(() => track({ kind: 'copy' })).not.toThrow();
     setAnalyticsSink(null);
+  });
+
+  it('maps problem codes to a fixed category, never passing a code through', () => {
+    expect(problemCategory('missing-comma')).toBe('json-punctuation');
+    expect(problemCategory('unclosed-string')).toBe('json-quotes');
+    expect(problemCategory('comment')).toBe('json-not-standard');
+    expect(problemCategory('mismatched-tag')).toBe('xml-tags');
+    expect(problemCategory('duplicate-attribute')).toBe('xml-attributes');
+    expect(problemCategory('unescaped-ampersand')).toBe('xml-entities');
+    expect(problemCategory('unclosed-quote')).toBe('csv-quotes');
+    expect(problemCategory('required')).toBe('schema-required');
+    expect(problemCategory('type')).toBe('schema-type');
+    expect(problemCategory('minLength')).toBe('schema-other');
+    expect(problemCategory('empty')).toBeNull();
+    for (const code of ['something-new', 'Unexpected token at "secret"', ''])
+      expect(problemCategory(code)).toBe('other');
+    for (const c of PROBLEMS)
+      expect(checkEvent({ e: 'problem', t: 'json-validator', c })).not.toBeNull();
   });
 });

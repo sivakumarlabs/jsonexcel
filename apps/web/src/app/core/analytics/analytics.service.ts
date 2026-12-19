@@ -9,6 +9,7 @@ import {
   type Tool,
   formatOf,
   pageOf,
+  problemCategory,
   referrerOf,
   setAnalyticsSink,
   sizeBucket,
@@ -55,6 +56,8 @@ export class Analytics {
   /** Events already counted on this page view (typing and pasting count once per view). */
   private readonly seen = new Set<string>();
   private handoffFrom: Tool | null = null;
+  /** The visitor pasted, typed or opened a file on this page view (samples alone never count). */
+  private used = false;
   private queue: AnalyticsEvent[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
   private win: Window | null = null;
@@ -92,6 +95,7 @@ export class Analytics {
     this.handoffFrom = null;
     this.page = page;
     this.seen.clear();
+    this.used = false;
     const r = first ? referrerOf(this.doc.referrer, this.win?.location.hostname ?? '') : 'internal';
     this.push({ e: 'page', p: page, r });
   }
@@ -101,11 +105,18 @@ export class Analytics {
     if (!t) return;
     switch (signal.kind) {
       case 'use':
+        this.used = true;
         if (signal.via !== 'file' && !this.once(`use:${signal.via}`)) return;
         this.push({ e: 'use', t, via: signal.via, s: sizeBucket(signal.bytes) });
         return;
       case 'problem':
-        if (this.once('problem')) this.push({ e: 'problem', t });
+        // Only problems in the visitor's own input (not a page's broken sample), each
+        // category once per page view; the codes themselves are never sent.
+        if (!this.used) return;
+        for (const code of signal.codes) {
+          const c = problemCategory(code);
+          if (c && this.once(`problem:${c}`)) this.push({ e: 'problem', t, c });
+        }
         return;
       case 'download':
         this.push({ e: 'download', t, f: formatOf(signal.fileName) });

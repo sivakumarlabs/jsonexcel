@@ -43,6 +43,8 @@ export function dataPoint(event: AnalyticsEvent, site: string) {
         return [event.t, event.to];
       case 'feedback':
         return [event.t, event.a];
+      case 'problem':
+        return event.c ? [event.t, event.c] : [event.t];
       default:
         return [event.t];
     }

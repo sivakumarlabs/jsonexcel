@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import type { QuickFix, XmlParseNote, XmlSummaryResult, XmlSyntaxError } from '@jsonexcel/engine';
+import { track } from '../../core/analytics/events';
 import { EngineClient } from '../../core/engine/engine-client';
 import { ACCEPT_XML, checkFile, formatBytes, utf8Length } from '../../shared/file-input';
 import { Icon } from '../../shared/icon';
@@ -74,6 +75,11 @@ export class XmlValidatorPage {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
+    // Counted: only the general kind of each problem, from its fixed code (see core/analytics).
+    effect(() => {
+      const errors = this.errors();
+      if (errors.length) track({ kind: 'problem', codes: errors.map((e) => e.code) });
+    });
     afterNextRender(() => {
       const doc = this.handoff.take('xml');
       this.text.set(doc?.text ?? XML_BROKEN);
