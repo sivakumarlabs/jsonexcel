@@ -132,7 +132,12 @@ export class ConverterStore {
   /** Typing or pasting: validated after a short pause. */
   setText(text: string, source: Partial<SourceInfo> = {}, immediate = false): void {
     this._text.set(text);
-    this._source.update((s) => ({ name: source.name ?? (immediate ? null : s.name), bytes: 0, sample: source.sample ?? null }));
+    // Edits keep an opened file's name; an edited sample is the user's data now, so its name goes.
+    this._source.update((s) => ({
+      name: source.name ?? (immediate || s.sample ? null : s.name),
+      bytes: 0,
+      sample: source.sample ?? null,
+    }));
     this.setResult(null);
     this._problem.set(null);
     if (!immediate) this._fileWarning.set(null);

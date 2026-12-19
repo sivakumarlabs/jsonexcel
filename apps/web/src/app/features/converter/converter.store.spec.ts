@@ -90,6 +90,19 @@ describe('ConverterStore', () => {
     const saved = JSON.parse(localStorage.getItem('jx-preset')!);
     expect(saved.options).toEqual({ separator: '_' });
   });
+
+  it('names downloads after an opened file, but not after an edited sample', async () => {
+    store.loadSample('orders');
+    expect(baseName(store.source().name)).toBe('orders-api');
+    store.setText('[{"a":1}]'); // the user pastes their own JSON over the sample
+    expect(store.source().name).toBeNull();
+    expect(store.source().sample).toBeNull();
+
+    await store.openFile(new File(['[{"a":1}]'], 'customers.json', { type: 'application/json' }));
+    store.setText('[{"a":2}]'); // editing an opened file keeps its name
+    expect(store.source().name).toBe('customers.json');
+    expect(baseName(store.source().name)).toBe('customers'); // → customers.xlsx
+  });
 });
 
 describe('file checks', () => {
