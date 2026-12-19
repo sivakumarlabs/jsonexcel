@@ -84,5 +84,39 @@
         </button>
       </div>
     </section>
+
+    <section class="feedback" aria-label="Feedback" #feedbackBox>
+      @switch (feedback()) {
+        @case ('ask') {
+          <div class="fb-row">
+            <p id="fb-q">Did this file come out the way you expected?</p>
+            <div class="fb-actions" role="group" aria-labelledby="fb-q">
+              <button type="button" class="btn" (click)="answer('yes')">Yes</button>
+              <button type="button" class="btn" (click)="answer('no')">Not quite</button>
+            </div>
+          </div>
+        }
+        @case ('reasons') {
+          <p id="fb-q" tabindex="-1" data-focus>What went wrong? Pick the closest.</p>
+          <div class="fb-actions" role="group" aria-labelledby="fb-q">
+            @for (r of reasons; track r.id) {
+              <button type="button" class="btn" (click)="answer(r.id)">{{ r.label }}</button>
+            }
+          </div>
+        }
+        @case ('done') {
+          <p tabindex="-1" data-focus>Thanks, that helps us improve the converter.</p>
+        }
+      }
+      @if (answeredNo()) {
+        <p class="small">
+          Want to tell us more?
+          <a [href]="newIssue" target="_blank" rel="noopener">Open a GitHub issue</a>. Issues are public, so
+          describe the shape of your JSON instead of pasting real data.
+        </p>
+      }
+      <p class="muted small">Feedback sends only your answer. Your data is never included.</p>
+      <p class="visually-hidden" role="status">{{ feedback() === 'done' ? 'Feedback sent. Thank you.' : '' }}</p>
+    </section>
   </div>
 }

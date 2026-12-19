@@ -47,6 +47,9 @@ export type Tool = string;
 export const VIA = ['paste', 'type', 'file'] as const;
 export const SIZES = ['<100KB', '100KB-1MB', '1-10MB', '10-50MB', '>50MB'] as const;
 export const FORMATS = ['xlsx', 'csv', 'json', 'xml', 'zip', 'txt', 'other'] as const;
+/** Feedback on a result: 'yes', 'no' ("Not quite"), then optionally one fixed reason. Never free text. */
+export const FEEDBACK = ['yes', 'no', 'sheets', 'nesting', 'values', 'missing', 'other'] as const;
+export type FeedbackAnswer = (typeof FEEDBACK)[number];
 
 export type SizeBucket = (typeof SIZES)[number];
 export type Format = (typeof FORMATS)[number];
@@ -58,7 +61,8 @@ export type AnalyticsEvent =
   | { e: 'problem'; t: Tool }
   | { e: 'download'; t: Tool; f: Format }
   | { e: 'copy'; t: Tool }
-  | { e: 'handoff'; t: Tool; to: Tool };
+  | { e: 'handoff'; t: Tool; to: Tool }
+  | { e: 'feedback'; t: Tool; a: FeedbackAnswer };
 
 /** Limits of one request to /api/event. */
 export const MAX_EVENTS = 20;
@@ -147,6 +151,10 @@ export function checkEvent(value: unknown): AnalyticsEvent | null {
       return keys === 'e,t,to' && isTool(v['t']) && isTool(v['to'])
         ? { e: 'handoff', t: v['t'], to: v['to'] }
         : null;
+    case 'feedback':
+      return keys === 'a,e,t' && isTool(v['t']) && oneOf(FEEDBACK, v['a'])
+        ? { e: 'feedback', t: v['t'], a: v['a'] }
+        : null;
     default:
       return null;
   }
@@ -162,7 +170,8 @@ export type Signal =
   | { kind: 'problem' }
   | { kind: 'download'; fileName: string }
   | { kind: 'copy' }
-  | { kind: 'handoff' };
+  | { kind: 'handoff' }
+  | { kind: 'feedback'; answer: FeedbackAnswer };
 
 let sink: ((signal: Signal) => void) | null = null;
 

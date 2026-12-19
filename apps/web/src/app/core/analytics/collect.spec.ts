@@ -62,6 +62,12 @@ describe('collect (/api/event)', () => {
   it('labels staging separately from production', () => {
     expect(siteOf('jsonexcel.com')).toBe('production');
     expect(siteOf('staging.jsonexcel.pages.dev')).toBe('preview');
+    expect(dataPoint({ e: 'feedback', t: 'json-to-excel', a: 'values' }, 'production').blobs).toEqual([
+      'production',
+      'feedback',
+      'json-to-excel',
+      'values',
+    ]);
     expect(dataPoint({ e: 'handoff', t: 'xml-formatter', to: 'xml-to-json' }, 'preview').blobs).toEqual([
       'preview',
       'handoff',

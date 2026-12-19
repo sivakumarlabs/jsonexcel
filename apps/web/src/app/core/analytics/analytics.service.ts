@@ -116,6 +116,9 @@ export class Analytics {
       case 'handoff':
         this.handoffFrom = t;
         return;
+      case 'feedback':
+        this.push({ e: 'feedback', t, a: signal.answer });
+        return;
     }
   }
 

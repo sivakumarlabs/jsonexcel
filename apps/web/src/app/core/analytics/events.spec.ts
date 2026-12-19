@@ -66,6 +66,8 @@ describe('analytics events', () => {
     expect(checkEvent({ e: 'handoff', t: 'json-formatter', to: 'json-viewer' })).not.toBeNull();
     expect(checkEvent({ e: 'copy', t: 'jsonpath' })).not.toBeNull();
     expect(checkEvent({ e: 'problem', t: 'json-validator' })).not.toBeNull();
+    expect(checkEvent({ e: 'feedback', t: 'json-to-excel', a: 'no' })).not.toBeNull();
+    expect(checkEvent({ e: 'feedback', t: 'json-to-excel', a: 'nesting' })).not.toBeNull();
   });
 
   it('refuses anything else: extra keys, free text, unknown values', () => {
@@ -82,6 +84,8 @@ describe('analytics events', () => {
       { e: 'problem', t: 'json-validator', message: 'Unexpected token at "secret"' },
       { e: 'handoff', t: 'json-formatter', to: 'tools' },
       { e: 'click', t: 'jsonpath' },
+      { e: 'feedback', t: 'json-to-excel', a: 'the totals column is wrong' },
+      { e: 'feedback', t: 'json-to-excel', a: 'no', text: 'row 37 has Acme' },
     ];
     for (const b of bad) expect(checkEvent(b)).toBeNull();
   });

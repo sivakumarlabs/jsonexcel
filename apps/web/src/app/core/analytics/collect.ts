@@ -41,6 +41,8 @@ export function dataPoint(event: AnalyticsEvent, site: string) {
         return [event.t, event.f];
       case 'handoff':
         return [event.t, event.to];
+      case 'feedback':
+        return [event.t, event.a];
       default:
         return [event.t];
     }

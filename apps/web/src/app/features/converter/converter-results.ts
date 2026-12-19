@@ -1,10 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../shared/icon';
 import { ConverterNav } from './converter-nav';
 import { ConverterStore, type ExportKind } from './converter.store';
 import { formatBytes } from '../../shared/file-input';
-import { track } from '../../core/analytics/events';
+import { type FeedbackAnswer, track } from '../../core/analytics/events';
+import { SITE } from '../../core/site';
 import { Stepper } from './stepper';
 
 /** Step 3: what was generated, any notes, and what to do next (mockup 05). */
@@ -19,6 +30,20 @@ export class ConverterResults {
   protected readonly store = inject(ConverterStore);
   private readonly nav = inject(ConverterNav);
   protected readonly copied = signal<string | null>(null);
+  private readonly injector = inject(Injector);
+
+  /** Feedback row (mockup 05): ask, then the fixed reasons after "Not quite", then thanks. */
+  protected readonly feedback = signal<'ask' | 'reasons' | 'done'>('ask');
+  protected readonly answeredNo = signal(false);
+  protected readonly reasons: readonly { id: FeedbackAnswer; label: string }[] = [
+    { id: 'sheets', label: 'Wrong sheets or columns' },
+    { id: 'nesting', label: 'Nested data split badly' },
+    { id: 'values', label: 'Numbers or dates wrong' },
+    { id: 'missing', label: 'Something missing' },
+    { id: 'other', label: 'Something else' },
+  ];
+  protected readonly newIssue = `${SITE.github}/issues/new`;
+  private readonly feedbackBox = viewChild<ElementRef<HTMLElement>>('feedbackBox');
 
   protected readonly summary = computed(() => {
     const r = this.store.result();
@@ -47,6 +72,22 @@ export class ConverterResults {
   protected another(): void {
     this.store.clear();
     void this.nav.go('start');
+  }
+
+  /** Sends only the fixed answer (see core/analytics/events.ts), never anything from the file. */
+  protected answer(answer: FeedbackAnswer): void {
+    track({ kind: 'feedback', answer });
+    if (answer === 'no') {
+      this.answeredNo.set(true);
+      this.feedback.set('reasons');
+    } else {
+      this.feedback.set('done');
+    }
+    // The pressed button is gone: keep keyboard focus in the feedback area.
+    afterNextRender(
+      () => this.feedbackBox()?.nativeElement.querySelector<HTMLElement>('[data-focus]')?.focus(),
+      { injector: this.injector },
+    );
   }
 
   protected async copyTable(): Promise<void> {

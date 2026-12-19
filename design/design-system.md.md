@@ -195,7 +195,7 @@ The review found 2 issues in the first draft, both now fixed in the canvas. 8 mo
 | Accessibility | The hidden file input needs a visible focus ring on its label | Style `:focus-within` on the Choose file label | Build requirement |
 | Accessibility | Syntax colors carry no meaning on their own | Keep error and warning states paired with icon, label and line marker (done in 07) | Build requirement |
 | Usability | Large files can freeze editors | Over about 5 MB, show a read-only preview instead of a live editor | Build requirement |
-| Privacy | Feedback “Not quite” could invite people to paste their data | Free-text box warns “don't include your data”, sends only the text typed | Build requirement |
+| Privacy | Feedback “Not quite” could invite people to paste their data | No free-text box: “Not quite” offers fixed reasons and a link to open a GitHub issue (decided 19 December 2026) | Build requirement |
 | Privacy | Claims must be provable | CSP `connect-src 'self'`, open-source repo, offline mode, published on the privacy page | Build requirement |
 | SEO | Thin pages hurt a new domain | Launch only with tools whose page has real how-to, example and FAQ content | Build requirement |
 
