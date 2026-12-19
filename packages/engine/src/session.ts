@@ -29,6 +29,7 @@ import { diffJson, type DiffOptions, type DiffResult } from './transform/diff';
 import type { FilterOptions } from './transform/filter';
 import type { FlattenOptions } from './transform/flatten';
 import { validateJsonSchema, type SchemaDraftChoice, type SchemaValidateResult } from './validate/schema';
+import { diffXml, type XmlDiffOptions, type XmlDiffResult } from './xml/diff';
 import { formatXml, type XmlFormatOptions, type XmlFormatResult } from './xml/format';
 import type { JsonToXmlOptions, JsonToXmlResult, XmlToJsonOptions } from './xml/convert';
 import {
@@ -131,6 +132,7 @@ export interface EngineOps {
   'sample-data': { args: { text: string; options?: SampleOptions; indent?: Indent }; result: SampleTextResult };
   'xml-validate': { args: { text: string }; result: XmlValidateResult };
   'xml-format': { args: { text: string; options?: XmlFormatOptions }; result: XmlFormatResult };
+  'xml-diff': { args: { left: string; right: string; options?: XmlDiffOptions }; result: XmlDiffResult };
   'xml-to-json': { args: { text: string; options?: XmlToJsonOptions; indent?: Indent }; result: XmlToJsonTextResult };
   'json-to-xml': { args: { text: string; options?: JsonToXmlOptions }; result: JsonToXmlResult };
   'xml-table': { args: { text: string; options: XmlTableOptions }; result: XmlTableResult };
@@ -274,6 +276,8 @@ export class EngineSession {
         return sampleText(request.text, request.options, request.indent);
       case 'xml-validate':
         return validateXml(request.text);
+      case 'xml-diff':
+        return diffXml(request.left, request.right, request.options);
       case 'xml-format':
         return formatXml(request.text, request.options);
       case 'xml-to-json':

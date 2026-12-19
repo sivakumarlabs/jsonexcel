@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyEdits } from '../src/parse/explain';
 import { jsonToXml, toXmlName, xmlToJson } from '../src/xml/convert';
 import { formatXml } from '../src/xml/format';
+import { diffXml } from '../src/xml/diff';
 import { parseXml, xmlTextContent } from '../src/xml/parse';
 
 function firstError(text: string) {
@@ -226,5 +227,69 @@ describe('jsonToXml', () => {
 
   it('reports JSON errors', () => {
     expect(jsonToXml('{').ok).toBe(false);
+  });
+});
+
+describe('diffXml', () => {
+  const kinds = (r: ReturnType<typeof diffXml>) => (r.ok ? r.changes.map((c) => `${c.kind} ${c.xpath}${c.before !== undefined ? ` ${c.before}` : ''}${c.after !== undefined ? ` → ${c.after}` : ''}`) : r);
+
+  it('finds identical documents equal, whatever the formatting and attribute order', () => {
+    const r = diffXml('<a x="1" y="2"><b>hi</b></a>', '<a y="2"  x="1">\n  <b> hi </b>\n</a>\n');
+    expect(r).toMatchObject({ ok: true, equal: true, changes: [] });
+  });
+
+  it('lists attribute, text and element changes with XPaths and lines', () => {
+    const r = diffXml('<order id="7" status="paid">\n  <note>Leave at door</note>\n  <gift/>\n</order>', '<order id="7" status="shipped" carrier="DHL">\n  <note>Ring the bell</note>\n  <track>1Z9</track>\n</order>');
+    expect(kinds(r)).toEqual([
+      'changed /order/@status paid → shipped',
+      'added /order/@carrier → DHL',
+      'changed /order/note/text() Leave at door → Ring the bell',
+      'removed /order/gift <gift/>',
+      'added /order/track → <track>1Z9</track>',
+    ]);
+    if (!r.ok) throw new Error();
+    expect(r.counts).toEqual({ added: 2, removed: 1, changed: 2 });
+    expect(r.changes.find((c) => c.xpath === '/order/note/text()')).toMatchObject({ leftLine: 2, rightLine: 2 });
+    expect(r.changes.find((c) => c.xpath === '/order/track')).toMatchObject({ rightLine: 3 });
+  });
+
+  it('matches repeated elements by an id-like attribute, so reordering is not a change', () => {
+    const left = '<items><item sku="A1"><qty>1</qty></item><item sku="B2"><qty>2</qty></item></items>';
+    const right = '<items><item sku="B2"><qty>3</qty></item><item sku="A1"><qty>1</qty></item><item sku="C3"/></items>';
+    const r = diffXml(left, right);
+    expect(kinds(r)).toEqual(["changed /items/item[@sku='B2']/qty/text() 2 → 3", "added /items/item[@sku='C3'] → <item sku=\"C3\"/>"]);
+    if (r.ok) expect(r.matchedBy).toEqual({ '/items/item': 'sku' });
+    // By position, the same edit reads as changes to item 1 and 2.
+    expect(kinds(diffXml(left, right, { elements: 'index' }))).toContain('changed /items/item[1]/@sku A1 → B2');
+  });
+
+  it('quotes XPath literals that contain quotes', () => {
+    const r = diffXml(`<r><p id="it's"/><p id='say "hi"'/></r>`, `<r><p id="it's" v="1"/><p id='say "hi"'/></r>`);
+    expect(kinds(r)).toEqual([`added /r/p[@id="it's"]/@v → 1`]);
+    const both = `<r><p id="a'b&quot;c" v="1"/><p id="x"/></r>`;
+    expect(kinds(diffXml(both, both.replace('v="1"', 'v="2"')))).toEqual([`changed /r/p[@id=concat('a', "'", 'b"c')]/@v 1 → 2`]);
+  });
+
+  it('follows the whitespace, case and comment options', () => {
+    expect(kinds(diffXml('<a>x  y</a>', '<a>x y</a>', { ignoreWhitespace: false }))).toEqual(['changed /a/text() x  y → x y']);
+    expect(diffXml('<a k="Yes">Hi</a>', '<a k="yes">hi</a>', { ignoreCase: true })).toMatchObject({ equal: true });
+    expect(diffXml('<a><!-- v1 --></a>', '<a><!-- v2 --></a>')).toMatchObject({ equal: true });
+    expect(kinds(diffXml('<a><!-- v1 --></a>', '<a><!-- v2 --></a>', { ignoreComments: false }))).toEqual(['changed /a/comment() v1 → v2']);
+  });
+
+  it('reports a different root, and parse errors by side', () => {
+    expect(kinds(diffXml('<a/>', '<b/>'))).toEqual(['removed /a <a/>', 'added /b → <b/>']);
+    expect(diffXml('<a>', '<a/>')).toMatchObject({ ok: false, side: 'left' });
+    expect(diffXml('<a/>', '<a></b>')).toMatchObject({ ok: false, side: 'right' });
+  });
+
+  it('handles deep nesting and caps the list but not the counts', () => {
+    const deep = (leaf: string) => '<n>'.repeat(20000) + leaf + '</n>'.repeat(20000);
+    const r = diffXml(deep('a'), deep('b'));
+    expect(r.ok && r.counts.changed).toBe(1);
+    const many = (v: number) => `<r>${Array.from({ length: 50 }, (_, i) => `<i v="${i * v}"/>`).join('')}</r>`;
+    const capped = diffXml(many(1), many(2), { limit: 10 });
+    expect(capped).toMatchObject({ ok: true, truncated: true, counts: { changed: 49 } });
+    expect(capped.ok && capped.changes.length).toBe(10);
   });
 });

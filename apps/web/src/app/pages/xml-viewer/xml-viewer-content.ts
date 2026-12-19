@@ -55,6 +55,6 @@ export const XML_VIEWER_GUIDE: GuideContent = {
     { label: 'XML Formatter', path: '/xml-formatter' },
     { label: 'XML Validator', path: '/xml-validator' },
     { label: 'XPath Tester', path: '/xpath-tester' },
-    { label: 'XML to Excel', path: '/xml-to-excel' },
+    { label: 'XML Compare', path: '/xml-compare' },
   ],
 };

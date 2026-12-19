@@ -1,41 +1,43 @@
 import { ChangeDetectionStrategy, Component, afterNextRender, computed, signal, viewChild } from '@angular/core';
-import type { DiffChange, DiffKind, JsonSyntaxError, QuickFix } from '@jsonexcel/engine';
+import type { DiffKind, QuickFix, XmlDiffChange, XmlSyntaxError } from '@jsonexcel/engine';
 import { ProblemsList } from '../../shared/problems-list';
 import { applyTextEdits } from '../../shared/text-tools';
 import { InputPane, type LoadedFile } from '../../shared/tool/input-pane';
 import { ToolBand } from '../../shared/tool/tool-band';
 import { ToolPage, plural } from '../../shared/tool/tool-page';
 import { ToolGuide } from '../../shared/tool-guide/tool-guide';
-import { DIFF_LEFT, DIFF_RIGHT, JSON_DIFF_GUIDE } from './json-diff-content';
+import { XML_COMPARE_GUIDE, XML_COMPARE_LEFT, XML_COMPARE_RIGHT } from './xml-compare-content';
 
 const KIND_LABEL: Record<DiffKind, string> = { added: 'Added', removed: 'Removed', changed: 'Changed' };
 
-/** "/json-diff": two editors side by side and the list of changes (mockup 10 layout). */
+/** "/xml-compare": JSON Compare's layout for XML, with changes listed by XPath. */
 @Component({
-  selector: 'app-json-diff-page',
+  selector: 'app-xml-compare-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [InputPane, ProblemsList, ToolBand, ToolGuide],
-  templateUrl: './json-diff-page.html',
-  styleUrls: ['../../shared/tool/tool-page.css', './json-diff-page.css'],
+  templateUrl: './xml-compare-page.html',
+  styleUrls: ['../../shared/tool/tool-page.css', '../json-compare/json-compare-page.css'],
 })
-export class JsonDiffPage extends ToolPage {
-  protected readonly inputKind = 'json' as const;
-  protected readonly sample = DIFF_LEFT;
-  protected readonly guide = JSON_DIFF_GUIDE;
+export class XmlComparePage extends ToolPage {
+  protected readonly inputKind = 'xml' as const;
+  protected readonly sample = XML_COMPARE_LEFT;
+  protected readonly guide = XML_COMPARE_GUIDE;
   protected readonly kindLabel = KIND_LABEL;
   private readonly leftPane = viewChild<InputPane>('leftPane');
   private readonly rightPane = viewChild<InputPane>('rightPane');
 
   protected readonly right = signal('');
   protected readonly rightName = signal<string | null>(null);
-  protected readonly arrays = signal<'auto' | 'index'>('auto');
+  protected readonly elements = signal<'auto' | 'index'>('auto');
+  protected readonly ignoreWhitespace = signal(true);
+  protected readonly ignoreComments = signal(true);
   protected readonly ignoreCase = signal(false);
 
-  protected readonly changes = signal<DiffChange[]>([]);
+  protected readonly changes = signal<XmlDiffChange[]>([]);
   protected readonly counts = signal<Record<DiffKind, number> | null>(null);
   protected readonly truncated = signal(false);
   protected readonly matchedBy = signal<string[]>([]);
-  protected readonly errors = signal<{ side: 'left' | 'right'; list: JsonSyntaxError[] } | null>(null);
+  protected readonly errors = signal<{ side: 'left' | 'right'; list: XmlSyntaxError[] } | null>(null);
 
   protected readonly total = computed(() => {
     const c = this.counts();
@@ -55,13 +57,15 @@ export class JsonDiffPage extends ToolPage {
     super();
     afterNextRender(() => {
       // Only the left side can come from a handoff; the right starts with the example's other half.
-      if (!this.right()) this.right.set(this.fileName() ? '' : DIFF_RIGHT);
+      if (!this.right()) this.right.set(this.fileName() ? '' : XML_COMPARE_RIGHT);
     });
   }
 
   protected watch(): void {
     this.right();
-    this.arrays();
+    this.elements();
+    this.ignoreWhitespace();
+    this.ignoreComments();
     this.ignoreCase();
   }
 
@@ -73,14 +77,18 @@ export class JsonDiffPage extends ToolPage {
       this.errors.set(null);
       return;
     }
-    const r = await this.engine.request('json-diff', { left, right, options: { arrays: this.arrays(), ignoreCase: this.ignoreCase() } });
+    const r = await this.engine.request('xml-diff', {
+      left,
+      right,
+      options: { elements: this.elements(), ignoreWhitespace: this.ignoreWhitespace(), ignoreComments: this.ignoreComments(), ignoreCase: this.ignoreCase() },
+    });
     if (!current()) return;
     if (r.ok) {
       this.errors.set(null);
       this.counts.set(r.counts);
       this.changes.set(r.changes);
       this.truncated.set(r.truncated);
-      this.matchedBy.set(Object.entries(r.matchedBy).map(([path, key]) => `${path} by “${key}”`));
+      this.matchedBy.set(Object.entries(r.matchedBy).map(([path, key]) => `${path} by @${key}`));
     } else {
       this.counts.set(null);
       this.changes.set([]);
@@ -108,12 +116,12 @@ export class JsonDiffPage extends ToolPage {
     this.rightName.set(ln);
   }
 
-  protected show(c: DiffChange): void {
+  protected show(c: XmlDiffChange): void {
     if (c.leftLine) this.leftPane()?.goTo(c.leftLine, 1);
     if (c.rightLine) this.rightPane()?.goTo(c.rightLine, 1);
   }
 
-  protected locate(e: JsonSyntaxError): void {
+  protected locate(e: XmlSyntaxError): void {
     (this.errors()?.side === 'left' ? this.leftPane() : this.rightPane())?.goTo(e.line, e.column);
   }
 
@@ -122,24 +130,17 @@ export class JsonDiffPage extends ToolPage {
     else this.right.set(applyTextEdits(this.right(), fix.edits));
   }
 
-  protected async repair(): Promise<void> {
-    const left = this.errors()?.side === 'left';
-    const r = await this.engine.request('repair', { text: left ? this.input() : this.right() });
-    if (!r.ok) this.message.set(`Automatic repair couldn't fix this: ${r.message}`);
-    else if (left) this.input.set(r.text);
-    else this.right.set(r.text);
-  }
-
   private report(): string {
     return JSON.stringify(
       {
         equal: this.total() === 0,
         counts: this.counts(),
-        changes: this.changes().map(({ kind, jsonPath, before, after }) => ({
+        changes: this.changes().map(({ kind, target, xpath, before, after }) => ({
           kind,
-          path: jsonPath,
-          ...(before !== undefined ? { before: previewValue(before) } : {}),
-          ...(after !== undefined ? { after: previewValue(after) } : {}),
+          target,
+          xpath,
+          ...(before !== undefined ? { before } : {}),
+          ...(after !== undefined ? { after } : {}),
         })),
       },
       null,
@@ -152,11 +153,6 @@ export class JsonDiffPage extends ToolPage {
   }
 
   protected download(): void {
-    this.save(this.report(), '-diff.json', 'application/json', 'json');
+    this.save(this.report(), '-compare.json', 'application/json', 'xml');
   }
-}
-
-/** A change's value from its preview text; long values were shortened with "…" and stay text. */
-function previewValue(preview: string): unknown {
-  return preview.endsWith('…') ? preview : JSON.parse(preview);
 }

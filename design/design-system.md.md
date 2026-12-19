@@ -33,7 +33,7 @@ Ship 5 tools at launch, all built on one shared engine, so each extra tool costs
 | CSV to JSON | Medium | Low | v1.1 |
 | Excel to JSON | Medium | Medium | v1.1 |
 | Flatten JSON | Medium | Low, reuses flattener | v1.1 |
-| JSON Diff | Medium | Medium | v1.1 |
+| JSON Compare (was JSON Diff) | Medium | Medium | v1.1 |
 | JSON Schema generator | Medium, developer niche | Medium | v1.1 |
 | JSONPath query and filter | Low to medium | Medium | v2 |
 | JSON Schema validation | Low to medium | Medium (Ajv) | v2 |
@@ -60,9 +60,10 @@ One URL per distinct search intent, each with a working tool above the fold and 
 | /guides/flatten-nested-json | flatten nested json |  | content page |
 | /guides/fix-json-errors | invalid json errors | unexpected token json | content page |
 | /about, /privacy | brand and trust |  | 11 |
-| /csv-to-json, /excel-to-json, /json-diff, /flatten-json, /json-schema-generator, /json-schema-validator, /jsonpath, /json-filter, /json-sample-data | each its own intent |  | 10 Tool landing |
+| /csv-to-json, /excel-to-json, /json-compare (301 from /json-diff), /flatten-json, /json-schema-generator, /json-schema-validator, /jsonpath, /json-filter, /json-sample-data | each its own intent |  | 10 Tool landing |
 | /xml-viewer, /xml-formatter, /xml-validator | xml viewer, xml formatter, xml validator |  | 06, 08, 07 |
 | /xml-to-json, /json-to-xml, /xml-to-excel, /xpath-tester | each its own intent |  | 10 Tool landing |
+| /xml-compare | xml compare, xml diff |  | 10 Tool landing (JSON Compare layout) |
 
 **SEO rules**
 

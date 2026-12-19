@@ -57,6 +57,6 @@ export const XML_VALIDATOR_GUIDE: GuideContent = {
     { label: 'XML Formatter', path: '/xml-formatter' },
     { label: 'XML Viewer', path: '/xml-viewer' },
     { label: 'XML to JSON', path: '/xml-to-json' },
-    { label: 'JSON Validator', path: '/json-validator' },
+    { label: 'XML Compare', path: '/xml-compare' },
   ],
 };

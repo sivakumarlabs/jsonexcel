@@ -112,15 +112,15 @@ export const routes: Routes = [
     }),
   },
   {
-    path: 'json-diff',
-    loadComponent: () => import('./pages/json-diff/json-diff-page').then((m) => m.JsonDiffPage),
-    resolve: { faqLd: lazyFaq(() => import('./pages/json-diff/json-diff-content').then((m) => m.JSON_DIFF_GUIDE)) },
+    path: 'json-compare',
+    loadComponent: () => import('./pages/json-compare/json-compare-page').then((m) => m.JsonComparePage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-compare/json-compare-content').then((m) => m.JSON_COMPARE_GUIDE)) },
     data: page({
-      title: 'JSON Diff – Compare Two JSON Files Side by Side | JsonExcel',
+      title: 'JSON Compare – Find Differences Between Two JSON Files | JsonExcel',
       description:
         'Compare two JSON documents and see every added, removed and changed value with its path and line. Key order is ignored. Private, in your browser.',
-      path: '/json-diff',
-      jsonLd: [crumbs('JSON Diff', '/json-diff')],
+      path: '/json-compare',
+      jsonLd: [crumbs('JSON Compare', '/json-compare')],
     }),
   },
   {
@@ -229,6 +229,18 @@ export const routes: Routes = [
         'Check that XML is well-formed, with the exact line and column, a plain-English explanation and a one-click fix. Runs privately in your browser.',
       path: '/xml-validator',
       jsonLd: [crumbs('XML Validator', '/xml-validator')],
+    }),
+  },
+  {
+    path: 'xml-compare',
+    loadComponent: () => import('./pages/xml-compare/xml-compare-page').then((m) => m.XmlComparePage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/xml-compare/xml-compare-content').then((m) => m.XML_COMPARE_GUIDE)) },
+    data: page({
+      title: 'XML Compare – Find Differences Between Two XML Files | JsonExcel',
+      description:
+        'Compare two XML documents and see every added, removed and changed element, attribute and text, each with its XPath. Private, in your browser.',
+      path: '/xml-compare',
+      jsonLd: [crumbs('XML Compare', '/xml-compare')],
     }),
   },
   {

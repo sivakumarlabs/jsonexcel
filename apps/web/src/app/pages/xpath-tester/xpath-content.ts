@@ -56,7 +56,7 @@ export const XPATH_GUIDE: GuideContent = {
     { label: 'XML Viewer', path: '/xml-viewer' },
     { label: 'JSONPath Query', path: '/jsonpath' },
     { label: 'XML Validator', path: '/xml-validator' },
-    { label: 'XML to JSON', path: '/xml-to-json' },
+    { label: 'XML Compare', path: '/xml-compare' },
   ],
 };
 

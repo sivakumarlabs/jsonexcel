@@ -54,7 +54,7 @@ export const FLATTEN_GUIDE: GuideContent = {
   related: [
     { label: 'JSON to CSV', path: '/json-to-csv' },
     { label: 'JSON to Excel', path: '/' },
-    { label: 'JSON Viewer', path: '/json-viewer' },
+    { label: 'JSON Compare', path: '/json-compare' },
     { label: 'JSONPath Query', path: '/jsonpath' },
   ],
 };

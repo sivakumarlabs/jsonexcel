@@ -116,6 +116,7 @@ export {
   type XmlParseNote,
   type XmlParseOptions,
 } from './xml/parse';
+export { diffXml, type XmlDiffChange, type XmlDiffOptions, type XmlDiffResult } from './xml/diff';
 export { formatXml, serializeXml, escapeXmlText, escapeXmlAttribute, type XmlFormatOptions, type XmlFormatResult } from './xml/format';
 export {
   xmlToJson,

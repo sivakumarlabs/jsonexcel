@@ -74,6 +74,6 @@ export const FORMATTER_GUIDE: GuideContent = {
     { label: 'JSON Validator', path: '/json-validator' },
     { label: 'JSON Viewer', path: '/json-viewer' },
     { label: 'JSON to Excel', path: '/' },
-    { label: 'JSON to CSV', path: '/json-to-csv' },
+    { label: 'JSON Compare', path: '/json-compare' },
   ],
 };

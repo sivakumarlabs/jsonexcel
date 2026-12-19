@@ -1,6 +1,6 @@
 import type { GuideContent } from '../../shared/tool-guide/tool-guide';
 
-export const JSON_DIFF_GUIDE: GuideContent = {
+export const JSON_COMPARE_GUIDE: GuideContent = {
   howTo: {
     title: 'How to compare two JSON documents',
     steps: [
@@ -32,7 +32,7 @@ export const JSON_DIFF_GUIDE: GuideContent = {
       ],
     },
   ],
-  faqTitle: 'Questions about JSON Diff',
+  faqTitle: 'Questions about JSON Compare',
   faqs: [
     {
       q: 'Does whitespace or key order matter?',

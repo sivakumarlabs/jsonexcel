@@ -34,7 +34,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'Formatter', path: '/json-formatter' },
       { label: 'Validator', path: '/json-validator' },
       { label: 'Viewer', path: '/json-viewer' },
-      { label: 'JSON Diff', path: '/json-diff' },
+      { label: 'JSON Compare', path: '/json-compare' },
       { label: 'All tools', path: '/tools' },
     ],
   },
@@ -43,6 +43,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: 'XML Viewer', path: '/xml-viewer' },
       { label: 'XML Formatter', path: '/xml-formatter' },
+      { label: 'XML Compare', path: '/xml-compare' },
       { label: 'XML to JSON', path: '/xml-to-json' },
       { label: 'XML to Excel', path: '/xml-to-excel' },
     ],
