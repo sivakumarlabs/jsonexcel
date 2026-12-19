@@ -28,7 +28,7 @@ const KINDS: Record<FileKind, { ext: RegExp; types: Set<string>; label: string; 
     examples: 'a .csv or .tsv file',
   },
   xlsx: {
-    ext: /\.(xlsx|xlsm|xls)$/i,
+    ext: /\.(xlsx|xlsm|xls|ods)$/i,
     types: new Set(['', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel.sheet.macroenabled.12', 'application/vnd.ms-excel']),
     label: 'an Excel workbook',
     examples: 'an .xlsx file',

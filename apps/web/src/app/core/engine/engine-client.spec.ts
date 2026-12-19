@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EngineSession } from '@jsonexcel/engine';
-import { EngineClient, type EngineTransport } from './engine-client';
+import { EngineClient, plainMessage, type EngineTransport } from './engine-client';
 import type { WorkerMessage, WorkerReply } from './engine-protocol';
 
 /** Runs a real EngineSession behind the same message protocol as the worker. */
@@ -57,6 +57,12 @@ describe('EngineClient', () => {
 
   it('turns engine errors into rejected promises', async () => {
     await expect(client.request('preview', { config: {} })).rejects.toMatchObject({ name: 'NoDocumentError' });
+  });
+
+  it('explains stack overflows from very deep documents in plain words', () => {
+    expect(plainMessage({ name: 'RangeError', message: 'Maximum call stack size exceeded' })).toMatch(/nested too deeply/);
+    expect(plainMessage({ name: 'RangeError', message: 'Invalid array length' })).toBe('Invalid array length');
+    expect(plainMessage({ name: 'Error', message: 'Our own message' })).toBe('Our own message');
   });
 
   it('rejects running requests with a plain explanation when the worker crashes', async () => {

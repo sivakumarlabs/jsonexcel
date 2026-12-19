@@ -26,6 +26,11 @@ export type XlsxReadResult =
 
 /** Excel's built-in number formats that show a date or time. */
 const BUILTIN_DATE_FORMATS = new Set([14, 15, 16, 17, 18, 19, 20, 21, 22, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58]);
+/** Built-in formats that show only a time of day (h:mm, h:mm:ss AM/PM, mm:ss…), and [h]:mm:ss, a duration. */
+const BUILTIN_TIME_FORMATS = new Set([18, 19, 20, 21, 45, 47]);
+const BUILTIN_ELAPSED_FORMATS = new Set([46]);
+
+type DateKind = 'date' | 'time' | 'elapsed';
 const MS_PER_DAY = 86_400_000;
 
 function fail(title: string, explanation: string): XlsxReadResult {
@@ -77,6 +82,25 @@ function columnIndex(ref: string): number {
 export function isDateFormat(code: string): boolean {
   const bare = code.replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').replace(/\\./g, '').replace(/_.|\*./g, '');
   return /[dmyhs]/i.test(bare) && !/^general$/i.test(bare.trim());
+}
+
+/** What a date or time format shows: a date (maybe with a time), a time of day, or a duration like [h]:mm. */
+export function dateFormatKind(code: string): DateKind | null {
+  if (!isDateFormat(code)) return null;
+  if (/\[(h+|m+|s+)\]/i.test(code)) return 'elapsed';
+  const bare = code.replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').replace(/\\./g, '');
+  return /[dy]/i.test(bare) || !/[hs]/i.test(bare) ? 'date' : 'time';
+}
+
+/**
+ * Excel serial time → "HH:MM:SS": the time of day, or for a duration the total
+ * hours ("30:15:00"). A time-of-day cell that also holds a date keeps the full timestamp.
+ */
+export function serialToTime(serial: number, elapsed: boolean): string {
+  let secs = Math.round(serial * 86_400);
+  if (!elapsed) secs %= 86_400;
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(Math.floor(secs / 3600))}:${p(Math.floor(secs / 60) % 60)}:${p(secs % 60)}`;
 }
 
 /** Excel serial date → "YYYY-MM-DD" or "YYYY-MM-DDTHH:MM:SS". */
@@ -147,7 +171,7 @@ export function readXlsx(bytes: Uint8Array, options: XlsxReadOptions = {}): Xlsx
   const strings: string[] = [];
   for (const si of children(parsePart(lower, 'xl/sharedstrings.xml') ?? undefined, 'si')) strings.push(richText(si));
 
-  const dateStyles = new Set<number>();
+  const dateStyles = new Map<number, DateKind>();
   const styles = parsePart(lower, 'xl/styles.xml');
   if (styles) {
     const custom = new Map<number, string>();
@@ -155,7 +179,17 @@ export function readXlsx(bytes: Uint8Array, options: XlsxReadOptions = {}): Xlsx
     children(child(styles, 'cellXfs'), 'xf').forEach((xf, i) => {
       const id = Number(attr(xf, 'numFmtId') ?? 0);
       const code = custom.get(id);
-      if (code !== undefined ? isDateFormat(code) : BUILTIN_DATE_FORMATS.has(id)) dateStyles.add(i);
+      const kind: DateKind | null =
+        code !== undefined
+          ? dateFormatKind(code)
+          : BUILTIN_ELAPSED_FORMATS.has(id)
+            ? 'elapsed'
+            : BUILTIN_TIME_FORMATS.has(id)
+              ? 'time'
+              : BUILTIN_DATE_FORMATS.has(id)
+                ? 'date'
+                : null;
+      if (kind) dateStyles.set(i, kind);
     });
   }
 
@@ -189,7 +223,7 @@ function richText(si: XmlElement): string {
   return out;
 }
 
-function readSheet(sheet: XmlElement, strings: string[], dateStyles: Set<number>, date1904: boolean, dates: 'iso' | 'serial'): JsonValue[][] {
+function readSheet(sheet: XmlElement, strings: string[], dateStyles: Map<number, DateKind>, date1904: boolean, dates: 'iso' | 'serial'): JsonValue[][] {
   const rows: JsonValue[][] = [];
   let nextRow = 0;
   for (const row of children(child(sheet, 'sheetData'), 'row')) {
@@ -226,7 +260,15 @@ function readSheet(sheet: XmlElement, strings: string[], dateStyles: Set<number>
           if (raw !== '') {
             const n = Number(raw);
             const style = Number(attr(c, 's') ?? 0);
-            value = dates === 'iso' && dateStyles.has(style) && Number.isFinite(n) && n >= 0 ? serialToIso(n, date1904) : n;
+            const kind = dates === 'iso' && Number.isFinite(n) && n >= 0 ? dateStyles.get(style) : undefined;
+            value =
+              kind === 'elapsed'
+                ? serialToTime(n, true)
+                : kind === 'time' && n < 1
+                  ? serialToTime(n, false)
+                  : kind
+                    ? serialToIso(n, date1904)
+                    : n;
           }
       }
       while (cells.length < col) cells.push(null);

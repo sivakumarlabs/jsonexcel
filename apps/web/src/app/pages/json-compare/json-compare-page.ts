@@ -48,7 +48,8 @@ export class JsonComparePage extends ToolPage {
     const c = this.counts();
     if (!c || this.errors()) return '';
     if (this.total() === 0) return 'No differences';
-    return `${plural(this.total(), 'difference')}: ${c.added} added · ${c.removed} removed · ${c.changed} changed`;
+    const n = (v: number) => v.toLocaleString('en-US');
+    return `${plural(this.total(), 'difference')}: ${n(c.added)} added · ${n(c.removed)} removed · ${n(c.changed)} changed`;
   });
 
   constructor() {

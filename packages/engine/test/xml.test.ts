@@ -287,6 +287,9 @@ describe('diffXml', () => {
     const deep = (leaf: string) => '<n>'.repeat(20000) + leaf + '</n>'.repeat(20000);
     const r = diffXml(deep('a'), deep('b'));
     expect(r.ok && r.counts.changed).toBe(1);
+    // A different root that is too deep to write out still gets a preview.
+    const roots = diffXml(deep('a'), '<other/>');
+    expect(roots.ok && roots.changes[0]!.before).toBe('<n>…');
     const many = (v: number) => `<r>${Array.from({ length: 50 }, (_, i) => `<i v="${i * v}"/>`).join('')}</r>`;
     const capped = diffXml(many(1), many(2), { limit: 10 });
     expect(capped).toMatchObject({ ok: true, truncated: true, counts: { changed: 49 } });

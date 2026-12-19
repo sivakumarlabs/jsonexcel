@@ -98,7 +98,7 @@ export class EngineClient {
     this.pending.delete(id);
     this.inFlight.update((n) => Math.max(0, n - 1));
     if (reply.ok) entry.resolve(reply.result);
-    else entry.reject(new EngineError(reply.error.name, reply.error.message));
+    else entry.reject(new EngineError(reply.error.name, plainMessage(reply.error)));
   }
 
   private failAll(error: EngineError): void {
@@ -145,6 +145,14 @@ async function createInPageTransport(): Promise<EngineTransport> {
     },
   };
   return transport;
+}
+
+/** The message a page shows; the browser's own wording for a stack overflow means nothing to users. */
+export function plainMessage(error: { name: string; message: string }): string {
+  if (error.name === 'RangeError' && /call stack/i.test(error.message)) {
+    return 'This document is nested too deeply for this tool (thousands of levels inside each other). The JSON or XML Validator shows how deep it goes.';
+  }
+  return error.message;
 }
 
 function describe(error: unknown): { name: string; message: string } {

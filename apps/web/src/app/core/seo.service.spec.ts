@@ -54,7 +54,7 @@ describe('SeoService', () => {
     await router.navigateByUrl('/json-formatter');
     const tool = doc.querySelectorAll('script[type="application/ld+json"]');
     expect(tool).toHaveLength(1);
-    expect((JSON.parse(tool[0]!.textContent!) as { '@type': string })['@type']).toBe('FAQPage');
+    expect((JSON.parse(tool[0]!.textContent!) as { '@type': string }[]).map((d) => d['@type'])).toEqual(['FAQPage', 'BreadcrumbList']);
 
     // A tool page's FAQ is resolved with the page and comes before its breadcrumb.
     await router.navigateByUrl('/xml-viewer');

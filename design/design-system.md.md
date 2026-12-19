@@ -102,7 +102,7 @@ The main journey is three steps with no gate: land, add JSON, download. A first-
 
 **Navigation**
 
-- Header: logo, JSON to Excel, Viewer, Validator, Formatter, All tools, Privacy; then Open source (GitHub) and the theme toggle. Mobile: logo, theme, menu.
+- Header: logo, JSON to Excel, Viewer, Validator, Formatter, Compare (JSON Compare, which links to XML Compare), All tools, Privacy; then Open source (GitHub) and the theme toggle. Mobile: logo, theme, menu.
 - Inside tools: a breadcrumb, a toolbar with the tool's actions, and “Next” links to related tools.
 - Footer: Converters, Tools, Guides, JsonExcel (about, privacy, GitHub, changelog), and the Microsoft trademark disclaimer.
 - Keyboard: Ctrl+V paste, Ctrl+O open, Ctrl+Enter convert and download, Ctrl+Shift+F format.
@@ -153,7 +153,7 @@ The look is quiet and developer-grade: neutral surfaces, borders instead of shad
 - At 1280 px and up, the editor and preview sit side by side and settings sit beside the column table.
 - From 768 to 1279 px, panes stack when narrower than 560 px each, and toolbars wrap.
 - Below 768 px, the editor, table and tree become tabs. Primary actions move to a bottom action bar with 48 px targets. Tables scroll sideways with a sticky first column.
-- Nav collapses to a menu below 900 px. Footer columns become a 2-column list.
+- Nav collapses to a menu below 1024 px (the tablet breakpoint; seven links need about 960 px). Footer columns become a 2-column list.
 
 ## Recommended frontend architecture
 

@@ -13,7 +13,9 @@ import {
   readCsv,
   readXlsx,
   serialToIso,
+  serialToTime,
   isDateFormat,
+  dateFormatKind,
   sniffDelimiter,
   unflattenJson,
   validateJsonSchema,
@@ -128,6 +130,35 @@ describe('readXlsx', () => {
     expect(isDateFormat('"Total: "0.00')).toBe(false);
     expect(isDateFormat('[Red]0.00')).toBe(false);
     expect(isDateFormat('h:mm AM/PM')).toBe(true);
+  });
+
+  it('tells dates, times of day and durations apart', () => {
+    expect(dateFormatKind('yyyy-mm-dd')).toBe('date');
+    expect(dateFormatKind('dd/mm/yyyy hh:mm')).toBe('date');
+    expect(dateFormatKind('mmmm')).toBe('date');
+    expect(dateFormatKind('hh:mm:ss')).toBe('time');
+    expect(dateFormatKind('[$-409]h:mm AM/PM')).toBe('time');
+    expect(dateFormatKind('[h]:mm:ss')).toBe('elapsed');
+    expect(dateFormatKind('0.00%')).toBe(null);
+    expect(serialToTime(0.573032407, false)).toBe('13:45:10');
+    expect(serialToTime(0, false)).toBe('00:00:00');
+    expect(serialToTime(0.99999999, false)).toBe('00:00:00');
+    expect(serialToTime(1.2604166667, true)).toBe('30:15:00');
+  });
+
+  it('reads time-of-day and duration cells as times', () => {
+    const ws = XLSX.utils.aoa_to_sheet([['at', 'took', 'when'], [0.573032407, 1.2604166667, 45413.5]]);
+    ws['A2'].z = 'hh:mm:ss';
+    ws['B2'].z = '[h]:mm:ss';
+    ws['C2'].z = 'hh:mm';
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'S');
+    const bytes = new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }));
+    const r = readXlsx(bytes);
+    // A time-of-day cell that also carries a date keeps the whole timestamp.
+    expect(r.ok && r.sheets[0]!.value).toEqual([{ at: '13:45:10', took: '30:15:00', when: '2024-05-01T12:00:00' }]);
+    const serial = readXlsx(bytes, { dates: 'serial' });
+    expect(serial.ok && serial.sheets[0]!.value).toEqual([{ at: 0.573032407, took: 1.2604166667, when: 45413.5 }]);
   });
 });
 

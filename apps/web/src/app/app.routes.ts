@@ -300,6 +300,7 @@ export const routes: Routes = [
       description:
         'Pretty print or minify JSON with 2 spaces, 4 spaces or tabs, and optionally sort keys. Numbers and escapes are kept exactly. Private, in your browser.',
       path: '/json-formatter',
+      jsonLd: [crumbs('JSON Formatter', '/json-formatter')],
     }),
   },
   {
@@ -311,6 +312,7 @@ export const routes: Routes = [
       description:
         'Check JSON for syntax errors with the exact line and column, a plain-English explanation and a one-click fix. Runs privately in your browser.',
       path: '/json-validator',
+      jsonLd: [crumbs('JSON Validator', '/json-validator')],
     }),
   },
   {
@@ -322,6 +324,7 @@ export const routes: Routes = [
       description:
         'Explore any JSON as a collapsible tree. Search keys and values, and copy paths as JSONPath, JavaScript, Python or jq. Private, in your browser.',
       path: '/json-viewer',
+      jsonLd: [crumbs('JSON Viewer', '/json-viewer')],
     }),
   },
   {

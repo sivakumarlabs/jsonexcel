@@ -53,7 +53,13 @@ function short(s: string): string {
 }
 
 function xmlPreview(el: XmlElement): string {
-  return short(serializeXml({ declaration: null, doctype: null, children: [el], root: el }, { minify: true }).trim());
+  try {
+    return short(serializeXml({ declaration: null, doctype: null, children: [el], root: el }, { minify: true }).trim());
+  } catch (e) {
+    // Too deep to write out: the start tag is enough for a preview.
+    if (!(e instanceof RangeError)) throw e;
+    return short(`<${el.name}${el.attributes.map((a) => ` ${a.name}="${a.value}"`).join('')}>…`);
+  }
 }
 
 /** An XPath string literal for any value (XPath 1.0 has no escapes, so mixed quotes need concat()). */

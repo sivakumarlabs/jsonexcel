@@ -119,12 +119,15 @@ export class ExcelToJsonPage {
       this.message.set(check.message);
       return;
     }
+    // Read first, then switch file and sheet together: clearing the sheet earlier would
+    // re-run the old workbook and select one of its sheets for the new file.
+    const bytes = new Uint8Array(await file.arrayBuffer());
     this.message.set(check.warning ?? null);
     this.fileName.set(file.name);
     this.fileSize.set(file.size);
     this.sample.set(false);
     this.sheet.set('');
-    this.bytes.set(new Uint8Array(await file.arrayBuffer()));
+    this.bytes.set(bytes);
   }
 
   private async convert(): Promise<void> {
@@ -146,7 +149,7 @@ export class ExcelToJsonPage {
         this.sheets.set(r.sheets);
         this.output.set(r.text);
         this.notes.set(r.notes);
-        if (wanted === '') this.sheet.set(r.sheets[0]?.name ?? null);
+        if (wanted === '' || (wanted !== null && !r.sheets.some((s) => s.name === wanted))) this.sheet.set(r.sheets[0]?.name ?? null);
       } else {
         this.problem.set({ title: r.title, explanation: r.explanation });
         this.sheets.set([]);

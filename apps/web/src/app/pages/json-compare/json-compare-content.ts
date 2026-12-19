@@ -55,7 +55,7 @@ export const JSON_COMPARE_GUIDE: GuideContent = {
     { label: 'JSON Formatter', path: '/json-formatter' },
     { label: 'JSON Viewer', path: '/json-viewer' },
     { label: 'JSON Validator', path: '/json-validator' },
-    { label: 'Flatten JSON', path: '/flatten-json' },
+    { label: 'XML Compare', path: '/xml-compare' },
   ],
 };
 
