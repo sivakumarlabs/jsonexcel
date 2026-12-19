@@ -24,6 +24,15 @@ const READONLY_PREVIEW_LINES = 1_000;
 const PREVIEW_CHARS = 200_000;
 /** Read-only output above this size is shown as a preview: browsers stall on huge textareas. */
 const LOCKED_PREVIEW_CHARS = 5 * 1024 * 1024;
+/** Pastes with this many lines replace the selection in two steps (see onPaste). */
+const LARGE_PASTE_LINES = 1_000;
+
+/** Line breaks in text, counting no further than `stop`. */
+function countLines(text: string, stop: number): number {
+  let n = 0;
+  for (let i = text.indexOf('\n'); i !== -1 && n < stop; i = text.indexOf('\n', i + 1)) n++;
+  return n;
+}
 
 /**
  * Plain-text JSON editor: a native textarea with line numbers and error
@@ -129,6 +138,19 @@ export class JsonEditor {
     const lineHeight = parseFloat(getComputedStyle(area).lineHeight) || 21;
     area.scrollTop = Math.max(0, (line - 3) * lineHeight);
     this.emitCursor();
+  }
+
+  /**
+   * Browsers take seconds (quadratic in line breaks) to paste many lines over a selection,
+   * but are fast into an empty spot. So for a large paste, delete the selection first and
+   * let the browser paste as usual: undo still works (in two steps: paste, then delete).
+   */
+  protected onPaste(event: ClipboardEvent): void {
+    const area = event.target as HTMLTextAreaElement;
+    if (area.readOnly || area.selectionStart === area.selectionEnd) return;
+    const text = event.clipboardData?.getData('text/plain') ?? '';
+    if (countLines(text, LARGE_PASTE_LINES) < LARGE_PASTE_LINES) return;
+    document.execCommand('delete');
   }
 
   protected onInput(event: Event): void {
