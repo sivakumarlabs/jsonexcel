@@ -1,0 +1,180 @@
+@let t = token();
+@let v = verified();
+<app-tool-band
+  crumb="JWT Decoder"
+  heading="JWT decoder"
+  intro="Decode a JSON Web Token’s header and payload, see when it expires, and verify its signature. Runs in your browser: the token and your keys are never sent."
+>
+  <div class="frame">
+    <div class="panes tall">
+      <app-input-pane
+        heading="Token"
+        label="JSON Web Token"
+        placeholder="eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.signature"
+        [openable]="false"
+        [value]="input()"
+        (valueChange)="onInput($event)"
+      >
+        <span head>Paste a token, with or without “Bearer”</span>
+      </app-input-pane>
+
+      <section class="pane out" aria-labelledby="jwt-out">
+        <div class="pane-head">
+          <h2 id="jwt-out">Decoded</h2>
+          @if (t) {
+            <span class="badge">{{ t.kind === 'jwe' ? 'Encrypted (JWE)' : t.alg || 'No alg' }}</span>
+          }
+        </div>
+        <div class="pane-body">
+          @if (problem(); as p) {
+            <div class="problem" role="alert">
+              <p class="p-title"><app-icon name="alert" [size]="16" [stroke]="2" class="err" /> {{ p.title }}</p>
+              <p class="p-why">{{ p.explanation }}</p>
+            </div>
+          } @else if (t) {
+            <div class="part">
+              <div class="part-head">
+                <h3>Header</h3>
+                <button type="button" class="btn btn-sm btn-ghost" (click)="copy(t.headerText, 'Header')">Copy</button>
+              </div>
+              <pre class="mono json" tabindex="0" aria-label="Header JSON">{{ t.headerText }}</pre>
+            </div>
+            @if (t.kind === 'jws') {
+              <div class="part">
+                <div class="part-head">
+                  <h3>Payload</h3>
+                  <button type="button" class="btn btn-sm btn-ghost" (click)="copy(t.payloadText, 'Payload')">Copy</button>
+                </div>
+                <pre class="mono json" tabindex="0" aria-label="Payload">{{ t.payloadText }}</pre>
+              </div>
+              <div class="part">
+                <div class="part-head"><h3>Signature</h3></div>
+                <p class="mono sig">{{ t.signature || '(none)' }}</p>
+              </div>
+            }
+          } @else {
+            <p class="empty">Paste a token to see its header and payload.</p>
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="bar">
+      @if (timeStatus(); as s) {
+        <span class="time" [class.ok]="s.tone === 'ok'" [class.bad]="s.tone === 'bad'" role="status">
+          <app-icon [name]="s.tone === 'bad' ? 'alert' : 'check'" [size]="16" [stroke]="2" />
+          {{ s.text }}
+        </span>
+      }
+      <span class="spacer"></span>
+      <button type="button" class="btn" [disabled]="!t || t.payload === null" (click)="copy(t!.payloadText, 'Payload')">Copy payload</button>
+      <button type="button" class="btn btn-primary" [disabled]="!t || t.payload === null" (click)="open('/json-viewer', t!.payloadText)">
+        Open payload in JSON Viewer
+      </button>
+    </div>
+  </div>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @for (n of t?.notes ?? []; track $index) {
+      <p>{{ n }}</p>
+    }
+  </div>
+
+  @if (claims().length) {
+    <section class="frame block" aria-labelledby="jwt-claims">
+      <h2 id="jwt-claims" class="block-head">Claims</h2>
+      <div class="table-wrap">
+        <table class="claims">
+          <thead>
+            <tr><th scope="col">Claim</th><th scope="col">Meaning</th><th scope="col">Value</th></tr>
+          </thead>
+          <tbody>
+            @for (c of claims(); track c.name) {
+              <tr>
+                <td class="mono">{{ c.name }}</td>
+                <td>{{ c.label }}</td>
+                <td>
+                  <span class="mono">{{ c.value }}</span>
+                  @if (c.utc) {
+                    <span class="when">{{ c.utc }} · {{ c.local }} your time</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (signed()) {
+    <section class="frame block" aria-labelledby="jwt-verify">
+      <div class="block-head row">
+        <h2 id="jwt-verify">Verify the signature</h2>
+        <div class="segmented" role="radiogroup" aria-label="Key type">
+          <button type="button" role="radio" [attr.aria-checked]="keyKind() === 'secret'" (click)="keyKind.set('secret')">Secret</button>
+          <button type="button" role="radio" [attr.aria-checked]="keyKind() === 'public'" (click)="keyKind.set('public')">Public key</button>
+        </div>
+      </div>
+      <div class="verify">
+        @if (keyKind() === 'secret') {
+          <label class="field">
+            <span>Shared secret ({{ t?.alg }})</span>
+            <input
+              class="input mono"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="The secret the token was signed with"
+              [value]="secret()"
+              (input)="secret.set($any($event.target).value)"
+            />
+          </label>
+          <label class="opt check">
+            <input type="checkbox" [checked]="secretBase64()" (change)="secretBase64.set($any($event.target).checked)" />
+            Secret is base64
+          </label>
+          @if (isSample()) {
+            <p class="hint">
+              The sample token is signed with the secret <span class="mono">{{ sampleSecret }}</span>.
+              <button type="button" class="link" (click)="useSampleSecret()">Use it</button>
+            </p>
+          }
+        } @else {
+          <label class="field">
+            <span>Public key: PEM (BEGIN PUBLIC KEY), JWK or JWK set</span>
+            <textarea
+              class="input mono"
+              rows="6"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="-----BEGIN PUBLIC KEY-----"
+              [value]="publicKey()"
+              (input)="publicKey.set($any($event.target).value)"
+            ></textarea>
+          </label>
+        }
+        <div class="result" role="status" aria-live="polite">
+          @if (checking()) {
+            <p class="muted">Checking…</p>
+          } @else if (v) {
+            @if (!v.ok) {
+              <p class="alert alert-warn"><strong>Can’t check:</strong> {{ v.message }}</p>
+            } @else if (v.valid) {
+              <p class="alert alert-ok"><strong><app-icon name="check" [size]="16" [stroke]="2" /> Signature verified.</strong> This key signed the token{{ v.keyId ? ' (key ' + v.keyId + ')' : '' }}, and it hasn’t been changed since.</p>
+            } @else {
+              <p class="alert alert-err"><strong><app-icon name="alert" [size]="16" [stroke]="2" /> Invalid signature.</strong> This key didn’t sign the token, or the token was changed.</p>
+            }
+          } @else {
+            <p class="muted">{{ keyKind() === 'secret' ? 'Enter the secret to check the signature.' : 'Paste the public key to check the signature.' }} It stays in your browser.</p>
+          }
+        </div>
+      </div>
+    </section>
+  }
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

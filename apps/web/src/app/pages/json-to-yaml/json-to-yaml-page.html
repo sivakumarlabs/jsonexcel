@@ -1,0 +1,74 @@
+<app-tool-band
+  crumb="JSON to YAML"
+  heading="JSON to YAML converter"
+  intro="Convert JSON to clean, block-style YAML. Values YAML would misread, like yes, 1.0 or dates, are quoted, and numbers keep every digit. Runs in your browser."
+>
+  <div class="frame">
+    <div class="panes">
+      <app-input-pane
+        heading="JSON"
+        label="JSON input"
+        placeholder='{"name": "orders-api", "replicas": 3}'
+        [value]="input()"
+        [errorLines]="errorLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+      <app-output-pane
+        heading="YAML"
+        label="YAML output"
+        [value]="output()"
+        [errors]="errors()"
+        (locate)="locate($event)"
+        (applyFix)="applyFix($event)"
+        (repair)="repair()"
+      >
+        <label head class="opt">
+          Indent
+          <select class="select select-sm" [value]="indent()" (change)="indent.set($any($event.target).value)">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+          </select>
+        </label>
+      </app-output-pane>
+    </div>
+
+    <div class="bar">
+      <label class="opt">
+        Lists
+        <select class="select select-sm" [value]="lists()" (change)="lists.set($any($event.target).value)">
+          <option value="indented">Indented under key</option>
+          <option value="aligned">Aligned with key</option>
+        </select>
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="quoteAll()" (change)="quoteAll.set($any($event.target).checked)" />
+        Quote all text
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="blockText()" (change)="blockText.set($any($event.target).checked)" />
+        Multi-line text as | blocks
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="documentStart()" (change)="documentStart.set($any($event.target).checked)" />
+        Start with ---
+      </label>
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? 'Converting…' : ready() ? stats(output()) : '' }}</span>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="copyOut()">Copy YAML</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download .yaml</button>
+    </div>
+  </div>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @for (n of notes(); track $index) {
+      <p>{{ n }}</p>
+    }
+  </div>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

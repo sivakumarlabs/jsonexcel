@@ -16,12 +16,12 @@ describe('ToolsPage', () => {
   it('lists every tool by category, each a link to its page', async () => {
     const { el, names, headings } = await render();
     expect(headings()).toEqual(['Convert', 'View and check', 'Transform', 'Generate', 'XML']);
-    expect(names()).toHaveLength(22);
+    expect(names()).toHaveLength(24);
     const links = [...el.querySelectorAll('a.tool')].map((a) => a.getAttribute('href'));
-    expect(links).toHaveLength(22);
+    expect(links).toHaveLength(24);
     expect(links).toContain('/xml-viewer');
     expect(links).toContain('/json-schema-validator');
-    expect(new Set(links).size).toBe(22);
+    expect(new Set(links).size).toBe(24);
     expect(el.querySelectorAll('.tool.later a')).toHaveLength(0);
   });
 

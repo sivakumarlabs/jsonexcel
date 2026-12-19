@@ -141,6 +141,20 @@ export {
   type XmlViewSearchResult,
 } from './xml/view';
 
+// YAML and JWT
+export { jsonToYaml, yamlString, type JsonToYamlOptions, type JsonToYamlResult } from './write/yaml';
+export {
+  decodeJwt,
+  base64UrlToBytes,
+  jwtTimeState,
+  describeDuration,
+  type JwtClaim,
+  type JwtDecoded,
+  type JwtDecodeResult,
+  type JwtProblem,
+  type JwtTimeState,
+} from './jwt/jwt';
+
 // Readers
 export { readCsv, splitCsv, sniffDelimiter, type CsvDelimiter, type CsvReadOptions, type CsvReadResult, type CsvReadNote } from './read/csv';
 export { readXlsx, serialToIso, serialToTime, isDateFormat, dateFormatKind, type XlsxReadOptions, type XlsxReadResult, type XlsxSheetJson } from './read/xlsx';

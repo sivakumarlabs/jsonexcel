@@ -1,0 +1,182 @@
+.problem {
+  padding: 16px;
+}
+
+.p-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.p-title .err {
+  color: var(--err);
+}
+
+.p-why {
+  margin: 6px 0 0;
+  color: var(--tx2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.part {
+  border-bottom: 1px solid var(--bd);
+}
+
+.part:last-child {
+  border-bottom: 0;
+}
+
+.part-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px 0;
+}
+
+.part-head h3 {
+  margin: 0;
+  color: var(--tx2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.json {
+  margin: 0;
+  padding: 6px 16px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.json:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: -2px;
+}
+
+.sig {
+  margin: 0;
+  padding: 6px 16px 12px;
+  color: var(--tx2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.block {
+  margin-top: 24px;
+}
+
+.block-head {
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--bd);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.block-head.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.block-head.row h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.claims {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.claims th,
+.claims td {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--bd);
+  text-align: left;
+  vertical-align: top;
+}
+
+.claims tr:last-child td {
+  border-bottom: 0;
+}
+
+.claims th {
+  color: var(--tx2);
+  font-weight: 600;
+  background: var(--bg2);
+}
+
+.claims td:last-child {
+  overflow-wrap: anywhere;
+}
+
+.when {
+  display: block;
+  margin-top: 2px;
+  color: var(--tx2);
+}
+
+.verify {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--tx2);
+  font-size: 13px;
+}
+
+.field .input {
+  width: 100%;
+  color: var(--tx);
+  font-size: 13px;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.hint {
+  margin: 0;
+  color: var(--tx2);
+  font-size: 13px;
+}
+
+.result p {
+  margin: 0;
+}
+
+.result .alert strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+

@@ -56,7 +56,7 @@ export const JSON_TO_XML_GUIDE: GuideContent = {
     { label: 'XML to JSON', path: '/xml-to-json' },
     { label: 'XML Formatter', path: '/xml-formatter' },
     { label: 'XML Viewer', path: '/xml-viewer' },
-    { label: 'JSON to CSV', path: '/json-to-csv' },
+    { label: 'JSON to YAML', path: '/json-to-yaml' },
   ],
 };
 

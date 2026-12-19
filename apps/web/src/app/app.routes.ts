@@ -268,6 +268,30 @@ export const routes: Routes = [
     }),
   },
   {
+    path: 'json-to-yaml',
+    loadComponent: () => import('./pages/json-to-yaml/json-to-yaml-page').then((m) => m.JsonToYamlPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-to-yaml/json-to-yaml-content').then((m) => m.JSON_TO_YAML_GUIDE)) },
+    data: page({
+      title: 'JSON to YAML Converter – Clean, Correct YAML Online | JsonExcel',
+      description:
+        'Convert JSON to block-style YAML that reads back as the same data: yes, 1.0 and dates are quoted, numbers keep every digit. Runs in your browser.',
+      path: '/json-to-yaml',
+      jsonLd: [crumbs('JSON to YAML', '/json-to-yaml')],
+    }),
+  },
+  {
+    path: 'jwt-decoder',
+    loadComponent: () => import('./pages/jwt-decoder/jwt-decoder-page').then((m) => m.JwtDecoderPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/jwt-decoder/jwt-decoder-content').then((m) => m.JWT_GUIDE)) },
+    data: page({
+      title: 'JWT Decoder – Decode and Verify JSON Web Tokens | JsonExcel',
+      description:
+        'Decode a JWT’s header and payload, see when it expires and verify its signature (HS, RS, PS, ES, EdDSA). Runs in your browser; the token is never sent.',
+      path: '/jwt-decoder',
+      jsonLd: [crumbs('JWT Decoder', '/jwt-decoder')],
+    }),
+  },
+  {
     path: 'xml-to-excel',
     loadComponent: () => import('./pages/xml-to-excel/xml-to-excel-page').then((m) => m.XmlToExcelPage),
     resolve: { faqLd: lazyFaq(() => import('./pages/xml-to-excel/xml-to-excel-content').then((m) => m.XML_TO_EXCEL_GUIDE)) },
@@ -333,7 +357,7 @@ export const routes: Routes = [
     data: page({
       title: 'Free JSON and XML Tools – Convert, Format, Validate | JsonExcel',
       description:
-        '21 free JSON and XML tools that run entirely in your browser: converters, formatters, validators, viewers, diff, JSONPath and XPath. No uploads.',
+        '24 free JSON and XML tools that run entirely in your browser: converters, formatters, validators, viewers, diff, JSONPath and XPath. No uploads.',
       path: '/tools',
       jsonLd: [
         {

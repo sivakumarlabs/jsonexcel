@@ -26,6 +26,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'JSON to CSV', path: '/json-to-csv' },
       { label: 'CSV to JSON', path: '/csv-to-json' },
       { label: 'Excel to JSON', path: '/excel-to-json' },
+      { label: 'JSON to YAML', path: '/json-to-yaml' },
     ],
   },
   {
@@ -35,6 +36,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'Validator', path: '/json-validator' },
       { label: 'Viewer', path: '/json-viewer' },
       { label: 'JSON Compare', path: '/json-compare' },
+      { label: 'JWT Decoder', path: '/jwt-decoder' },
       { label: 'All tools', path: '/tools' },
     ],
   },

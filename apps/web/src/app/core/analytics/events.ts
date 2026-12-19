@@ -25,6 +25,8 @@ export const PAGES = [
   '/xml-compare',
   '/xml-to-json',
   '/json-to-xml',
+  '/json-to-yaml',
+  '/jwt-decoder',
   '/xml-to-excel',
   '/xpath-tester',
   '/json-formatter',
@@ -46,7 +48,7 @@ export type Tool = string;
 
 export const VIA = ['paste', 'type', 'file'] as const;
 export const SIZES = ['<100KB', '100KB-1MB', '1-10MB', '10-50MB', '>50MB'] as const;
-export const FORMATS = ['xlsx', 'csv', 'json', 'xml', 'zip', 'txt', 'other'] as const;
+export const FORMATS = ['xlsx', 'csv', 'json', 'xml', 'yaml', 'zip', 'txt', 'other'] as const;
 /** Feedback on a result: 'yes', 'no' ("Not quite"), then optionally one fixed reason. Never free text. */
 export const FEEDBACK = ['yes', 'no', 'sheets', 'nesting', 'values', 'missing', 'other'] as const;
 export type FeedbackAnswer = (typeof FEEDBACK)[number];
