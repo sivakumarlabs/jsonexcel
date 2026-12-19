@@ -28,7 +28,7 @@ npm run deploy:staging                 # from branch staging → staging.jsonexc
 npm run deploy:production              # from branch main → jsonexcel.pages.dev / jsonexcel.com (ask first)
 ```
 
-- The project targets Node 22.14, hence **Angular 21** (not 22), TypeScript ~5.9 and Vitest 4. Don't upgrade Angular unless the owner asks. On 19 December 2026 Node **26.15.1** was installed on this machine (not by an agent); the owner hasn't yet decided whether to go back to 22.14 or keep 26. Build, typecheck, engine tests and deploys work on 26, but Node 26 turns on its own empty `localStorage`, which hides jsdom's and fails 15 web tests: run them with `NODE_OPTIONS=--no-experimental-webstorage npm test` (the flag also works on Node 22) until that is settled.
+- The project targets Node 22.14, hence **Angular 21** (not 22), TypeScript ~5.9 and Vitest 4. Don't upgrade Angular unless the owner asks. On 19 December 2026 Node **26.15.1** was installed on this machine (not by an agent); the owner hasn't yet decided whether to go back to 22.14 or keep 26. Everything works on 26. Node 25+ turns on its own empty `localStorage`, which hides jsdom's, so the web `test` script runs `scripts/run-web-tests.mjs`: it starts `ng test` with `--no-experimental-webstorage` in `NODE_OPTIONS` (Vitest workers are new processes and only inherit that), added only when the running Node knows the flag.
 - npm 10.9.2 here crashes on install (`edgesOut` bug): install with `npx -y npm@11 install ...`. The lockfile still works with `npm ci`.
 - `JSONEXCEL_SAMPLES_DIR=<dir> npm test -w @jsonexcel/engine` writes sample .xlsx files to open in Excel.
 
