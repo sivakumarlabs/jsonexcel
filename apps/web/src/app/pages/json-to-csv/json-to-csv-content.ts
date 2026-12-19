@@ -52,7 +52,7 @@ export const JSON_TO_CSV_GUIDE: GuideContent = {
     },
     {
       q: 'Is my data uploaded anywhere?',
-      a: 'No. The conversion runs entirely in your browser, and the CSV is created on your device. Nothing is sent to a server.',
+      a: 'No. The conversion runs entirely in your browser, and the CSV is created on your device. Your data is never sent to a server.',
     },
   ],
   related: [

@@ -8,6 +8,7 @@ import {
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
+import { Analytics } from './core/analytics/analytics.service';
 import { SeoService } from './core/seo.service';
 
 export const appConfig: ApplicationConfig = {
@@ -21,5 +22,6 @@ export const appConfig: ApplicationConfig = {
     ),
     provideClientHydration(withEventReplay()),
     provideAppInitializer(() => inject(SeoService).init()),
+    provideAppInitializer(() => inject(Analytics).init()),
   ],
 };

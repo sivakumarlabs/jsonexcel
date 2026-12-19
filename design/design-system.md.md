@@ -175,10 +175,10 @@ Angular is your strongest skill, and Angular 19 can prerender. But this product 
 | XLSX output | SheetJS Community Edition, loaded only on download | Mature multi-sheet writer. Install from the SheetJS CDN, because the npm copy is outdated |
 | Editor | CodeMirror 6, lazy, with a plain textarea for first paint | Accessible, small, good large-document performance |
 | Offline | Service worker (PWA) | Works offline and is installable, which backs up the privacy claim |
-| Hosting and analytics | Cloudflare Pages, Cloudflare Web Analytics | Free tier, cookie-free analytics |
+| Hosting and analytics | Cloudflare Pages; own `/api/event` Pages Function writing to Workers Analytics Engine | Free tier; cookie-free, anonymous counts that never leave jsonexcel.com, so `connect-src 'self'` stays |
 | Quality | Vitest with JSON fixtures, Playwright flows, axe-core checks in CI | The engine is where bugs cost trust |
 
-**Privacy enforcement:** a strict Content-Security-Policy with `connect-src 'self'` plus the analytics beacon, and no third-party scripts or fonts. The browser itself then blocks any attempt to send data elsewhere, and the policy can be published on the privacy page as proof.
+**Privacy enforcement:** a strict Content-Security-Policy with `connect-src 'self'` (analytics go to our own `/api/event`), and no third-party scripts or fonts. The browser itself then blocks any attempt to send data elsewhere, and the policy can be published on the privacy page as proof.
 
 **Performance budget:** under 50 KB gzipped JavaScript before interaction on tool pages, LCP under 1.5 s on mid-range mobile, and editor and XLSX writer loaded on demand.
 

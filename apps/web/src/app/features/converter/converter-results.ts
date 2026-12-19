@@ -4,6 +4,7 @@ import { Icon } from '../../shared/icon';
 import { ConverterNav } from './converter-nav';
 import { ConverterStore, type ExportKind } from './converter.store';
 import { formatBytes } from '../../shared/file-input';
+import { track } from '../../core/analytics/events';
 import { Stepper } from './stepper';
 
 /** Step 3: what was generated, any notes, and what to do next (mockup 05). */
@@ -54,6 +55,7 @@ export class ConverterResults {
     if (text === null) return;
     try {
       await navigator.clipboard.writeText(text);
+      track({ kind: 'copy' });
       this.copied.set('Copied. Paste into Google Sheets or Excel.');
     } catch {
       this.copied.set('Your browser blocked clipboard access.');

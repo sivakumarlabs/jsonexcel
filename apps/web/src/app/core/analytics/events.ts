@@ -1,0 +1,180 @@
+/**
+ * The complete list of what analytics may count. The page builds events only
+ * from these fixed values, and the server function (functions/api/event.ts)
+ * checks every event against the same lists before storing it, so nothing
+ * else (file names, field names, values, document text, error messages) can
+ * be sent or kept. No Angular or DOM code here: the server function imports it.
+ */
+
+/** Every page that is counted; anything else is counted as '/404'. */
+export const PAGES = [
+  '/',
+  '/json-to-csv',
+  '/csv-to-json',
+  '/excel-to-json',
+  '/json-compare',
+  '/flatten-json',
+  '/json-schema-generator',
+  '/json-schema-validator',
+  '/jsonpath',
+  '/json-filter',
+  '/json-sample-data',
+  '/xml-viewer',
+  '/xml-formatter',
+  '/xml-validator',
+  '/xml-compare',
+  '/xml-to-json',
+  '/json-to-xml',
+  '/xml-to-excel',
+  '/xpath-tester',
+  '/json-formatter',
+  '/json-validator',
+  '/json-viewer',
+  '/tools',
+  '/privacy',
+  '/terms',
+  '/404',
+] as const;
+export type PagePath = (typeof PAGES)[number];
+
+/** Pages that are tools; the home page is the JSON to Excel converter. */
+const NOT_TOOLS: readonly PagePath[] = ['/tools', '/privacy', '/terms', '/404'];
+export const TOOLS = PAGES.filter((p) => !NOT_TOOLS.includes(p)).map((p) =>
+  p === '/' ? 'json-to-excel' : p.slice(1),
+);
+export type Tool = string;
+
+export const VIA = ['paste', 'type', 'file'] as const;
+export const SIZES = ['<100KB', '100KB-1MB', '1-10MB', '10-50MB', '>50MB'] as const;
+export const FORMATS = ['xlsx', 'csv', 'json', 'xml', 'zip', 'txt', 'other'] as const;
+
+export type SizeBucket = (typeof SIZES)[number];
+export type Format = (typeof FORMATS)[number];
+
+/** One counted event. Short keys keep the request small. */
+export type AnalyticsEvent =
+  | { e: 'page'; p: PagePath; r: string }
+  | { e: 'use'; t: Tool; via: (typeof VIA)[number]; s: SizeBucket }
+  | { e: 'problem'; t: Tool }
+  | { e: 'download'; t: Tool; f: Format }
+  | { e: 'copy'; t: Tool }
+  | { e: 'handoff'; t: Tool; to: Tool };
+
+/** Limits of one request to /api/event. */
+export const MAX_EVENTS = 20;
+export const MAX_BODY_BYTES = 4096;
+
+/** Where a visitor came from: 'direct', 'internal', or the referring site's host name only. */
+const HOST = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+
+export function sizeBucket(bytes: number): SizeBucket {
+  const mb = 1024 * 1024;
+  if (bytes < 100 * 1024) return '<100KB';
+  if (bytes < mb) return '100KB-1MB';
+  if (bytes < 10 * mb) return '1-10MB';
+  if (bytes < 50 * mb) return '10-50MB';
+  return '>50MB';
+}
+
+/** The format counted for a download, from its file name's extension only. */
+export function formatOf(fileName: string): Format {
+  const ext = /\.([a-z0-9]{1,5})$/i.exec(fileName)?.[1]?.toLowerCase() ?? '';
+  return (FORMATS as readonly string[]).includes(ext) ? (ext as Format) : 'other';
+}
+
+/** The counted page for a URL path (query and hash already removed). */
+export function pageOf(path: string): PagePath {
+  const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
+  return (PAGES as readonly string[]).includes(clean) ? (clean as PagePath) : '/404';
+}
+
+/** The tool on a page, or null on pages that aren't tools. */
+export function toolOf(page: PagePath): Tool | null {
+  if (NOT_TOOLS.includes(page)) return null;
+  return page === '/' ? 'json-to-excel' : page.slice(1);
+}
+
+/**
+ * The referrer as counted: 'direct' when there is none, 'internal' for this
+ * site, otherwise the referring host name (never the path or query).
+ */
+export function referrerOf(referrer: string, ownHost: string): string {
+  if (!referrer) return 'direct';
+  let host: string;
+  try {
+    host = new URL(referrer).hostname.toLowerCase();
+  } catch {
+    return 'direct';
+  }
+  if (host === ownHost.toLowerCase()) return 'internal';
+  return HOST.test(host) && host.length <= 100 ? host.replace(/^www\./, '') : 'other';
+}
+
+const isTool = (v: unknown): v is Tool => typeof v === 'string' && TOOLS.includes(v);
+const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T =>
+  typeof v === 'string' && (list as readonly string[]).includes(v);
+
+/**
+ * Returns the event if it is exactly one of the allowed shapes, with no
+ * extra keys; otherwise null.
+ */
+export function checkEvent(value: unknown): AnalyticsEvent | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const v = value as Record<string, unknown>;
+  const keys = Object.keys(v).sort().join(',');
+  switch (v['e']) {
+    case 'page':
+      return keys === 'e,p,r' &&
+        oneOf(PAGES, v['p']) &&
+        typeof v['r'] === 'string' &&
+        (v['r'] === 'direct' || v['r'] === 'internal' || v['r'] === 'other' ||
+          (HOST.test(v['r']) && v['r'].length <= 100))
+        ? { e: 'page', p: v['p'], r: v['r'] }
+        : null;
+    case 'use':
+      return keys === 'e,s,t,via' && isTool(v['t']) && oneOf(VIA, v['via']) && oneOf(SIZES, v['s'])
+        ? { e: 'use', t: v['t'], via: v['via'], s: v['s'] }
+        : null;
+    case 'problem':
+      return keys === 'e,t' && isTool(v['t']) ? { e: 'problem', t: v['t'] } : null;
+    case 'copy':
+      return keys === 'e,t' && isTool(v['t']) ? { e: 'copy', t: v['t'] } : null;
+    case 'download':
+      return keys === 'e,f,t' && isTool(v['t']) && oneOf(FORMATS, v['f'])
+        ? { e: 'download', t: v['t'], f: v['f'] }
+        : null;
+    case 'handoff':
+      return keys === 'e,t,to' && isTool(v['t']) && isTool(v['to'])
+        ? { e: 'handoff', t: v['t'], to: v['to'] }
+        : null;
+    default:
+      return null;
+  }
+}
+
+/**
+ * Hook points (editor, file input, downloads, copy, handoff) report here
+ * without depending on the analytics service; the service sets the sink in
+ * the browser when analytics are allowed. Until then, nothing happens.
+ */
+export type Signal =
+  | { kind: 'use'; via: (typeof VIA)[number]; bytes: number }
+  | { kind: 'problem' }
+  | { kind: 'download'; fileName: string }
+  | { kind: 'copy' }
+  | { kind: 'handoff' };
+
+let sink: ((signal: Signal) => void) | null = null;
+
+export function setAnalyticsSink(fn: ((signal: Signal) => void) | null): void {
+  sink = fn;
+}
+
+/** Reports a user action. Safe to call anywhere; does nothing when analytics are off. */
+export function track(signal: Signal): void {
+  try {
+    sink?.(signal);
+  } catch {
+    // Analytics must never break a tool.
+  }
+}

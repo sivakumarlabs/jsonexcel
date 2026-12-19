@@ -24,7 +24,7 @@
     </ol>
     <p class="never">
       <app-icon name="close" [size]="16" [stroke]="2.2" />
-      <span><strong>jsonexcel.com servers</strong> only deliver the app's code. They never receive your files or content.</span>
+      <span><strong>jsonexcel.com servers</strong> deliver the app's code and receive anonymous counts. They never receive your files or content.</span>
     </p>
   </section>
 
@@ -41,17 +41,20 @@
         </ul>
       </div>
       <div class="box">
-        <h3>Collected today: nothing</h3>
-        <p>
-          JsonExcel has no analytics yet. If we add them, they will be cookie-free, store no IP addresses and only
-          count:
-        </p>
+        <h3>Counted, anonymously</h3>
+        <p>To learn which tools people use, the site counts:</p>
         <ul>
-          <li>Page views and referring site</li>
-          <li>Which tool was used (e.g. “converted to xlsx”)</li>
-          <li>Rough file size bucket, to tune performance</li>
+          <li>Page views and the referring site (its name only, e.g. google.com)</li>
+          <li>Which tool was used, and whether the input was pasted, typed or opened from a file</li>
+          <li>A rough size bucket, such as “1–10 MB”, to tune performance</li>
+          <li>Downloads by format (e.g. .xlsx), copies, “Next” links between tools, and whether a tool showed problems
+            (not what they were)</li>
         </ul>
-        <p>This page will be updated before that happens.</p>
+        <p>
+          No cookies, no visitor ID and no IP addresses are stored, so visits can't be linked to you or to each other.
+          The counts are kept for three months in Cloudflare's Workers Analytics Engine. If your browser sends Do Not
+          Track or Global Privacy Control, nothing is counted at all.
+        </p>
       </div>
     </div>
     <p class="small">
@@ -64,7 +67,9 @@
     <h2 id="verify-h">Verify it yourself</h2>
     <p>
       You don't have to trust a policy. Open DevTools, watch the Network tab and convert a file: no request carries
-      your data. The full source is on GitHub under the MIT license.
+      your data. The only thing the page sends is the counts above, to jsonexcel.com/api/event, as a short list like
+      <code>[{{ '{' }}"e":"download","t":"json-to-excel","f":"xlsx"{{ '}' }}]</code>. The server checks every count against
+      a fixed list and drops anything else. The full source is on GitHub under the MIT license.
     </p>
     <p>
       The site also sends your browser a Content-Security-Policy that only allows connections back to jsonexcel.com.

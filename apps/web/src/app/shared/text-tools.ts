@@ -1,4 +1,5 @@
 import type { TextEdit } from '@jsonexcel/engine';
+import { track } from '../core/analytics/events';
 
 /** Applies non-overlapping edits (from a quick fix) to text. */
 export function applyTextEdits(text: string, edits: readonly TextEdit[]): string {
@@ -41,11 +42,13 @@ export function saveFile(
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  track({ kind: 'download', fileName });
 }
 
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
+    track({ kind: 'copy' });
     return true;
   } catch {
     return false;

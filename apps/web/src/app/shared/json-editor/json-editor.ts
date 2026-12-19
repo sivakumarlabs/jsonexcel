@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { track } from '../../core/analytics/events';
 
 export interface CursorPosition {
   line: number;
@@ -154,7 +155,11 @@ export class JsonEditor {
   }
 
   protected onInput(event: Event): void {
-    this.valueChange.emit((event.target as HTMLTextAreaElement).value);
+    const value = (event.target as HTMLTextAreaElement).value;
+    // Counted: only whether text was pasted or typed and its rough size (see core/analytics).
+    const how = (event as InputEvent).inputType ?? '';
+    track({ kind: 'use', via: /^insertFrom(Paste|Drop)/.test(how) ? 'paste' : 'type', bytes: value.length });
+    this.valueChange.emit(value);
     this.emitCursor();
   }
 

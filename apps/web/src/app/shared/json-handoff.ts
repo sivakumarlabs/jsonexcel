@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ConverterStore } from '../features/converter/converter.store';
+import { track } from '../core/analytics/events';
 
 /** What the text is: tools only pick up a handoff of the kind they read. */
 export type HandoffKind = 'json' | 'xml' | 'csv' | 'json-schema';
@@ -22,6 +23,7 @@ export class JsonHandoff {
   /** Leaves a document for the next tool. */
   give(text: string, name: string | null = null, kind: HandoffKind = 'json'): void {
     this.doc.set(text.trim() ? { text, name, kind } : null);
+    track({ kind: 'handoff' });
   }
 
   /**
@@ -44,5 +46,6 @@ export class JsonHandoff {
   /** Opens the document in the JSON to Excel converter. */
   toConverter(text: string, name: string | null = null): void {
     this.converter.setText(text, { name }, true);
+    track({ kind: 'handoff' });
   }
 }

@@ -15,6 +15,7 @@ import type {
   SheetPlan,
   XlsxOptions,
 } from '@jsonexcel/engine';
+import { track } from '../../core/analytics/events';
 import { EngineClient } from '../../core/engine/engine-client';
 import { baseName, checkFile, utf8Length } from '../../shared/file-input';
 import { sampleById, type Sample } from './samples';
@@ -370,6 +371,7 @@ export class ConverterStore {
     this.document.body.appendChild(a);
     a.click();
     a.remove();
+    track({ kind: 'download', fileName: result.fileName });
   }
 
   // ---- Internals ---------------------------------------------------------

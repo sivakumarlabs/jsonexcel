@@ -4,7 +4,7 @@ import { SITE } from '../../core/site';
 import { Icon } from '../../shared/icon';
 
 /** Shown on the page; change it whenever the policy text changes. */
-export const PRIVACY_UPDATED = '17 December 2026';
+export const PRIVACY_UPDATED = '19 December 2026';
 
 /** "/privacy" (mockup 11): about JsonExcel and how data is handled. */
 @Component({

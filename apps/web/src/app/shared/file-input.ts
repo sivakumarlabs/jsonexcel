@@ -1,3 +1,4 @@
+import { track } from '../core/analytics/events';
 /** What a tool reads. */
 export type FileKind = 'json' | 'xml' | 'csv' | 'xlsx';
 
@@ -53,6 +54,7 @@ export function checkFile(file: File, kind: FileKind = 'json'): FileCheck {
     };
   }
   if (file.size === 0) return { ok: false, message: `“${file.name}” is empty.` };
+  if (file.size <= MAX_FILE) track({ kind: 'use', via: 'file', bytes: file.size });
   if (file.size > MAX_FILE) {
     return {
       ok: false,

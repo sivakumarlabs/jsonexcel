@@ -58,7 +58,7 @@ export const VIEWER_GUIDE: GuideContent = {
   faqs: [
     {
       q: 'Is my JSON uploaded to view it?',
-      a: 'No. The file is read and explored entirely in your browser. Nothing is sent to a server, and the JSON is cleared from memory when you leave the page.',
+      a: 'No. The file is read and explored entirely in your browser. Your data is never sent to a server, and the JSON is cleared from memory when you leave the page.',
     },
     {
       q: 'How large a file can the viewer open?',

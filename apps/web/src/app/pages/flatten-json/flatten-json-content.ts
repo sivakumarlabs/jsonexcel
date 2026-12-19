@@ -48,7 +48,7 @@ export const FLATTEN_GUIDE: GuideContent = {
     },
     {
       q: 'Is my JSON uploaded?',
-      a: 'No. Flattening runs in your browser; nothing is sent anywhere.',
+      a: 'No. Flattening runs in your browser; your JSON is never sent anywhere.',
     },
   ],
   related: [

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
+import { track } from '../core/analytics/events';
 import type { QuickFix, SourceProblem } from '@jsonexcel/engine';
 import { Icon } from './icon';
 
@@ -105,4 +106,11 @@ export class ProblemsList<T extends SourceProblem = SourceProblem> {
   readonly locate = output<T>();
   readonly applyFix = output<QuickFix>();
   readonly repair = output<void>();
+
+  constructor() {
+    // Counted once per page view: that a tool showed problems, never what they were.
+    effect(() => {
+      if (this.errors().length) track({ kind: 'problem' });
+    });
+  }
 }
