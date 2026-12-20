@@ -350,6 +350,11 @@ h1 {
     flex-wrap: wrap;
   }
 
+  /* Its own line from the start, so a file name appearing doesn't wrap it down (layout shift). */
+  .file {
+    flex-basis: 100%;
+  }
+
   .main-pane {
     height: 480px;
   }

@@ -3,8 +3,9 @@
 // fails if a canonical URL doesn't match the page's own location.
 //
 // Usage: node scripts/build-sitemap.mjs <dist/browser dir>
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ORIGIN = 'https://jsonexcel.com';
@@ -49,9 +50,55 @@ export function collectUrls(dir) {
   return { urls, problems };
 }
 
-export function sitemapXml(urls) {
+/**
+ * Each page's source folder, read from the routes file: the folder its
+ * loadComponent imports from (e.g. '/json-formatter' → 'pages/formatter').
+ */
+export function pageFolders(routesSource) {
+  const folders = new Map();
+  for (const m of routesSource.matchAll(/path: '([^']*)',\s*loadComponent: \(\) =>\s*import\('\.\/pages\/([^/']+)\//g)) {
+    folders.set(`${ORIGIN}/${m[1]}`, `pages/${m[2]}`);
+  }
+  return folders;
+}
+
+/** Pages whose visible content also lives outside their folder. */
+const EXTRA_FOLDERS = new Map([[`${ORIGIN}/`, ['features/converter']]]);
+
+/**
+ * lastmod for each URL: the date of the last commit that changed the page's own
+ * folder (its text, guide and FAQ), so the date only moves when the page does.
+ * URLs without a known folder, or without git, get no lastmod.
+ */
+export function lastModified(urls, appDir) {
+  const routes = join(appDir, 'app.routes.ts');
+  if (!existsSync(routes)) return new Map();
+  const folders = pageFolders(readFileSync(routes, 'utf8'));
+  const dates = new Map();
+  for (const url of urls) {
+    const folder = folders.get(url);
+    if (!folder) continue;
+    try {
+      const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...[folder, ...(EXTRA_FOLDERS.get(url) ?? [])].map((p) => join(appDir, p))], {
+        cwd: appDir,
+        encoding: 'utf8',
+      }).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date)) dates.set(url, date);
+    } catch {
+      // No git (e.g. a source archive): leave lastmod out rather than guess.
+    }
+  }
+  return dates;
+}
+
+export function sitemapXml(urls, lastmod = new Map()) {
   const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const body = urls.map((u) => `  <url>\n    <loc>${escape(u)}</loc>\n  </url>`).join('\n');
+  const body = urls
+    .map((u) => {
+      const date = lastmod.get(u);
+      return `  <url>\n    <loc>${escape(u)}</loc>\n${date ? `    <lastmod>${date}</lastmod>\n` : ''}  </url>`;
+    })
+    .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
 }
 
@@ -66,6 +113,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.error(`Sitemap not written:\n  ${problems.join('\n  ') || 'no indexable pages found'}`);
     process.exit(1);
   }
-  writeFileSync(join(dir, 'sitemap.xml'), sitemapXml(urls));
-  console.log(`Sitemap written: ${urls.length} pages.`);
+  const appDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'apps', 'web', 'src', 'app');
+  const dates = lastModified(urls, appDir);
+  writeFileSync(join(dir, 'sitemap.xml'), sitemapXml(urls, dates));
+  console.log(`Sitemap written: ${urls.length} pages, ${dates.size} with lastmod.`);
 }

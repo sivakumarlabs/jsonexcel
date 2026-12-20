@@ -3,7 +3,7 @@ import type { PageSeo } from './core/seo.service';
 import { SITE } from './core/site';
 import { FAQS } from './pages/home/home-content';
 import { TOOLS } from './pages/tools/tools-content';
-import { breadcrumbJsonLd, faqJsonLd } from './shared/faq-json-ld';
+import { breadcrumbJsonLd, faqJsonLd, webApplicationJsonLd, webSiteJsonLd } from './shared/faq-json-ld';
 import type { GuideContent } from './shared/tool-guide/tool-guide';
 
 function page(seo: PageSeo) {
@@ -18,13 +18,16 @@ function lazyFaq(load: () => Promise<GuideContent>) {
   return () => load().then((guide) => faqJsonLd(guide.faqs));
 }
 
-/** Home › Tools › this page. */
-function crumbs(label: string, path: string) {
-  return breadcrumbJsonLd([
-    ['Home', '/'],
-    ['Tools', '/tools'],
-    [label, path],
-  ]);
+/** A tool page's structured data: the tool itself, and its breadcrumb Home › Tools › this page. */
+function tool(label: string, path: string) {
+  return [
+    webApplicationJsonLd(label, path),
+    breadcrumbJsonLd([
+      ['Home', '/'],
+      ['Tools', '/tools'],
+      [label, path],
+    ]),
+  ];
 }
 
 const notFound = {
@@ -66,6 +69,7 @@ export const routes: Routes = [
           publisher: { '@type': 'Person', name: SITE.owner },
         },
         faqJsonLd(FAQS),
+        webSiteJsonLd(),
       ],
     }),
   },
@@ -78,13 +82,7 @@ export const routes: Routes = [
       description:
         'Turn a JSON array into CSV you can open anywhere. Nested fields become columns, with your choice of delimiter. Runs in your browser; nothing is uploaded.',
       path: '/json-to-csv',
-      jsonLd: [
-        breadcrumbJsonLd([
-          ['Home', '/'],
-          ['Tools', '/tools'],
-          ['JSON to CSV', '/json-to-csv'],
-        ]),
-      ],
+      jsonLd: tool('JSON to CSV', '/json-to-csv'),
     }),
   },
   {
@@ -96,7 +94,7 @@ export const routes: Routes = [
       description:
         'Convert CSV or TSV to JSON with header detection and typed numbers. Leading zeros and long IDs stay exact. Runs in your browser; nothing is uploaded.',
       path: '/csv-to-json',
-      jsonLd: [crumbs('CSV to JSON', '/csv-to-json')],
+      jsonLd: tool('CSV to JSON', '/csv-to-json'),
     }),
   },
   {
@@ -108,7 +106,7 @@ export const routes: Routes = [
       description:
         'Convert Excel (.xlsx) sheets to JSON with real numbers and ISO dates. Pick a sheet or convert them all. Runs in your browser; the file is never uploaded.',
       path: '/excel-to-json',
-      jsonLd: [crumbs('Excel to JSON', '/excel-to-json')],
+      jsonLd: tool('Excel to JSON', '/excel-to-json'),
     }),
   },
   {
@@ -120,7 +118,7 @@ export const routes: Routes = [
       description:
         'Compare two JSON documents and see every added, removed and changed value with its path and line. Key order is ignored. Private, in your browser.',
       path: '/json-compare',
-      jsonLd: [crumbs('JSON Compare', '/json-compare')],
+      jsonLd: tool('JSON Compare', '/json-compare'),
     }),
   },
   {
@@ -132,7 +130,7 @@ export const routes: Routes = [
       description:
         'Flatten nested JSON into dot-notation keys, or unflatten dot keys back into objects and arrays. Choose the separator. Runs in your browser.',
       path: '/flatten-json',
-      jsonLd: [crumbs('Flatten JSON', '/flatten-json')],
+      jsonLd: tool('Flatten JSON', '/flatten-json'),
     }),
   },
   {
@@ -144,7 +142,7 @@ export const routes: Routes = [
       description:
         'Generate a JSON Schema (2020-12, 2019-09 or draft-07) from sample data, with required keys, formats and enums detected. Runs in your browser.',
       path: '/json-schema-generator',
-      jsonLd: [crumbs('JSON Schema Generator', '/json-schema-generator')],
+      jsonLd: tool('JSON Schema Generator', '/json-schema-generator'),
     }),
   },
   {
@@ -156,7 +154,7 @@ export const routes: Routes = [
       description:
         'Validate JSON data against a JSON Schema (draft 4 to 2020-12). Every problem names the rule, the value and its line. Private, in your browser.',
       path: '/json-schema-validator',
-      jsonLd: [crumbs('JSON Schema Validator', '/json-schema-validator')],
+      jsonLd: tool('JSON Schema Validator', '/json-schema-validator'),
     }),
   },
   {
@@ -168,7 +166,7 @@ export const routes: Routes = [
       description:
         'Test JSONPath expressions (RFC 9535) against your JSON and see every match and its path as you type. Filters and functions supported. In your browser.',
       path: '/jsonpath',
-      jsonLd: [crumbs('JSONPath Query', '/jsonpath')],
+      jsonLd: tool('JSONPath Query', '/jsonpath'),
     }),
   },
   {
@@ -180,7 +178,7 @@ export const routes: Routes = [
       description:
         'Keep only the JSON records that match your conditions, and only the fields you need. No code required; see the JSONPath too. Runs in your browser.',
       path: '/json-filter',
-      jsonLd: [crumbs('JSON Filter', '/json-filter')],
+      jsonLd: tool('JSON Filter', '/json-filter'),
     }),
   },
   {
@@ -192,7 +190,7 @@ export const routes: Routes = [
       description:
         'Generate realistic mock JSON records from a JSON Schema or an example record. Up to 10,000 records, repeatable with a seed. Runs in your browser.',
       path: '/json-sample-data',
-      jsonLd: [crumbs('Sample Data', '/json-sample-data')],
+      jsonLd: tool('Sample Data', '/json-sample-data'),
     }),
   },
   {
@@ -204,7 +202,7 @@ export const routes: Routes = [
       description:
         'Explore any XML file as a collapsible tree. Search names, attributes and text, and copy the XPath of any node. Private, in your browser.',
       path: '/xml-viewer',
-      jsonLd: [crumbs('XML Viewer', '/xml-viewer')],
+      jsonLd: tool('XML Viewer', '/xml-viewer'),
     }),
   },
   {
@@ -216,7 +214,7 @@ export const routes: Routes = [
       description:
         'Pretty print or minify XML with 2 spaces, 4 spaces or tabs. Text, CDATA and mixed content stay exactly as written. Private, in your browser.',
       path: '/xml-formatter',
-      jsonLd: [crumbs('XML Formatter', '/xml-formatter')],
+      jsonLd: tool('XML Formatter', '/xml-formatter'),
     }),
   },
   {
@@ -228,7 +226,7 @@ export const routes: Routes = [
       description:
         'Check that XML is well-formed, with the exact line and column, a plain-English explanation and a one-click fix. Runs privately in your browser.',
       path: '/xml-validator',
-      jsonLd: [crumbs('XML Validator', '/xml-validator')],
+      jsonLd: tool('XML Validator', '/xml-validator'),
     }),
   },
   {
@@ -240,7 +238,7 @@ export const routes: Routes = [
       description:
         'Compare two XML documents and see every added, removed and changed element, attribute and text, each with its XPath. Private, in your browser.',
       path: '/xml-compare',
-      jsonLd: [crumbs('XML Compare', '/xml-compare')],
+      jsonLd: tool('XML Compare', '/xml-compare'),
     }),
   },
   {
@@ -252,7 +250,7 @@ export const routes: Routes = [
       description:
         'Convert XML to clean JSON. Attributes, repeated elements and numbers are handled the same way for every record. Runs in your browser; nothing is uploaded.',
       path: '/xml-to-json',
-      jsonLd: [crumbs('XML to JSON', '/xml-to-json')],
+      jsonLd: tool('XML to JSON', '/xml-to-json'),
     }),
   },
   {
@@ -264,7 +262,7 @@ export const routes: Routes = [
       description:
         'Convert JSON to well-formed XML. Keys become elements, @keys become attributes, and special characters are escaped. Runs in your browser.',
       path: '/json-to-xml',
-      jsonLd: [crumbs('JSON to XML', '/json-to-xml')],
+      jsonLd: tool('JSON to XML', '/json-to-xml'),
     }),
   },
   {
@@ -276,7 +274,7 @@ export const routes: Routes = [
       description:
         'Convert JSON to block-style YAML that reads back as the same data: yes, 1.0 and dates are quoted, numbers keep every digit. Runs in your browser.',
       path: '/json-to-yaml',
-      jsonLd: [crumbs('JSON to YAML', '/json-to-yaml')],
+      jsonLd: tool('JSON to YAML', '/json-to-yaml'),
     }),
   },
   {
@@ -288,7 +286,7 @@ export const routes: Routes = [
       description:
         'Decode a JWT’s header and payload, see when it expires and verify its signature (HS, RS, PS, ES, EdDSA). Runs in your browser; the token is never sent.',
       path: '/jwt-decoder',
-      jsonLd: [crumbs('JWT Decoder', '/jwt-decoder')],
+      jsonLd: tool('JWT Decoder', '/jwt-decoder'),
     }),
   },
   {
@@ -300,7 +298,7 @@ export const routes: Routes = [
       description:
         'Convert XML to an Excel spreadsheet or CSV. Repeating elements become rows, attributes and child elements become columns. Nothing is uploaded.',
       path: '/xml-to-excel',
-      jsonLd: [crumbs('XML to Excel', '/xml-to-excel')],
+      jsonLd: tool('XML to Excel', '/xml-to-excel'),
     }),
   },
   {
@@ -312,7 +310,7 @@ export const routes: Routes = [
       description:
         'Test XPath 1.0 expressions against your XML and see each matching node, its location and text as you type. Namespaces supported. In your browser.',
       path: '/xpath-tester',
-      jsonLd: [crumbs('XPath Tester', '/xpath-tester')],
+      jsonLd: tool('XPath Tester', '/xpath-tester'),
     }),
   },
   {
@@ -324,7 +322,7 @@ export const routes: Routes = [
       description:
         'Pretty print or minify JSON with 2 spaces, 4 spaces or tabs, and optionally sort keys. Numbers and escapes are kept exactly. Private, in your browser.',
       path: '/json-formatter',
-      jsonLd: [crumbs('JSON Formatter', '/json-formatter')],
+      jsonLd: tool('JSON Formatter', '/json-formatter'),
     }),
   },
   {
@@ -336,7 +334,7 @@ export const routes: Routes = [
       description:
         'Check JSON for syntax errors with the exact line and column, a plain-English explanation and a one-click fix. Runs privately in your browser.',
       path: '/json-validator',
-      jsonLd: [crumbs('JSON Validator', '/json-validator')],
+      jsonLd: tool('JSON Validator', '/json-validator'),
     }),
   },
   {
@@ -348,7 +346,7 @@ export const routes: Routes = [
       description:
         'Explore any JSON as a collapsible tree. Search keys and values, and copy paths as JSONPath, JavaScript, Python or jq. Private, in your browser.',
       path: '/json-viewer',
-      jsonLd: [crumbs('JSON Viewer', '/json-viewer')],
+      jsonLd: tool('JSON Viewer', '/json-viewer'),
     }),
   },
   {
@@ -388,7 +386,7 @@ export const routes: Routes = [
     path: 'terms',
     loadComponent: () => import('./pages/terms/terms-page').then((m) => m.TermsPage),
     data: page({
-      title: 'Terms of Use | JsonExcel',
+      title: 'Terms of Use – Free Browser-Based JSON and XML Tools | JsonExcel',
       description:
         'The terms for using JsonExcel, the free browser-based JSON tools: your data and output, the MIT-licensed code, no warranty, and Indian law.',
       path: '/terms',

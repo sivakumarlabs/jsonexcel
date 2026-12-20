@@ -102,6 +102,11 @@
   width: 88px;
 }
 
+/* Wide enough for "Detect (semicolon)", so the detected name doesn't widen it (layout shift). */
+.opt .delim {
+  min-width: 10.5rem;
+}
+
 .bar {
   display: flex;
   align-items: center;
@@ -124,6 +129,24 @@
 
 .stats {
   font-size: 13px;
+}
+
+/*
+ * A status after the spacer ("3 rows · 6 columns") takes the spacer's place with a fixed
+ * minimum width, so the bar wraps the same way whether it is empty or not. Otherwise the
+ * text appearing when the sample loads pushed the buttons onto a new line (layout shift).
+ */
+.spacer:has(+ .stats) {
+  display: none;
+}
+
+.spacer + .stats {
+  flex: 1 1 0;
+  min-width: 10rem;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ok {
@@ -207,5 +230,13 @@
 
   .stats {
     flex-basis: 100%;
+  }
+
+  /* Keep the status row's height even while it is empty, so its text doesn't move the page. */
+  .spacer + .stats {
+    flex: 0 0 100%;
+    min-height: 20px;
+    text-align: left;
+    white-space: normal;
   }
 }

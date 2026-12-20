@@ -26,3 +26,30 @@ export function breadcrumbJsonLd(items: readonly [name: string, path: string][])
     })),
   };
 }
+
+/** WebApplication structured data for a free tool page (no ratings: we have none to show). */
+export function webApplicationJsonLd(name: string, path: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name,
+    url: `${SITE.url}${path}`,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Any (runs in the browser)',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Person', name: SITE.owner },
+  };
+}
+
+/** WebSite structured data for the home page: the site's name for search results. */
+export function webSiteJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    publisher: { '@type': 'Person', name: SITE.owner },
+  };
+}

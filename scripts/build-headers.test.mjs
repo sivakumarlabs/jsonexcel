@@ -31,7 +31,7 @@ test('allows connections only to the site itself', () => {
 
 test('caches hashed files and keeps pages.dev out of search', () => {
   const file = headersFile("default-src 'self'");
-  assert.match(file, /\/chunk-\*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable, no-transform/);
+  assert.match(file, /\/chunk-\*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n/);
   assert.match(file, /https:\/\/:version\.:project\.pages\.dev\/\*\n  X-Robots-Tag: noindex/);
 });
 

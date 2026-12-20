@@ -39,6 +39,31 @@ export function flattenPages(dir) {
   return moved;
 }
 
+/**
+ * Adds a preload for the Inter (Latin) font to every page, so it downloads alongside the
+ * stylesheet instead of after it. Text then rarely has to switch fonts after it first
+ * appears, which used to reflow option rows on slow phones (layout shift).
+ * Returns the number of pages changed. Throws if the font file isn't exactly one match.
+ */
+export function preloadFont(dir) {
+  const media = join(dir, 'media');
+  const fonts = existsSync(media) ? readdirSync(media).filter((n) => /^inter-latin-wght-normal-[\w-]+\.woff2$/.test(n)) : [];
+  if (fonts.length !== 1) throw new Error(`expected one Inter Latin font in media/, found ${fonts.length}`);
+  const link = `<link rel="preload" href="/media/${fonts[0]}" as="font" type="font/woff2" crossorigin>`;
+  let changed = 0;
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith('.html')) continue;
+    const file = join(dir, name);
+    const html = readFileSync(file, 'utf8');
+    if (html.includes(link)) continue;
+    const at = html.indexOf('<link rel="stylesheet"');
+    if (at === -1) throw new Error(`${name}: no stylesheet link to put the font preload before`);
+    writeFileSync(file, html.slice(0, at) + link + html.slice(at));
+    changed++;
+  }
+  return changed;
+}
+
 const RULE = '-'.repeat(80);
 
 /**
@@ -85,5 +110,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   writeFileSync(join(dir, 'third-party-licenses.txt'), fillNotices(readFileSync(notices, 'utf8'), noticeFiles()));
   const moved = flattenPages(dir);
-  console.log(`Pages flattened: ${moved.length} (including 404.html); third-party-licenses.txt copied.`);
+  const preloaded = preloadFont(dir);
+  console.log(`Pages flattened: ${moved.length} (including 404.html); font preload on ${preloaded} pages; third-party-licenses.txt copied.`);
 }

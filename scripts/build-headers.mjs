@@ -77,10 +77,12 @@ export function headersFile(csp) {
     '',
     // Content-hashed build files never change, so browsers may keep them for a year.
     // "! Cache-Control" detaches the value set by /* above instead of joining the two.
+    // No no-transform here: Cloudflare only injects its beacon into HTML, and no-transform
+    // would also stop it compressing these files (main JS is about 3x smaller with gzip).
     ...['/chunk-*', '/main-*', '/polyfills-*', '/styles-*', '/worker-*', '/media/*'].flatMap((p) => [
       p,
       '  ! Cache-Control',
-      '  Cache-Control: public, max-age=31536000, immutable, no-transform',
+      '  Cache-Control: public, max-age=31536000, immutable',
       '',
     ]),
     // Only jsonexcel.com should be indexed, never the *.pages.dev copies (staging, previews).

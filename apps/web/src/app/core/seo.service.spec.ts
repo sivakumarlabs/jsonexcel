@@ -49,17 +49,17 @@ describe('SeoService', () => {
     const ld = doc.querySelectorAll('script[type="application/ld+json"]');
     expect(ld).toHaveLength(1);
     const types = (JSON.parse(ld[0]!.textContent!) as { '@type': string }[]).map((d) => d['@type']);
-    expect(types).toEqual(['WebApplication', 'FAQPage']);
+    expect(types).toEqual(['WebApplication', 'FAQPage', 'WebSite']);
 
     await router.navigateByUrl('/json-formatter');
     const tool = doc.querySelectorAll('script[type="application/ld+json"]');
     expect(tool).toHaveLength(1);
-    expect((JSON.parse(tool[0]!.textContent!) as { '@type': string }[]).map((d) => d['@type'])).toEqual(['FAQPage', 'BreadcrumbList']);
+    expect((JSON.parse(tool[0]!.textContent!) as { '@type': string }[]).map((d) => d['@type'])).toEqual(['FAQPage', 'WebApplication', 'BreadcrumbList']);
 
-    // A tool page's FAQ is resolved with the page and comes before its breadcrumb.
+    // A tool page's FAQ is resolved with the page and comes before the tool and its breadcrumb.
     await router.navigateByUrl('/xml-viewer');
     const xml = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!) as { '@type': string }[];
-    expect(xml.map((d) => d['@type'])).toEqual(['FAQPage', 'BreadcrumbList']);
+    expect(xml.map((d) => d['@type'])).toEqual(['FAQPage', 'WebApplication', 'BreadcrumbList']);
 
     await router.navigateByUrl('/privacy');
     expect(doc.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);

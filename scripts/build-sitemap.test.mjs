@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { collectUrls, sitemapXml } from './build-sitemap.mjs';
+import { collectUrls, pageFolders, sitemapXml } from './build-sitemap.mjs';
 
 function page(dir, path, head) {
   const folder = join(dir, ...path.split('/').filter(Boolean));
@@ -44,4 +44,31 @@ test('reports pages whose canonical is missing or points elsewhere', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('adds lastmod where a date is known', () => {
+  const xml = sitemapXml(
+    ['https://jsonexcel.com/', 'https://jsonexcel.com/tools'],
+    new Map([['https://jsonexcel.com/tools', '2026-12-20']]),
+  );
+  assert.match(xml, /<loc>https:\/\/jsonexcel.com\/<\/loc>\n  <\/url>/);
+  assert.match(xml, /<loc>https:\/\/jsonexcel.com\/tools<\/loc>\n    <lastmod>2026-12-20<\/lastmod>\n  <\/url>/);
+});
+
+test('maps each route to the page folder it loads', () => {
+  const folders = pageFolders(`
+    { path: '', loadComponent: () => import('./pages/home/home-page').then((m) => m.HomePage) },
+    {
+      path: 'json-formatter',
+      loadComponent: () =>
+        import('./pages/formatter/formatter-page').then((m) => m.FormatterPage),
+    },
+    { path: '404', loadComponent: () => import('./pages/not-found-page').then((m) => m.NotFoundPage) },`);
+  assert.deepEqual(
+    [...folders],
+    [
+      ['https://jsonexcel.com/', 'pages/home'],
+      ['https://jsonexcel.com/json-formatter', 'pages/formatter'],
+    ],
+  );
 });

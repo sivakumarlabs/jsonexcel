@@ -40,7 +40,7 @@
     <div class="bar">
       <label class="opt">
         Delimiter
-        <select class="select select-sm" [value]="delimiter()" (change)="delimiter.set($any($event.target).value)">
+        <select class="select select-sm delim" [value]="delimiter()" (change)="delimiter.set($any($event.target).value)">
           <option value="auto">Detect{{ delimiter() === 'auto' && detected() ? ' (' + detected() + ')' : '' }}</option>
           <option value="comma">Comma</option>
           <option value="semicolon">Semicolon</option>
