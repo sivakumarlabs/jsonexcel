@@ -34,6 +34,7 @@ import { formatXml, type XmlFormatOptions, type XmlFormatResult } from './xml/fo
 import type { JsonToXmlOptions, JsonToXmlResult, XmlToJsonOptions } from './xml/convert';
 import { jsonToYaml, type JsonToYamlOptions, type JsonToYamlResult } from './write/yaml';
 import { jsonToTypeScript, type JsonToTypeScriptOptions, type JsonToTypeScriptResult } from './generate/typescript';
+import { jsonToSql, type JsonToSqlOptions, type JsonToSqlResult } from './write/sql';
 import {
   XmlViewDocument,
   type XmlNodeInfo,
@@ -139,6 +140,7 @@ export interface EngineOps {
   'json-to-xml': { args: { text: string; options?: JsonToXmlOptions }; result: JsonToXmlResult };
   'json-to-yaml': { args: { text: string; options?: JsonToYamlOptions }; result: JsonToYamlResult };
   'json-to-typescript': { args: { text: string; options?: JsonToTypeScriptOptions }; result: JsonToTypeScriptResult };
+  'json-to-sql': { args: { text: string; options?: JsonToSqlOptions }; result: JsonToSqlResult };
   'xml-table': { args: { text: string; options: XmlTableOptions }; result: XmlTableResult };
 
   /** The XML viewer keeps its own document too. */
@@ -292,6 +294,8 @@ export class EngineSession {
         return jsonToYaml(request.text, request.options);
       case 'json-to-typescript':
         return jsonToTypeScript(request.text, request.options);
+      case 'json-to-sql':
+        return jsonToSql(request.text, request.options);
       case 'xml-table':
         return xmlToTable(request.text, request.options);
       case 'xml-view-load': {

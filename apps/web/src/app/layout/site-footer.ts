@@ -26,6 +26,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'JSON to CSV', path: '/json-to-csv' },
       { label: 'CSV to JSON', path: '/csv-to-json' },
       { label: 'Excel to JSON', path: '/excel-to-json' },
+      { label: 'JSON to SQL', path: '/json-to-sql' },
       { label: 'JSON to YAML', path: '/json-to-yaml' },
       { label: 'JSON to TypeScript', path: '/json-to-typescript' },
     ],

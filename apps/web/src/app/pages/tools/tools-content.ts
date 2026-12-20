@@ -32,6 +32,7 @@ export const TOOLS: ToolEntry[] = [
   { name: 'JSON to CSV', summary: 'Flat CSV or TSV from any array', category: 'convert', status: 'available', path: '/json-to-csv', keywords: 'tsv delimiter' },
   { name: 'CSV to JSON', summary: 'Typed JSON from CSV with header detection', category: 'convert', status: 'available', path: '/csv-to-json', keywords: 'tsv delimiter' },
   { name: 'Excel to JSON', summary: 'Each sheet to an array of objects', category: 'convert', status: 'available', path: '/excel-to-json', keywords: 'xlsx spreadsheet' },
+  { name: 'JSON to SQL', summary: 'CREATE TABLE and INSERT, nested lists as linked tables', category: 'convert', status: 'available', path: '/json-to-sql', keywords: 'postgresql mysql sqlite sql server insert database' },
   { name: 'JSON to YAML', summary: 'Clean YAML that reads back as the same data', category: 'convert', status: 'available', path: '/json-to-yaml', keywords: 'yml kubernetes config' },
   { name: 'JSON Viewer', summary: 'Searchable, collapsible tree with paths', category: 'check', status: 'available', path: '/json-viewer', keywords: 'explorer tree jsonpath jq' },
   { name: 'JSON Validator', summary: 'Errors with line, column and fixes', category: 'check', status: 'available', path: '/json-validator', keywords: 'lint syntax check' },

@@ -1,0 +1,93 @@
+<app-tool-band
+  crumb="JSON to SQL"
+  heading="JSON to SQL converter"
+  intro="Turn JSON into CREATE TABLE and INSERT statements for PostgreSQL, MySQL, SQLite or SQL Server. Nested lists become linked tables, and column types come from your values. Runs in your browser."
+>
+  <div class="frame">
+    <div class="panes">
+      <app-input-pane
+        heading="JSON"
+        label="JSON input"
+        placeholder='[{"id": 1, "name": "Ada"}]'
+        [value]="input()"
+        [errorLines]="errorLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+      <app-output-pane
+        heading="SQL"
+        label="SQL output"
+        [value]="output()"
+        [errors]="errors()"
+        (locate)="locate($event)"
+        (applyFix)="applyFix($event)"
+        (repair)="repair()"
+      >
+        <label head class="opt">
+          Database
+          <select class="select select-sm" [value]="dialect()" (change)="dialect.set($any($event.target).value)">
+            <option value="postgresql">PostgreSQL</option>
+            <option value="mysql">MySQL</option>
+            <option value="sqlite">SQLite</option>
+            <option value="sqlserver">SQL Server</option>
+          </select>
+        </label>
+      </app-output-pane>
+    </div>
+
+    <div class="bar">
+      <label class="opt">
+        Table name
+        <input
+          #table
+          class="input input-sm mono name"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="from the data"
+          [value]="tableName()"
+          (change)="tableName.set(table.value)"
+        />
+      </label>
+      <label class="opt">
+        Nested lists
+        <select class="select select-sm" [value]="nested()" (change)="nested.set($any($event.target).value)">
+          <option value="tables">Linked tables</option>
+          <option value="json">JSON column</option>
+        </select>
+      </label>
+      <label class="opt">
+        Rows per INSERT
+        <select class="select select-sm" [value]="rowsPerInsert()" (change)="rowsPerInsert.set($any($event.target).value)">
+          <option value="1">1</option>
+          <option value="100">100</option>
+          <option value="1000">1,000</option>
+        </select>
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="createTables()" (change)="createTables.set($any($event.target).checked)" />
+        CREATE TABLE
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="dropTables()" (change)="dropTables.set($any($event.target).checked)" />
+        DROP TABLE first
+      </label>
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? 'Converting…' : ready() ? summary() : '' }}</span>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="copyOut()">Copy SQL</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download .sql</button>
+    </div>
+  </div>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @for (n of notes(); track $index) {
+      <p>{{ n }}</p>
+    }
+  </div>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

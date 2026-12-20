@@ -278,6 +278,18 @@ export const routes: Routes = [
     }),
   },
   {
+    path: 'json-to-sql',
+    loadComponent: () => import('./pages/json-to-sql/json-to-sql-page').then((m) => m.JsonToSqlPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-to-sql/json-to-sql-content').then((m) => m.JSON_TO_SQL_GUIDE)) },
+    data: page({
+      title: 'JSON to SQL Converter – CREATE TABLE and INSERT Statements | JsonExcel',
+      description:
+        'Convert JSON to SQL for PostgreSQL, MySQL, SQLite or SQL Server: CREATE TABLE and INSERT, nested lists as linked tables. Runs in your browser.',
+      path: '/json-to-sql',
+      jsonLd: tool('JSON to SQL', '/json-to-sql'),
+    }),
+  },
+  {
     path: 'json-to-typescript',
     loadComponent: () => import('./pages/json-to-typescript/json-to-typescript-page').then((m) => m.JsonToTypeScriptPage),
     resolve: {
@@ -369,7 +381,7 @@ export const routes: Routes = [
     data: page({
       title: 'Free JSON and XML Tools – Convert, Format, Validate | JsonExcel',
       description:
-        '25 free JSON and XML tools that run entirely in your browser: converters, formatters, validators, viewers, diff, JSONPath and XPath. No uploads.',
+        '26 free JSON and XML tools that run entirely in your browser: converters, formatters, validators, viewers, diff, JSONPath and XPath. No uploads.',
       path: '/tools',
       jsonLd: [
         {

@@ -144,6 +144,7 @@ export {
 // YAML and JWT
 export { jsonToYaml, yamlString, type JsonToYamlOptions, type JsonToYamlResult } from './write/yaml';
 export { jsonToTypeScript, type JsonToTypeScriptOptions, type JsonToTypeScriptResult } from './generate/typescript';
+export { jsonToSql, type JsonToSqlOptions, type JsonToSqlResult, type SqlDialect, type SqlTableSummary } from './write/sql';
 export {
   decodeJwt,
   base64UrlToBytes,
