@@ -24,6 +24,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'xml-to-json', renderMode: RenderMode.Prerender },
   { path: 'json-to-xml', renderMode: RenderMode.Prerender },
   { path: 'json-to-yaml', renderMode: RenderMode.Prerender },
+  { path: 'json-to-typescript', renderMode: RenderMode.Prerender },
   { path: 'jwt-decoder', renderMode: RenderMode.Prerender },
   { path: 'xml-to-excel', renderMode: RenderMode.Prerender },
   { path: 'xpath-tester', renderMode: RenderMode.Prerender },

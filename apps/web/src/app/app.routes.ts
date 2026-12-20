@@ -278,6 +278,20 @@ export const routes: Routes = [
     }),
   },
   {
+    path: 'json-to-typescript',
+    loadComponent: () => import('./pages/json-to-typescript/json-to-typescript-page').then((m) => m.JsonToTypeScriptPage),
+    resolve: {
+      faqLd: lazyFaq(() => import('./pages/json-to-typescript/json-to-typescript-content').then((m) => m.JSON_TO_TYPESCRIPT_GUIDE)),
+    },
+    data: page({
+      title: 'JSON to TypeScript – Generate Interfaces from JSON | JsonExcel',
+      description:
+        'Generate TypeScript interfaces from JSON: nested types named for you, optional fields and unions from real data. Runs in your browser; nothing is uploaded.',
+      path: '/json-to-typescript',
+      jsonLd: tool('JSON to TypeScript', '/json-to-typescript'),
+    }),
+  },
+  {
     path: 'jwt-decoder',
     loadComponent: () => import('./pages/jwt-decoder/jwt-decoder-page').then((m) => m.JwtDecoderPage),
     resolve: { faqLd: lazyFaq(() => import('./pages/jwt-decoder/jwt-decoder-content').then((m) => m.JWT_GUIDE)) },
@@ -355,7 +369,7 @@ export const routes: Routes = [
     data: page({
       title: 'Free JSON and XML Tools – Convert, Format, Validate | JsonExcel',
       description:
-        '24 free JSON and XML tools that run entirely in your browser: converters, formatters, validators, viewers, diff, JSONPath and XPath. No uploads.',
+        '25 free JSON and XML tools that run entirely in your browser: converters, formatters, validators, viewers, diff, JSONPath and XPath. No uploads.',
       path: '/tools',
       jsonLd: [
         {

@@ -55,8 +55,8 @@ export const SCHEMA_GENERATOR_GUIDE: GuideContent = {
   related: [
     { label: 'JSON Schema Validator', path: '/json-schema-validator' },
     { label: 'Sample Data Generator', path: '/json-sample-data' },
+    { label: 'JSON to TypeScript', path: '/json-to-typescript' },
     { label: 'JSON Viewer', path: '/json-viewer' },
-    { label: 'JSON Formatter', path: '/json-formatter' },
   ],
 };
 

@@ -33,6 +33,7 @@ import { diffXml, type XmlDiffOptions, type XmlDiffResult } from './xml/diff';
 import { formatXml, type XmlFormatOptions, type XmlFormatResult } from './xml/format';
 import type { JsonToXmlOptions, JsonToXmlResult, XmlToJsonOptions } from './xml/convert';
 import { jsonToYaml, type JsonToYamlOptions, type JsonToYamlResult } from './write/yaml';
+import { jsonToTypeScript, type JsonToTypeScriptOptions, type JsonToTypeScriptResult } from './generate/typescript';
 import {
   XmlViewDocument,
   type XmlNodeInfo,
@@ -137,6 +138,7 @@ export interface EngineOps {
   'xml-to-json': { args: { text: string; options?: XmlToJsonOptions; indent?: Indent }; result: XmlToJsonTextResult };
   'json-to-xml': { args: { text: string; options?: JsonToXmlOptions }; result: JsonToXmlResult };
   'json-to-yaml': { args: { text: string; options?: JsonToYamlOptions }; result: JsonToYamlResult };
+  'json-to-typescript': { args: { text: string; options?: JsonToTypeScriptOptions }; result: JsonToTypeScriptResult };
   'xml-table': { args: { text: string; options: XmlTableOptions }; result: XmlTableResult };
 
   /** The XML viewer keeps its own document too. */
@@ -288,6 +290,8 @@ export class EngineSession {
         return jsonToXml(request.text, request.options);
       case 'json-to-yaml':
         return jsonToYaml(request.text, request.options);
+      case 'json-to-typescript':
+        return jsonToTypeScript(request.text, request.options);
       case 'xml-table':
         return xmlToTable(request.text, request.options);
       case 'xml-view-load': {

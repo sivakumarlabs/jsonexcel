@@ -42,6 +42,7 @@ export const TOOLS: ToolEntry[] = [
   { name: 'Flatten JSON', summary: 'Nested objects to dot-notation keys and back', category: 'transform', status: 'available', path: '/flatten-json', keywords: 'unflatten dot notation' },
   { name: 'JSONPath Query', summary: 'Filter and extract with JSONPath', category: 'transform', status: 'available', path: '/jsonpath', keywords: 'query tester rfc 9535' },
   { name: 'JSON Filter', summary: 'Keep rows that match conditions', category: 'transform', status: 'available', path: '/json-filter', keywords: 'search where' },
+  { name: 'JSON to TypeScript', summary: 'Interfaces and types from a JSON sample', category: 'generate', status: 'available', path: '/json-to-typescript', keywords: 'ts interface type quicktype' },
   { name: 'Schema Generator', summary: 'Infer a JSON Schema from samples', category: 'generate', status: 'available', path: '/json-schema-generator', keywords: 'json schema infer' },
   { name: 'Sample Data', summary: 'Mock JSON from a schema or template', category: 'generate', status: 'available', path: '/json-sample-data', keywords: 'mock fake test data' },
   { name: 'XML Viewer', summary: 'Searchable tree with XPath for every node', category: 'xml', status: 'available', path: '/xml-viewer', keywords: 'explorer tree' },

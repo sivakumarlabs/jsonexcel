@@ -1,0 +1,82 @@
+<app-tool-band
+  crumb="JSON to TypeScript"
+  heading="JSON to TypeScript"
+  intro="Generate TypeScript interfaces from JSON. Nested objects get their own named types, fields missing from some items are optional, and mixed values become unions. Runs in your browser."
+>
+  <div class="frame">
+    <div class="panes">
+      <app-input-pane
+        heading="JSON"
+        label="JSON input"
+        placeholder='{"id": 1, "name": "Ada"}'
+        [value]="input()"
+        [errorLines]="errorLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+      <app-output-pane
+        heading="TypeScript"
+        label="TypeScript output"
+        [value]="output()"
+        [errors]="errors()"
+        (locate)="locate($event)"
+        (applyFix)="applyFix($event)"
+        (repair)="repair()"
+      >
+        <label head class="opt">
+          Indent
+          <select class="select select-sm" [value]="indent()" (change)="indent.set($any($event.target).value)">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+          </select>
+        </label>
+      </app-output-pane>
+    </div>
+
+    <div class="bar">
+      <label class="opt">
+        Root name
+        <input
+          #root
+          class="input input-sm mono name"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          [value]="rootName()"
+          (change)="rootName.set(root.value)"
+        />
+      </label>
+      <label class="opt">
+        Declare as
+        <select class="select select-sm" [value]="declaration()" (change)="declaration.set($any($event.target).value)">
+          <option value="interface">interface</option>
+          <option value="type">type</option>
+        </select>
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="exportTypes()" (change)="exportTypes.set($any($event.target).checked)" />
+        Export
+      </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="readonlyProps()" (change)="readonlyProps.set($any($event.target).checked)" />
+        Readonly
+      </label>
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? 'Generating…' : ready() ? stats(output()) : '' }}</span>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="copyOut()">Copy TypeScript</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download .ts</button>
+    </div>
+  </div>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @for (n of notes(); track $index) {
+      <p>{{ n }}</p>
+    }
+  </div>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />
