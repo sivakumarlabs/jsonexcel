@@ -1,0 +1,138 @@
+@let g = guide();
+<article class="container page guide">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a routerLink="/">Home</a></li>
+      <li><a routerLink="/guides">Guides</a></li>
+      <li aria-current="page">{{ entry().name }}</li>
+    </ol>
+  </nav>
+  <h1>{{ g.heading }}</h1>
+  <p class="lead-in">{{ g.lead }}</p>
+
+  <section class="flow answer" aria-labelledby="answer-h">
+    <h2 id="answer-h">Short answer</h2>
+    <p>{{ g.answer }}</p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" (click)="tryIt()">{{ g.tryIt.label }}</button>
+    </div>
+  </section>
+
+  @for (s of g.sections; track s.title; let i = $index) {
+    <section [attr.aria-labelledby]="'s' + i">
+      <h2 [id]="'s' + i">{{ s.title }}</h2>
+      @for (b of s.blocks; track $index) {
+        @switch (b.kind) {
+          @case ('p') {
+            <p>
+              @for (part of b.parts; track $index) {
+                {{ part.text }}
+                @if (part.link; as l) {
+                  <a [routerLink]="l.path">{{ l.label }}</a>{{ part.after ?? '' }}
+                }
+              }
+            </p>
+          }
+          @case ('list') {
+            <ul class="list">
+              @for (item of b.items; track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          }
+          @case ('steps') {
+            <ol class="list numbered">
+              @for (item of b.items; track item) {
+                <li>{{ item }}</li>
+              }
+            </ol>
+          }
+          @case ('example') {
+            <figure class="example">
+              <figcaption>
+                {{ b.caption }}
+                @if (b.message) {
+                  <span class="msg mono">{{ b.message }}</span>
+                }
+              </figcaption>
+              <div class="pair">
+                <div class="code bad">
+                  <span class="tag">Not valid</span>
+                  <pre class="mono">{{ b.broken }}</pre>
+                </div>
+                <div class="code good">
+                  <span class="tag">Valid</span>
+                  <pre class="mono">{{ b.fixed }}</pre>
+                </div>
+              </div>
+            </figure>
+          }
+          @case ('code') {
+            <figure class="example">
+              <figcaption>{{ b.caption }}</figcaption>
+              <div class="code">
+                <pre class="mono">{{ b.text }}</pre>
+              </div>
+            </figure>
+          }
+          @case ('table') {
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ b.columns[0] }}</th>
+                    <th scope="col">{{ b.columns[1] }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of b.rows; track $index) {
+                    <tr>
+                      <th scope="row">{{ row[0] }}</th>
+                      <td [class.mono]="entry().kind === 'error'">{{ row[1] }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      }
+    </section>
+  }
+
+  <section aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions</h2>
+    <div class="faq">
+      @for (f of g.faqs; track f.q; let first = $first) {
+        <details [open]="first">
+          <summary>{{ f.q }}</summary>
+          <p>{{ f.a }}</p>
+        </details>
+      }
+    </div>
+  </section>
+
+  <section class="ruled" aria-labelledby="more-h">
+    <h2 id="more-h" class="h3">More help</h2>
+    <div class="cols">
+      <nav class="box" aria-labelledby="more-guides">
+        <h3 id="more-guides">Other guides</h3>
+        <ul>
+          @for (o of others(); track o.slug) {
+            <li><a [routerLink]="'/guides/' + o.slug">{{ o.name }}</a></li>
+          }
+          <li><a routerLink="/guides">All guides</a></li>
+        </ul>
+      </nav>
+      <nav class="box" aria-labelledby="more-tools">
+        <h3 id="more-tools">Tools for this</h3>
+        <ul>
+          @for (t of g.tools; track t.path) {
+            <li><a [routerLink]="t.path">{{ t.label }}</a></li>
+          }
+        </ul>
+      </nav>
+    </div>
+    <p class="small">Updated {{ updated() }}. Every tool here runs in your browser; your data is never sent or stored. <a routerLink="/privacy">How it works</a></p>
+  </section>
+</article>

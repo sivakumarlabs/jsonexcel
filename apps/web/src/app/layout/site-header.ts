@@ -20,6 +20,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { label: 'Formatter', path: '/json-formatter' },
   { label: 'Compare', path: '/json-compare' },
   { label: 'All tools', path: '/tools' },
+  { label: 'Guides', path: '/guides' },
   { label: 'Privacy', path: '/privacy' },
 ];
 

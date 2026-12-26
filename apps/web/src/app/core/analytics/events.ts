@@ -37,13 +37,19 @@ export const PAGES = [
   '/tools',
   '/privacy',
   '/terms',
+  '/guides',
+  '/guides/unexpected-token-in-json',
+  '/guides/unexpected-end-of-json-input',
+  '/guides/open-json-file-in-excel',
+  '/guides/nested-json-to-excel',
   '/404',
 ] as const;
 export type PagePath = (typeof PAGES)[number];
 
 /** Pages that are tools; the home page is the JSON to Excel converter. */
 const NOT_TOOLS: readonly PagePath[] = ['/tools', '/privacy', '/terms', '/404'];
-export const TOOLS = PAGES.filter((p) => !NOT_TOOLS.includes(p)).map((p) =>
+const isGuide = (p: string) => p === '/guides' || p.startsWith('/guides/');
+export const TOOLS = PAGES.filter((p) => !NOT_TOOLS.includes(p) && !isGuide(p)).map((p) =>
   p === '/' ? 'json-to-excel' : p.slice(1),
 );
 export type Tool = string;
@@ -228,7 +234,7 @@ export function pageOf(path: string): PagePath {
 
 /** The tool on a page, or null on pages that aren't tools. */
 export function toolOf(page: PagePath): Tool | null {
-  if (NOT_TOOLS.includes(page)) return null;
+  if (NOT_TOOLS.includes(page) || isGuide(page)) return null;
   return page === '/' ? 'json-to-excel' : page.slice(1);
 }
 

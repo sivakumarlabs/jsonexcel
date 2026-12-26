@@ -55,6 +55,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
     title: 'JsonExcel',
     links: [
+      { label: 'Guides', path: '/guides' },
       { label: 'About and privacy', path: '/privacy' },
       { label: 'Terms of use', path: '/terms' },
       { label: 'Third-party licences', href: '/third-party-licenses.txt' },

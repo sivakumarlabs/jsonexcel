@@ -44,7 +44,9 @@ test('preloads the Inter font on every page, once', () => {
     const html = '<html><head><link rel="stylesheet" href="styles-1.css"></head></html>';
     writeFileSync(join(dir, 'index.html'), html);
     writeFileSync(join(dir, 'tools.html'), html);
-    assert.equal(preloadFont(dir), 2);
+    mkdirSync(join(dir, 'guides'));
+    writeFileSync(join(dir, 'guides', 'a.html'), html);
+    assert.equal(preloadFont(dir), 3);
     assert.equal(preloadFont(dir), 0);
     assert.equal(
       readFileSync(join(dir, 'tools.html'), 'utf8'),

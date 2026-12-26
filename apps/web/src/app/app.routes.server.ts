@@ -1,4 +1,5 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
+import { GUIDES } from './pages/guides/guide-list';
 
 /**
  * Every page is prerendered to static HTML at build time, so crawlers and
@@ -35,6 +36,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'tools', renderMode: RenderMode.Prerender },
   { path: 'privacy', renderMode: RenderMode.Prerender },
   { path: 'terms', renderMode: RenderMode.Prerender },
+  { path: 'guides', renderMode: RenderMode.Prerender },
+  ...GUIDES.map((g) => ({ path: `guides/${g.slug}`, renderMode: RenderMode.Prerender as const })),
   { path: '404', renderMode: RenderMode.Prerender },
   { path: '**', renderMode: RenderMode.Client },
 ];

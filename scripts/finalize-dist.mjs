@@ -51,9 +51,14 @@ export function preloadFont(dir) {
   if (fonts.length !== 1) throw new Error(`expected one Inter Latin font in media/, found ${fonts.length}`);
   const link = `<link rel="preload" href="/media/${fonts[0]}" as="font" type="font/woff2" crossorigin>`;
   let changed = 0;
-  for (const name of readdirSync(dir)) {
-    if (!name.endsWith('.html')) continue;
-    const file = join(dir, name);
+  const pages = (folder) =>
+    readdirSync(folder).flatMap((name) => {
+      const full = join(folder, name);
+      if (statSync(full).isDirectory()) return name === 'media' ? [] : pages(full);
+      return name.endsWith('.html') ? [full] : [];
+    });
+  for (const file of pages(dir)) {
+    const name = file.slice(dir.length + 1);
     const html = readFileSync(file, 'utf8');
     if (html.includes(link)) continue;
     const at = html.indexOf('<link rel="stylesheet"');

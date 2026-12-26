@@ -44,6 +44,23 @@ export function webApplicationJsonLd(name: string, path: string): Record<string,
 }
 
 /** WebSite structured data for the home page: the site's name for search results. */
+/** Article structured data for a guide (author and publisher: the site's owner). */
+export function articleJsonLd(a: { headline: string; description: string; path: string; published: string; modified: string }): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: a.headline,
+    description: a.description,
+    url: `${SITE.url}${a.path}`,
+    mainEntityOfPage: `${SITE.url}${a.path}`,
+    datePublished: a.published,
+    dateModified: a.modified,
+    author: { '@type': 'Person', name: SITE.owner },
+    publisher: { '@type': 'Person', name: SITE.owner },
+    inLanguage: 'en',
+  };
+}
+
 export function webSiteJsonLd(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',

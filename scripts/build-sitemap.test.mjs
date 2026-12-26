@@ -55,6 +55,14 @@ test('adds lastmod where a date is known', () => {
   assert.match(xml, /<loc>https:\/\/jsonexcel.com\/tools<\/loc>\n    <lastmod>2026-12-20<\/lastmod>\n  <\/url>/);
 });
 
+test('maps generated guide routes to the guides folder', () => {
+  const folders = pageFolders(`
+    { path: 'guides', loadComponent: () => import('./pages/guides/guides-page').then((m) => m.GuidesPage) },
+    ...GUIDES.map((g) => ({ path: \`guides/\${g.slug}\`, loadComponent: () => import('./pages/guides/guide-page').then((m) => m.GuidePage) })),`);
+  assert.equal(folders.get('https://jsonexcel.com/guides'), 'pages/guides');
+  assert.equal(folders.get('https://jsonexcel.com/guides/*'), 'pages/guides');
+});
+
 test('maps each route to the page folder it loads', () => {
   const folders = pageFolders(`
     { path: '', loadComponent: () => import('./pages/home/home-page').then((m) => m.HomePage) },

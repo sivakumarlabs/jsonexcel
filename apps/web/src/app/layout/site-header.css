@@ -96,7 +96,8 @@
   display: none;
 }
 
-@media (max-width: 1023.98px) {
+/* The header collapses earlier than the page layout (1024 px): its 8 links need about 1,010 px on one row. */
+@media (max-width: 1099.98px) {
   .bar {
     min-height: 56px;
     gap: 8px;
