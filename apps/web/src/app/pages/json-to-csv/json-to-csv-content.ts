@@ -59,7 +59,7 @@ export const JSON_TO_CSV_GUIDE: GuideContent = {
     { label: 'JSON to Excel', path: '/' },
     { label: 'JSON Viewer', path: '/json-viewer' },
     { label: 'JSON to SQL', path: '/json-to-sql' },
-    { label: 'JSON Validator', path: '/json-validator' },
+    { label: 'JSONL to JSON', path: '/jsonl-to-json' },
   ],
 };
 

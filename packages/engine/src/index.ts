@@ -165,6 +165,21 @@ export { readXlsx, serialToIso, serialToTime, isDateFormat, dateFormatKind, type
 // Transforms, queries, schemas, samples
 export { flattenJson, unflattenJson, type FlattenOptions, type FlattenResult, type UnflattenResult } from './transform/flatten';
 export { diffJson, diffValues, type DiffChange, type DiffKind, type DiffOptions, type DiffResult } from './transform/diff';
+export {
+  escapeJsonString,
+  unescapeJsonString,
+  jsonlToJson,
+  jsonToJsonl,
+  repairText,
+  type EscapeOptions,
+  type UnescapeResult,
+  type JsonlToJsonOptions,
+  type JsonlToJsonResult,
+  type JsonToJsonlOptions,
+  type JsonToJsonlResult,
+  type RepairTextOptions,
+  type RepairTextResult,
+} from './transform/text';
 export { alignJson, diffAnchor, type AlignedRow, type AlignedSide, type AlignedView } from './transform/align';
 export { queryJsonPath, parseJsonPath, compileFilter, JsonPathSyntaxError, type JsonPathMatch, type JsonPathResult } from './query/jsonpath';
 export { filterJson, rowFields, type FilterCondition, type FilterOp, type FilterOptions, type FilterResult } from './transform/filter';

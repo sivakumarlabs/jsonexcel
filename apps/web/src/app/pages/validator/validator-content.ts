@@ -78,7 +78,7 @@ export const VALIDATOR_GUIDE: GuideContent = {
   related: [
     { label: 'JSON Formatter', path: '/json-formatter' },
     { label: 'JSON Viewer', path: '/json-viewer' },
-    { label: 'JSON Compare', path: '/json-compare' },
+    { label: 'JSON Repair', path: '/json-repair' },
     { label: 'JSON Schema Validator', path: '/json-schema-validator' },
   ],
 };

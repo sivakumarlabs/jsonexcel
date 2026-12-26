@@ -36,6 +36,21 @@ import { jsonToYaml, type JsonToYamlOptions, type JsonToYamlResult } from './wri
 import { jsonToTypeScript, type JsonToTypeScriptOptions, type JsonToTypeScriptResult } from './generate/typescript';
 import { jsonToSql, type JsonToSqlOptions, type JsonToSqlResult } from './write/sql';
 import {
+  escapeJsonString,
+  jsonToJsonl,
+  jsonlToJson,
+  repairText,
+  unescapeJsonString,
+  type EscapeOptions,
+  type JsonToJsonlOptions,
+  type JsonToJsonlResult,
+  type JsonlToJsonOptions,
+  type JsonlToJsonResult,
+  type RepairTextOptions,
+  type RepairTextResult,
+  type UnescapeResult,
+} from './transform/text';
+import {
   XmlViewDocument,
   type XmlNodeInfo,
   type XmlNodePath,
@@ -138,6 +153,11 @@ export interface EngineOps {
   'xml-diff': { args: { left: string; right: string; options?: XmlDiffOptions }; result: XmlDiffResult };
   'xml-to-json': { args: { text: string; options?: XmlToJsonOptions; indent?: Indent }; result: XmlToJsonTextResult };
   'json-to-xml': { args: { text: string; options?: JsonToXmlOptions }; result: JsonToXmlResult };
+  'json-escape': { args: { text: string; options?: EscapeOptions }; result: string };
+  'json-unescape': { args: { text: string }; result: UnescapeResult };
+  'jsonl-to-json': { args: { text: string; options?: JsonlToJsonOptions }; result: JsonlToJsonResult };
+  'json-to-jsonl': { args: { text: string; options?: JsonToJsonlOptions }; result: JsonToJsonlResult };
+  'json-repair': { args: { text: string; options?: RepairTextOptions }; result: RepairTextResult };
   'json-to-yaml': { args: { text: string; options?: JsonToYamlOptions }; result: JsonToYamlResult };
   'json-to-typescript': { args: { text: string; options?: JsonToTypeScriptOptions }; result: JsonToTypeScriptResult };
   'json-to-sql': { args: { text: string; options?: JsonToSqlOptions }; result: JsonToSqlResult };
@@ -240,6 +260,16 @@ export class EngineSession {
         return repairJson(request.text);
       case 'json-to-csv':
         return jsonToCsv(request.text, request.options);
+      case 'json-escape':
+        return escapeJsonString(request.text, request.options);
+      case 'json-unescape':
+        return unescapeJsonString(request.text);
+      case 'jsonl-to-json':
+        return jsonlToJson(request.text, request.options);
+      case 'json-to-jsonl':
+        return jsonToJsonl(request.text, request.options);
+      case 'json-repair':
+        return repairText(request.text, request.options);
       case 'clear':
         this.clear();
         return null;

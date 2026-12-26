@@ -1,0 +1,73 @@
+<app-tool-band
+  crumb="JSON Repair"
+  heading="Repair broken JSON"
+  intro="Fix JSON automatically: single quotes, missing or trailing commas, comments, unquoted keys, Python values and cut-off files. You see what was wrong, and nothing is uploaded."
+>
+  <div class="frame">
+    <div class="panes">
+      <app-input-pane
+        heading="Broken JSON"
+        label="JSON to repair"
+        placeholder="{name: 'Ana', tags: ['a', 'b',]}"
+        [value]="input()"
+        [errorLines]="foundLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+      <app-output-pane heading="Repaired JSON" label="Repaired JSON output" [value]="output()" [errors]="errors()" [repairable]="false">
+        <label head class="opt">
+          Indent
+          <select class="select select-sm" [value]="indent()" [disabled]="!format()" (change)="indent.set($any($event.target).value)">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tabs</option>
+          </select>
+        </label>
+      </app-output-pane>
+    </div>
+
+    <div class="bar">
+      <label class="opt check">
+        <input type="checkbox" [checked]="format()" (change)="format.set($any($event.target).checked)" />
+        Format the result
+      </label>
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? 'Repairing…' : ready() ? stats(output()) : '' }}</span>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="copyOut()">Copy JSON</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download .json</button>
+    </div>
+  </div>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @for (n of notes(); track $index) {
+      <p>{{ n }}</p>
+    }
+  </div>
+
+  @if (found().length) {
+    <section class="found" aria-labelledby="found-h">
+      <h2 id="found-h">What was wrong in the input</h2>
+      <ul>
+        @for (p of found(); track $index) {
+          <li>
+            <button type="button" class="link mono" (click)="goToProblem(p)">Ln {{ p.line }}, Col {{ p.column }}</button>
+            <span>{{ p.title }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <p class="next">
+    Next:
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-validator')">Validate</button>
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-viewer')">Open in Viewer</button>
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/')">Convert to Excel</button>
+  </p>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

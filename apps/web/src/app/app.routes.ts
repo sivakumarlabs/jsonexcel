@@ -278,6 +278,78 @@ export const routes: Routes = [
     }),
   },
   {
+    path: 'json-minify',
+    loadComponent: () => import('./pages/json-minify/json-minify-page').then((m) => m.JsonMinifyPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-minify/json-minify-content').then((m) => m.JSON_MINIFY_GUIDE)) },
+    data: page({
+      title: 'JSON Minify – Compress JSON and Remove Whitespace | JsonExcel',
+      description:
+        'Minify JSON online: remove spaces and line breaks to make it smaller, with an option to sort keys. Numbers keep every digit. Runs in your browser.',
+      path: '/json-minify',
+      jsonLd: tool('JSON Minify', '/json-minify'),
+    }),
+  },
+  {
+    path: 'json-repair',
+    loadComponent: () => import('./pages/json-repair/json-repair-page').then((m) => m.JsonRepairPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-repair/json-repair-content').then((m) => m.JSON_REPAIR_GUIDE)) },
+    data: page({
+      title: 'JSON Repair – Fix Broken JSON Automatically | JsonExcel',
+      description:
+        'Fix broken JSON automatically: quotes, missing or trailing commas, comments, Python values and cut-off files. Lists what was wrong. Runs in your browser.',
+      path: '/json-repair',
+      jsonLd: tool('JSON Repair', '/json-repair'),
+    }),
+  },
+  {
+    path: 'json-escape',
+    loadComponent: () => import('./pages/json-escape/json-escape-page').then((m) => m.JsonEscapePage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-escape/json-escape-content').then((m) => m.JSON_ESCAPE_GUIDE)) },
+    data: page({
+      title: 'JSON Escape – Escape Text for a JSON String | JsonExcel',
+      description:
+        'Escape text for use inside a JSON string: quotes, backslashes, line breaks and control characters, with an option for \\uXXXX. Runs in your browser.',
+      path: '/json-escape',
+      jsonLd: tool('JSON Escape', '/json-escape'),
+    }),
+  },
+  {
+    path: 'json-unescape',
+    loadComponent: () => import('./pages/json-escape/json-escape-page').then((m) => m.JsonUnescapePage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-escape/json-escape-content').then((m) => m.JSON_UNESCAPE_GUIDE)) },
+    data: page({
+      title: 'JSON Unescape – Turn an Escaped String Back into Text | JsonExcel',
+      description:
+        'Unescape a JSON string: escapes like \\n and \\uXXXX become their characters, and stringified JSON becomes readable JSON again. Runs in your browser.',
+      path: '/json-unescape',
+      jsonLd: tool('JSON Unescape', '/json-unescape'),
+    }),
+  },
+  {
+    path: 'jsonl-to-json',
+    loadComponent: () => import('./pages/json-lines/json-lines-page').then((m) => m.JsonlToJsonPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-lines/json-lines-content').then((m) => m.JSONL_TO_JSON_GUIDE)) },
+    data: page({
+      title: 'JSONL to JSON – Convert JSON Lines to a JSON Array | JsonExcel',
+      description:
+        'Convert JSON Lines (JSONL, NDJSON) to a JSON array. Bad lines are shown by line number or skipped if you choose. Numbers keep every digit. In your browser.',
+      path: '/jsonl-to-json',
+      jsonLd: tool('JSONL to JSON', '/jsonl-to-json'),
+    }),
+  },
+  {
+    path: 'json-to-jsonl',
+    loadComponent: () => import('./pages/json-lines/json-lines-page').then((m) => m.JsonToJsonlPage),
+    resolve: { faqLd: lazyFaq(() => import('./pages/json-lines/json-lines-content').then((m) => m.JSON_TO_JSONL_GUIDE)) },
+    data: page({
+      title: 'JSON to JSONL – Convert a JSON Array to JSON Lines | JsonExcel',
+      description:
+        'Convert a JSON array to JSON Lines (JSONL, NDJSON): one compact item per line, as data loaders and log tools expect. Numbers keep every digit. In your browser.',
+      path: '/json-to-jsonl',
+      jsonLd: tool('JSON to JSONL', '/json-to-jsonl'),
+    }),
+  },
+  {
     path: 'json-to-sql',
     loadComponent: () => import('./pages/json-to-sql/json-to-sql-page').then((m) => m.JsonToSqlPage),
     resolve: { faqLd: lazyFaq(() => import('./pages/json-to-sql/json-to-sql-content').then((m) => m.JSON_TO_SQL_GUIDE)) },
@@ -381,7 +453,7 @@ export const routes: Routes = [
     data: page({
       title: 'Free JSON and XML Tools – Convert, Format, Validate | JsonExcel',
       description:
-        '26 free JSON and XML tools that run entirely in your browser: converters, formatters, validators, viewers, diff, JSONPath and XPath. No uploads.',
+        '32 free JSON and XML tools that run entirely in your browser: converters, formatters, validators, viewers, diff, JSONPath and XPath. No uploads.',
       path: '/tools',
       jsonLd: [
         {

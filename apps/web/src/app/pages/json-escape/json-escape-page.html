@@ -1,0 +1,74 @@
+@let escape = mode === 'escape';
+<app-tool-band
+  [crumb]="escape ? 'JSON Escape' : 'JSON Unescape'"
+  [heading]="escape ? 'Escape text for a JSON string' : 'Unescape a JSON string'"
+  [intro]="
+    escape
+      ? 'Turn any text into the inside of a JSON string: quotes, backslashes, line breaks and control characters are escaped. Runs in your browser.'
+      : 'Turn an escaped JSON string back into the text it stands for: \\n becomes a line break, \\&quot; a quote, \\u00e9 an é. Runs in your browser.'
+  "
+>
+  <div class="frame">
+    <div class="panes">
+      <app-input-pane
+        [heading]="escape ? 'Text' : 'Escaped string'"
+        [label]="escape ? 'Text to escape' : 'Escaped JSON string'"
+        [placeholder]="escape ? 'She said &quot;hi&quot;' : 'She said \\&quot;hi\\&quot;\\n'"
+        [value]="input()"
+        [errorLines]="errorLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+      <app-output-pane
+        [heading]="escape ? 'Escaped string' : 'Text'"
+        [label]="escape ? 'Escaped string output' : 'Unescaped text output'"
+        [value]="output()"
+        [errors]="errors()"
+        [repairable]="false"
+        (locate)="locate($event)"
+      />
+    </div>
+
+    <div class="bar">
+      @if (escape) {
+        <label class="opt check">
+          <input type="checkbox" [checked]="quotes()" (change)="quotes.set($any($event.target).checked)" />
+          Add surrounding quotes
+        </label>
+        <label class="opt check">
+          <input type="checkbox" [checked]="ascii()" (change)="ascii.set($any($event.target).checked)" />
+          Escape non-ASCII as \uXXXX
+        </label>
+      }
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? (escape ? 'Escaping…' : 'Unescaping…') : ready() ? stats(output()) : '' }}</span>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="copyOut()">Copy {{ escape ? 'string' : 'text' }}</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download .txt</button>
+    </div>
+  </div>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+    @for (n of notes(); track $index) {
+      <p>{{ n }}</p>
+    }
+  </div>
+
+  <p class="next">
+    Next:
+    @if (escape) {
+      <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-unescape')">Unescape it again</button>
+    } @else {
+      @if (isJson()) {
+        <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-formatter')">Open in Formatter</button>
+        <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-viewer')">Open in Viewer</button>
+      }
+      <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-escape')">Escape it again</button>
+    }
+  </p>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />

@@ -29,6 +29,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'JSON to SQL', path: '/json-to-sql' },
       { label: 'JSON to YAML', path: '/json-to-yaml' },
       { label: 'JSON to TypeScript', path: '/json-to-typescript' },
+      { label: 'JSONL to JSON', path: '/jsonl-to-json' },
     ],
   },
   {
@@ -39,6 +40,8 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'Viewer', path: '/json-viewer' },
       { label: 'JSON Compare', path: '/json-compare' },
       { label: 'JWT Decoder', path: '/jwt-decoder' },
+      { label: 'JSON Minify', path: '/json-minify' },
+      { label: 'JSON Repair', path: '/json-repair' },
       { label: 'All tools', path: '/tools' },
     ],
   },

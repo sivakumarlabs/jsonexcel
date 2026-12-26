@@ -1,0 +1,55 @@
+<app-tool-band
+  crumb="JSON Minify"
+  heading="JSON minifier"
+  intro="Remove spaces and line breaks to make JSON as small as it can be. Values stay exactly as written, including every digit of long numbers. Runs in your browser."
+>
+  <div class="frame">
+    <div class="panes">
+      <app-input-pane
+        heading="JSON"
+        label="JSON input"
+        placeholder='{ "name": "orders-api", "replicas": 3 }'
+        [value]="input()"
+        [errorLines]="errorLines()"
+        (valueChange)="onInput($event)"
+        (fileLoaded)="onFile($event)"
+        (fileRejected)="onReject($event)"
+      />
+      <app-output-pane
+        heading="Minified JSON"
+        label="Minified JSON output"
+        [value]="output()"
+        [errors]="errors()"
+        (locate)="locate($event)"
+        (applyFix)="applyFix($event)"
+        (repair)="repair()"
+      />
+    </div>
+
+    <div class="bar">
+      <label class="opt check">
+        <input type="checkbox" [checked]="sortKeys()" (change)="sortKeys.set($any($event.target).checked)" />
+        Sort keys A–Z
+      </label>
+      <span class="spacer"></span>
+      <span class="stats muted" role="status">{{ working() ? 'Minifying…' : ready() ? saving() : '' }}</span>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="copyOut()">Copy JSON</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download .json</button>
+    </div>
+  </div>
+
+  <div class="below" role="status" aria-live="polite">
+    @if (message(); as m) {
+      <p>{{ m }}</p>
+    }
+  </div>
+
+  <p class="next">
+    Next:
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-formatter')">Format it again</button>
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-escape')">Escape it for a string</button>
+    <button type="button" class="link" [disabled]="!ready()" (click)="go('/json-validator')">Validate</button>
+  </p>
+</app-tool-band>
+
+<app-tool-guide [content]="guide" />
