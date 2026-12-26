@@ -1,6 +1,13 @@
 @if (store.result(); as r) {
   <div class="container narrow page">
-    <app-stepper [current]="3" />
+    <div class="top">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a routerLink="/">Home</a> /
+        <a routerLink="/" [queryParams]="{ app: 'edit' }" class="mono">{{ fileName() }}</a> /
+        <span aria-current="page">Download</span>
+      </nav>
+      <app-stepper [current]="3" [links]="true" />
+    </div>
 
     <section class="ready" aria-labelledby="ready-h">
       <div class="tile" aria-hidden="true"><app-icon name="table" [size]="30" [stroke]="1.6" /></div>
@@ -70,6 +77,10 @@
     <section aria-labelledby="next-h">
       <h2 id="next-h">Next</h2>
       <div class="next">
+        <a class="card next-card" routerLink="/" [queryParams]="{ app: 'edit' }">
+          <span class="t">Back to preview</span>
+          <span class="d">See the rows again or edit the JSON.</span>
+        </a>
         <button type="button" class="card next-card" (click)="another()">
           <span class="t">Convert another file</span>
           <span class="d">Your settings are kept for this session.</span>

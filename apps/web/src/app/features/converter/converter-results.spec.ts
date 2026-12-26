@@ -77,4 +77,25 @@ describe('ConverterResults feedback', () => {
     expect(el.querySelector('.feedback a')).not.toBeNull();
     expect(el.querySelector('.feedback [role=status]')?.textContent).toContain('Feedback sent');
   });
+
+  it('has a breadcrumb and links back to the earlier steps', () => {
+    const { el } = render();
+    const crumbs = el.querySelector('nav.crumbs')!;
+    expect(crumbs.getAttribute('aria-label')).toBe('Breadcrumb');
+    const links = [...crumbs.querySelectorAll('a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')]);
+    expect(links[0]).toEqual(['Home', '/']);
+    expect(links[1]?.[1]).toBe('/?app=edit'); // the document, back to the preview
+    expect(crumbs.querySelector('[aria-current=page]')?.textContent).toBe('Download');
+
+    const steps = [...el.querySelectorAll('.steps a')].map((a) => [a.textContent?.replace(/\s+/g, ' ').trim(), a.getAttribute('href')]);
+    expect(steps).toEqual([
+      ['✓ Add JSON (done, go back)', '/?app=start'],
+      ['✓ Preview and configure (done, go back)', '/?app=edit'],
+    ]);
+    expect(el.querySelector('.steps [aria-current=step]')?.textContent).toContain('Download');
+    expect(el.querySelector('.steps [aria-current=step] a')).toBeNull();
+
+    const back = [...el.querySelectorAll<HTMLAnchorElement>('.next a')].find((a) => a.textContent?.includes('Back to preview'));
+    expect(back?.getAttribute('href')).toBe('/?app=edit');
+  });
 });

@@ -53,6 +53,9 @@ export class ConverterResults {
     return `${sheets} ${sheets === 1 ? 'sheet' : 'sheets'} · ${rows.toLocaleString('en-US')} rows · ${formatBytes(r.bytes)} · generated on this device`;
   });
 
+  /** The document's name in the breadcrumb, as on the settings screen. */
+  protected readonly fileName = computed(() => this.store.source().name ?? 'Pasted JSON');
+
   protected readonly otherLabel = computed(() => {
     const r = this.store.result();
     if (r?.kind === 'csv') return 'Download Excel (.xlsx)';

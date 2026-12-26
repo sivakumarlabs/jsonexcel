@@ -11,6 +11,27 @@
   max-width: 1080px;
 }
 
+.top {
+  display: grid;
+  gap: 16px;
+}
+
+.crumbs {
+  font-size: 14px;
+  color: var(--tx2);
+  overflow-wrap: anywhere;
+}
+
+.crumbs a {
+  color: var(--tx2);
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  color: var(--tx);
+  text-decoration: underline;
+}
+
 .ready {
   display: flex;
   align-items: center;
@@ -139,8 +160,14 @@ td.mono {
 
 .next {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
+}
+
+@media (max-width: 1023.98px) {
+  .next {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .next-card {
