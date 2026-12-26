@@ -17,6 +17,12 @@ export interface GuideEntry {
   kind: 'error' | 'how-to';
 }
 
+/** The side menu's topics, in order. */
+export const GUIDE_GROUPS: readonly { kind: GuideEntry['kind']; label: string }[] = [
+  { kind: 'error', label: 'JSON error messages' },
+  { kind: 'how-to', label: 'JSON and Excel' },
+];
+
 export const GUIDES: readonly GuideEntry[] = [
   {
     slug: 'unexpected-token-in-json',

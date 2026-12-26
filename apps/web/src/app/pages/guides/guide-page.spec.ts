@@ -32,12 +32,43 @@ describe('Guides', () => {
     expect(el.querySelectorAll('.pair').length).toBe(5);
     expect(el.querySelector('.code.bad pre')!.textContent).toBe('{"id": 1, "name": "Ada",}');
     expect(el.querySelectorAll('.faq details').length).toBe(GUIDE_ARTICLES['unexpected-token-in-json']!.faqs.length);
-    const links = [...el.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    const links = [...el.querySelectorAll('.main a')].map((a) => a.getAttribute('href'));
     expect(links).toContain('/json-validator');
     expect(links).toContain('/guides/unexpected-end-of-json-input');
     expect(links).not.toContain('/guides/unexpected-token-in-json');
     // Example code is shown literally, never as markup.
     expect(el.querySelector('pre script, pre a')).toBeNull();
+  });
+
+  it('shows the side menu: topics, their guides, the open guide marked with its sections', async () => {
+    const { el } = await render('unexpected-end-of-json-input');
+    const menu = el.querySelector('nav[aria-label="Guides"]')!;
+    expect([...menu.querySelectorAll('.topic')].map((t) => t.textContent!.trim())).toEqual(['JSON error messages', 'JSON and Excel']);
+    const current = menu.querySelector('a[aria-current="page"]')!;
+    expect(current.textContent!.trim()).toBe('Unexpected end of JSON input');
+    const sections = [...menu.querySelectorAll('.sections a')];
+    expect(sections.map((a) => a.textContent!.trim())).toEqual([
+      'Short answer',
+      ...GUIDE_ARTICLES['unexpected-end-of-json-input']!.sections.map((s) => s.title),
+      'Questions',
+    ]);
+    // Each section link points at a heading's section on this page.
+    for (const a of sections) {
+      const id = a.getAttribute('href')!.split('#')[1]!;
+      expect(el.querySelector(`section[id="${id}"]`)).not.toBeNull();
+    }
+    // Only the open guide lists its sections.
+    expect(menu.querySelectorAll('.sections').length).toBe(1);
+  });
+
+  it('opens and closes the phone menu with its ARIA state', async () => {
+    const { fixture, el } = await render('nested-json-to-excel');
+    const toggle = el.querySelector<HTMLButtonElement>('.toggle')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    await fixture.whenStable();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(el.querySelector('.side')!.classList).toContain('open');
   });
 
   it('opens the Validator with the guide’s own example', async () => {
@@ -61,7 +92,9 @@ describe('Guides', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(GuidesPage);
     await fixture.whenStable();
-    const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.index a')].map((a) => a.getAttribute('href'));
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('nav[aria-label="Guides"] a[aria-current="page"]')!.textContent!.trim()).toBe('All guides');
+    const links = [...el.querySelectorAll('.index a')].map((a) => a.getAttribute('href'));
     expect(links).toEqual(GUIDES.filter((g) => g.kind === 'error').concat(GUIDES.filter((g) => g.kind === 'how-to')).map((g) => `/guides/${g.slug}`));
   });
 });

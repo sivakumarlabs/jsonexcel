@@ -1,5 +1,26 @@
 /* Guides and the guide index: the About and Privacy page's styles (listed first), plus what articles need. */
 
+/* Side menu beside the content; the article keeps a reading width. */
+.docs {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.docs .main > :first-child {
+  margin-top: 0;
+}
+
+.docs .aside {
+  align-self: stretch;
+  padding-top: 4px;
+}
+
+section[id] {
+  scroll-margin-top: 24px;
+}
+
 .crumbs ol {
   display: flex;
   flex-wrap: wrap;
@@ -198,46 +219,38 @@ tbody tr:last-child > * {
   color: var(--ac);
 }
 
-/* The guide index. */
+/* The guide index: one plain list per topic. */
 .index {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
+  max-width: 760px;
+}
+
+.index li {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--bd);
+}
+
+.index li:first-child {
+  padding-top: 4px;
 }
 
 .index a {
-  display: block;
-  height: 100%;
-  padding: 20px 22px;
-  border: 1px solid var(--bd);
-  border-radius: var(--r12);
-  color: inherit;
+  color: var(--tx);
+  font-size: 17px;
+  font-weight: 600;
   text-decoration: none;
 }
 
 .index a:hover {
-  border-color: var(--ac);
+  color: var(--ac);
+  text-decoration: underline;
 }
 
-.index a:focus-visible {
-  outline: 2px solid var(--ac);
-  outline-offset: 2px;
-}
-
-.index strong {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--tx);
-  font-size: 17px;
-}
-
-.index span {
-  color: var(--tx2);
+.index li p {
+  margin: 4px 0 0;
   font-size: 15px;
-  line-height: 1.6;
 }
 
 @media (max-width: 767.98px) {
@@ -245,9 +258,23 @@ tbody tr:last-child > * {
     font-size: 28px;
   }
 
-  .pair,
-  .index {
-    grid-template-columns: 1fr;
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Long button labels wrap instead of widening the page on narrow phones. */
+  .answer .btn {
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    padding-block: 10px;
+    white-space: normal;
+    text-align: center;
   }
 
   tbody th {

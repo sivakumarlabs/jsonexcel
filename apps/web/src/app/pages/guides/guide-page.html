@@ -1,5 +1,7 @@
 @let g = guide();
-<article class="container page guide">
+<div class="container page guide docs">
+<app-guide-nav class="aside" [current]="g.slug" [sections]="sections()" />
+<article class="main">
   <nav class="crumbs" aria-label="Breadcrumb">
     <ol>
       <li><a routerLink="/">Home</a></li>
@@ -10,7 +12,7 @@
   <h1>{{ g.heading }}</h1>
   <p class="lead-in">{{ g.lead }}</p>
 
-  <section class="flow answer" aria-labelledby="answer-h">
+  <section class="flow answer" id="answer" aria-labelledby="answer-h">
     <h2 id="answer-h">Short answer</h2>
     <p>{{ g.answer }}</p>
     <div class="actions">
@@ -19,7 +21,7 @@
   </section>
 
   @for (s of g.sections; track s.title; let i = $index) {
-    <section [attr.aria-labelledby]="'s' + i">
+    <section [id]="sectionId(s.title)" [attr.aria-labelledby]="'s' + i">
       <h2 [id]="'s' + i">{{ s.title }}</h2>
       @for (b of s.blocks; track $index) {
         @switch (b.kind) {
@@ -100,7 +102,7 @@
     </section>
   }
 
-  <section aria-labelledby="faq-h">
+  <section id="questions" aria-labelledby="faq-h">
     <h2 id="faq-h">Questions</h2>
     <div class="faq">
       @for (f of g.faqs; track f.q; let first = $first) {
@@ -136,3 +138,4 @@
     <p class="small">Updated {{ updated() }}. Every tool here runs in your browser; your data is never sent or stored. <a routerLink="/privacy">How it works</a></p>
   </section>
 </article>
+</div>

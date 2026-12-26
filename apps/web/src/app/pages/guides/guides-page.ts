@@ -1,47 +1,43 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { GUIDES } from './guide-list';
+import { GUIDE_GROUPS, GUIDES } from './guide-list';
+import { GuideNav } from './guide-nav';
 
-/** "/guides": every guide, errors first, then how-tos. */
+/** "/guides": the side menu, and each topic's guides with a one-line summary. */
 @Component({
   selector: 'app-guides-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, GuideNav],
   template: `
-    <article class="container page guide">
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <ol>
-          <li><a routerLink="/">Home</a></li>
-          <li aria-current="page">Guides</li>
-        </ol>
-      </nav>
-      <h1>JSON guides: errors explained, and getting JSON into Excel</h1>
-      <p class="lead-in">Short, practical answers to the questions people search for most, each with examples and a tool to check your own data in the browser.</p>
-      <section aria-labelledby="errors-h">
-        <h2 id="errors-h">JSON error messages</h2>
-        <ul class="index">
-          @for (g of errors; track g.slug) {
-            <li>
-              <a [routerLink]="'/guides/' + g.slug"><strong>{{ g.name }}</strong><span>{{ g.summary }}</span></a>
-            </li>
-          }
-        </ul>
-      </section>
-      <section aria-labelledby="howto-h">
-        <h2 id="howto-h">JSON and Excel</h2>
-        <ul class="index">
-          @for (g of howTos; track g.slug) {
-            <li>
-              <a [routerLink]="'/guides/' + g.slug"><strong>{{ g.name }}</strong><span>{{ g.summary }}</span></a>
-            </li>
-          }
-        </ul>
-      </section>
-    </article>
+    <div class="container page guide docs">
+      <app-guide-nav class="aside" />
+      <article class="main">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a routerLink="/">Home</a></li>
+            <li aria-current="page">Guides</li>
+          </ol>
+        </nav>
+        <h1>JSON guides</h1>
+        <p class="lead-in">Short, practical answers to common JSON errors and to getting JSON into Excel, each with examples and a tool to check your own data in the browser.</p>
+        @for (g of groups; track g.label) {
+          <section [attr.aria-labelledby]="'h-' + g.kind">
+            <h2 [id]="'h-' + g.kind">{{ g.label }}</h2>
+            <ul class="index">
+              @for (item of g.items; track item.slug) {
+                <li>
+                  <a [routerLink]="'/guides/' + item.slug">{{ item.name }}</a>
+                  <p>{{ item.summary }}</p>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </article>
+    </div>
   `,
   styleUrls: ['../privacy/privacy-page.css', './guide-page.css'],
 })
 export class GuidesPage {
-  protected readonly errors = GUIDES.filter((g) => g.kind === 'error');
-  protected readonly howTos = GUIDES.filter((g) => g.kind === 'how-to');
+  protected readonly groups = GUIDE_GROUPS.map((g) => ({ ...g, items: GUIDES.filter((x) => x.kind === g.kind) }));
 }
