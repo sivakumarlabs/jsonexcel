@@ -17,6 +17,8 @@ interface SheetInfo {
   rows: number;
   columns: number;
   hidden: boolean;
+  /** With Nested JSON on: the sheet whose rows this sheet's rows went under. */
+  nestedIn?: string;
 }
 
 /** "/excel-to-json" (mockup 10 layout, with a file drop in place of the editor). */
@@ -45,6 +47,10 @@ export class ExcelToJsonPage {
   protected readonly sheet = signal<string | null>('');
   protected readonly header = signal(true);
   protected readonly dates = signal<'iso' | 'serial'>('iso');
+  /** Rebuild nesting: dotted headers and linked sheets (off by default). */
+  protected readonly nested = signal(false);
+  /** The workbook has dotted headers or linked sheets. */
+  protected readonly nestable = signal(false);
   protected readonly indent = signal<IndentChoice>('2');
 
   protected readonly sheets = signal<SheetInfo[]>([]);
@@ -77,6 +83,7 @@ export class ExcelToJsonPage {
       this.sheet();
       this.header();
       this.dates();
+      this.nested();
       this.indent();
       untracked(() => void this.convert());
     });
@@ -140,7 +147,7 @@ export class ExcelToJsonPage {
       const r = await this.engine.request('excel-to-json', {
         // A copy, so the file stays here for the next option change.
         bytes: bytes.slice(),
-        options: { sheet: wanted === '' ? undefined : wanted, header: this.header(), dates: this.dates() },
+        options: { sheet: wanted === '' ? undefined : wanted, header: this.header(), dates: this.dates(), nested: this.nested() },
         indent: indentValue(this.indent()),
       });
       if (gen !== this.gen) return;
@@ -149,12 +156,14 @@ export class ExcelToJsonPage {
         this.sheets.set(r.sheets);
         this.output.set(r.text);
         this.notes.set(r.notes);
+        this.nestable.set(r.nestable);
         if (wanted === '' || (wanted !== null && !r.sheets.some((s) => s.name === wanted))) this.sheet.set(r.sheets[0]?.name ?? null);
       } else {
         this.problem.set({ title: r.title, explanation: r.explanation });
         this.sheets.set([]);
         this.output.set('');
         this.notes.set([]);
+        this.nestable.set(false);
       }
     } catch (e) {
       if (gen === this.gen) this.message.set((e as Error).message);

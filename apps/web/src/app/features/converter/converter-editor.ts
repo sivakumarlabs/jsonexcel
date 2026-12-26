@@ -6,6 +6,8 @@ import { JsonEditor, type CursorPosition } from '../../shared/json-editor/json-e
 import { ProblemsList } from '../../shared/problems-list';
 import { AnalysisPanel } from './analysis-panel';
 import { ConverterNav } from './converter-nav';
+import { Router } from '@angular/router';
+import { JsonHandoff } from '../../shared/json-handoff';
 import { ConverterStore, type ExportKind } from './converter.store';
 import { ACCEPT, EDITABLE_LIMIT, formatBytes } from '../../shared/file-input';
 
@@ -20,6 +22,14 @@ import { ACCEPT, EDITABLE_LIMIT, formatBytes } from '../../shared/file-input';
 export class ConverterEditor {
   protected readonly store = inject(ConverterStore);
   private readonly nav = inject(ConverterNav);
+  private readonly router = inject(Router);
+  private readonly handoff = inject(JsonHandoff);
+
+  /** The same document in the Viewer (tree, search, table), handed over in memory. */
+  protected openInViewer(): void {
+    this.handoff.give(this.store.text(), this.store.source().name);
+    void this.router.navigateByUrl('/json-viewer');
+  }
   protected readonly accept = ACCEPT;
 
   protected readonly view = signal<'table' | 'analysis'>('table');

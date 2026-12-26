@@ -7,6 +7,7 @@ export const EXCEL_TO_JSON_GUIDE: GuideContent = {
       { lead: 'Drop your .xlsx file', text: 'into the box above, or choose it from your computer.' },
       { lead: 'Pick a sheet,', text: 'or “All sheets” for one object with a list per sheet.' },
       { lead: 'Check the JSON.', text: 'The first row becomes the keys; each row below becomes an object.' },
+      { lead: 'Tick Nested JSON', text: 'to rebuild objects from dotted columns (customer.name) and lists from linked sheets.' },
       { lead: 'Copy or download', text: 'the JSON, or open it in the viewer.' },
     ],
   },
@@ -43,6 +44,10 @@ export const EXCEL_TO_JSON_GUIDE: GuideContent = {
     {
       q: 'Why are some dates numbers?',
       a: 'Excel stores dates as numbers and only the cell format makes them dates. Cells formatted as dates become ISO dates; choose “Excel serial numbers” if you need the raw values.',
+    },
+    {
+      q: 'Can it turn a spreadsheet back into nested JSON?',
+      a: 'Yes, tick “Nested JSON”. Columns named with dots, like customer.address.city, become nested objects, and columns like tags[0] become lists. A sheet whose rows point back to another sheet, like an items sheet with an order_id or data_id column, goes back under the matching rows as a list. That is how JSON to Excel writes nested lists, so its workbooks come back as the JSON they started from. Lists of plain values that were joined into one cell, like “x; y”, stay as that text, and dates come back without a time zone, because Excel dates have none.',
     },
     {
       q: 'Can I convert every sheet at once?',

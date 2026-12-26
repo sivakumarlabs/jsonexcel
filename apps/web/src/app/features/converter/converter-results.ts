@@ -9,7 +9,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { JsonHandoff } from '../../shared/json-handoff';
 import { Icon } from '../../shared/icon';
 import { ConverterNav } from './converter-nav';
 import { ConverterStore, type ExportKind } from './converter.store';
@@ -29,6 +30,14 @@ import { Stepper } from './stepper';
 export class ConverterResults {
   protected readonly store = inject(ConverterStore);
   private readonly nav = inject(ConverterNav);
+  private readonly router = inject(Router);
+  private readonly handoff = inject(JsonHandoff);
+
+  /** The same document in the Viewer, handed over in memory. */
+  protected openInViewer(): void {
+    this.handoff.give(this.store.text(), this.store.source().name);
+    void this.router.navigateByUrl('/json-viewer');
+  }
   protected readonly copied = signal<string | null>(null);
   private readonly injector = inject(Injector);
 

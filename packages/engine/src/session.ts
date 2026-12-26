@@ -140,7 +140,7 @@ export interface EngineOps {
 
   // Single-purpose tools: stateless, text in and text out.
   'csv-to-json': { args: { text: string; options?: CsvReadOptions; indent?: Indent }; result: CsvToJsonResult };
-  'excel-to-json': { args: { bytes: Uint8Array; options?: XlsxReadOptions & { sheet?: string | null }; indent?: Indent }; result: ExcelToJsonResult };
+  'excel-to-json': { args: { bytes: Uint8Array; options?: XlsxReadOptions & { sheet?: string | null; nested?: boolean }; indent?: Indent }; result: ExcelToJsonResult };
   flatten: { args: { text: string; direction: 'flatten' | 'unflatten'; options?: FlattenOptions; indent?: Indent }; result: FlattenTextResult };
   'json-diff': { args: { left: string; right: string; options?: DiffOptions }; result: DiffResult };
   jsonpath: { args: { text: string; query: string; output?: 'values' | 'paths'; indent?: Indent }; result: JsonPathTextResult };

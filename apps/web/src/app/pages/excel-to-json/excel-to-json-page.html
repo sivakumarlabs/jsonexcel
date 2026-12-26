@@ -33,7 +33,7 @@
                 <label class="sheet">
                   <input type="radio" name="sheet" [checked]="sheet() === s.name" (change)="pickSheet(s.name)" />
                   <span class="sheet-name">{{ s.name }}</span>
-                  <span class="muted">{{ s.rows.toLocaleString('en-US') }} {{ s.rows === 1 ? 'row' : 'rows' }}{{ s.hidden ? ' · hidden' : '' }}</span>
+                  <span class="muted">{{ s.rows.toLocaleString('en-US') }} {{ s.rows === 1 ? 'row' : 'rows' }}{{ s.hidden ? ' · hidden' : '' }}{{ s.nestedIn ? ' · inside ' + s.nestedIn : '' }}</span>
                 </label>
               }
               @if (sheets().length > 1) {
@@ -78,6 +78,10 @@
         <input type="checkbox" [checked]="header()" (change)="header.set($any($event.target).checked)" />
         First row is the header
       </label>
+      <label class="opt check">
+        <input type="checkbox" [checked]="nested()" [disabled]="!header()" (change)="nested.set($any($event.target).checked)" />
+        Nested JSON
+      </label>
       <label class="opt">
         Dates
         <select class="select select-sm" [value]="dates()" (change)="dates.set($any($event.target).value)">
@@ -102,6 +106,9 @@
   <div class="below" role="status" aria-live="polite">
     @if (message(); as m) {
       <p>{{ m }}</p>
+    }
+    @if (nestable() && !nested() && header() && ready()) {
+      <p>This workbook has dotted column names or linked sheets. Tick Nested JSON to rebuild objects and lists from them.</p>
     }
     @for (n of notes(); track $index) {
       <p>{{ n }}</p>

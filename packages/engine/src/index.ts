@@ -161,6 +161,7 @@ export {
 // Readers
 export { readCsv, splitCsv, sniffDelimiter, type CsvDelimiter, type CsvReadOptions, type CsvReadResult, type CsvReadNote } from './read/csv';
 export { readXlsx, serialToIso, serialToTime, isDateFormat, dateFormatKind, type XlsxReadOptions, type XlsxReadResult, type XlsxSheetJson } from './read/xlsx';
+export { nestSheets, findLinks, type NestInput, type NestResult, type SheetLink } from './read/nest';
 
 // Transforms, queries, schemas, samples
 export { flattenJson, unflattenJson, type FlattenOptions, type FlattenResult, type UnflattenResult } from './transform/flatten';

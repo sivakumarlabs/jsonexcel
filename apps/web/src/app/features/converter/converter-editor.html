@@ -29,6 +29,7 @@
     <span class="sep" aria-hidden="true"></span>
     <button type="button" class="btn btn-sm desk" [disabled]="status !== 'valid'" (click)="store.formatText('pretty')">Format</button>
     <button type="button" class="btn btn-sm desk" [disabled]="status !== 'valid'" (click)="store.formatText('minify')">Minify</button>
+    <button type="button" class="btn btn-sm desk" [disabled]="status !== 'valid'" (click)="openInViewer()">Open in Viewer</button>
     <label class="btn btn-sm desk">
       Open file
       <input type="file" class="visually-hidden" [accept]="accept" (change)="onPick($event)" />

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { JsonHandoff } from '../../shared/json-handoff';
 import { EngineClient } from '../../core/engine/engine-client';
 import { type Signal, setAnalyticsSink } from '../../core/analytics/events';
 import { inPageWorker, settle } from '../../testing/in-page-worker';
@@ -97,5 +98,36 @@ describe('ConverterResults feedback', () => {
 
     const back = [...el.querySelectorAll<HTMLAnchorElement>('.next a')].find((a) => a.textContent?.includes('Back to preview'));
     expect(back?.getAttribute('href')).toBe('/?app=edit');
+  });
+});
+
+describe('ConverterResults Open in Viewer', () => {
+  it('hands the same JSON to the Viewer in memory, even for a sample', async () => {
+    const sent: Signal[] = [];
+    setAnalyticsSink((s) => sent.push(s));
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.inject(EngineClient).useTransport(inPageWorker());
+    URL.createObjectURL ??= () => 'blob:test';
+    URL.revokeObjectURL ??= () => undefined;
+    HTMLAnchorElement.prototype.click = () => undefined;
+    const store = TestBed.inject(ConverterStore);
+    store.loadSample('orders');
+    await settle();
+    await store.download('xlsx');
+    const router = TestBed.inject(Router);
+    const go = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+    const fixture = TestBed.createComponent(ConverterResults);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const cards = [...el.querySelectorAll('.next .t')].map((t) => t.textContent?.trim());
+    expect(cards).toEqual(['Back to preview', 'Open in Viewer', 'Convert another file', 'Adjust settings', 'Copy as table']);
+    sent.length = 0;
+    [...el.querySelectorAll<HTMLButtonElement>('.next button')].find((b) => b.textContent?.includes('Open in Viewer'))!.click();
+
+    expect(go).toHaveBeenCalledWith('/json-viewer');
+    expect(TestBed.inject(JsonHandoff).take()).toEqual({ text: store.text(), name: store.source().name });
+    expect(sent).toEqual([{ kind: 'handoff' }]);
+    setAnalyticsSink(null);
   });
 });

@@ -14,6 +14,7 @@ import { toJsonPath } from './path';
 import { queryJsonPath } from './query/jsonpath';
 import { readCsv, type CsvReadOptions, type CsvReadResult } from './read/csv';
 import { readXlsx, type XlsxReadOptions } from './read/xlsx';
+import { findLinks, nestSheets } from './read/nest';
 import { filterJson, type FilterOptions } from './transform/filter';
 import { flattenJson, unflattenJson, type FlattenOptions } from './transform/flatten';
 import type { JsonValue } from './types';
@@ -128,21 +129,50 @@ export function csvToJson(text: string, options: CsvReadOptions = {}, indent: In
 }
 
 export type ExcelToJsonResult =
-  | { ok: true; text: string; sheets: { name: string; rows: number; columns: number; hidden: boolean }[]; notes: string[] }
+  | {
+      ok: true;
+      text: string;
+      /** `nestedIn`: with nesting on, the sheet whose rows this sheet's rows went under. */
+      sheets: { name: string; rows: number; columns: number; hidden: boolean; nestedIn?: string }[];
+      notes: string[];
+      /** The workbook has dotted headers or linked sheets, so Nested JSON would change it. */
+      nestable: boolean;
+    }
   | { ok: false; title: string; explanation: string };
 
 /**
  * One sheet's rows as a JSON array, or with `sheet: null` every sheet as an
  * object keyed by sheet name.
  */
-export function excelToJson(bytes: Uint8Array, options: XlsxReadOptions & { sheet?: string | null } = {}, indent: Indent = 2): ExcelToJsonResult {
+export function excelToJson(
+  bytes: Uint8Array,
+  options: XlsxReadOptions & { sheet?: string | null; nested?: boolean } = {},
+  indent: Indent = 2,
+): ExcelToJsonResult {
   const r = readXlsx(bytes, options);
   if (!r.ok) return r;
-  const sheets = r.sheets.map((s) => ({ name: s.name, rows: s.rows, columns: s.columns.length || (s.value[0] as JsonValue[] | undefined)?.length || 0, hidden: s.hidden }));
+  const sheets: { name: string; rows: number; columns: number; hidden: boolean; nestedIn?: string }[] = r.sheets.map((s) => ({
+    name: s.name,
+    rows: s.rows,
+    columns: s.columns.length || (s.value[0] as JsonValue[] | undefined)?.length || 0,
+    hidden: s.hidden,
+  }));
+  const found = options.header === false ? { links: [], dotted: false } : findLinks(r.sheets);
+  const nestable = found.dotted || found.links.length > 0;
+  const notes = [...r.notes];
+  let bySheet = new Map(r.sheets.map((s) => [s.name, s.value]));
+  let roots = r.sheets.map((s) => s.name);
+  if (options.nested && nestable) {
+    const n = nestSheets(r.sheets);
+    bySheet = n.sheets;
+    roots = n.roots;
+    notes.push(...n.notes);
+    for (const l of n.links) sheets.find((s) => s.name === l.child)!.nestedIn = l.parent;
+  }
   let value: JsonValue;
-  if (options.sheet === null) value = Object.fromEntries(r.sheets.map((s) => [s.name, s.value]));
-  else value = (r.sheets.find((s) => s.name === options.sheet) ?? r.sheets[0]!).value;
-  return { ok: true, text: stringifyJson(value, indent), sheets, notes: r.notes };
+  if (options.sheet === null) value = Object.fromEntries(roots.map((name) => [name, bySheet.get(name)!]));
+  else value = bySheet.get(r.sheets.find((s) => s.name === options.sheet)?.name ?? r.sheets[0]!.name)!;
+  return { ok: true, text: stringifyJson(value, indent), sheets, notes, nestable };
 }
 
 // ---- JSON transforms ----
