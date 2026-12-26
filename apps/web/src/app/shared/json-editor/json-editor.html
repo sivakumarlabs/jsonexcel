@@ -19,9 +19,16 @@
       >{{ excerpt() }}</pre
     >
   } @else {
+    <div class="code">
+    @if (colored(); as c) {
+      <div class="colors-clip" aria-hidden="true">
+        <pre class="colors mono" #colors [style.top.px]="c.first * lineHeight" [style.transform]="'translate(' + -scrollLeft() + 'px, ' + -scrollTop() + 'px)'">@for (line of c.lines; track $index) {<span class="ln">@for (tok of line; track $index) {@if (tok.c) {<span [class]="tok.c">{{ tok.t }}</span>} @else {<ng-container>{{ tok.t }}</ng-container>}}</span>}</pre>
+      </div>
+    }
     <textarea
       #area
       class="area mono"
+      [class.colored]="!!colored()"
       [value]="value()"
       [attr.aria-label]="label()"
       [attr.aria-describedby]="describedBy()"
@@ -38,6 +45,7 @@
       (click)="emitCursor()"
       (keyup)="emitCursor()"
     ></textarea>
+    </div>
   }
   @if (cutNote(); as note) {
     <p class="cut" role="note">{{ note }}</p>

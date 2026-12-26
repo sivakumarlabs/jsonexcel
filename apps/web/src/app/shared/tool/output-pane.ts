@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import type { QuickFix, SourceProblem } from '@jsonexcel/engine';
-import { JsonEditor } from '../json-editor/json-editor';
+import { type EditorSyntax, JsonEditor } from '../json-editor/json-editor';
 import { ProblemsList } from '../problems-list';
 
 let nextId = 0;
@@ -32,7 +32,7 @@ let nextId = 0;
       } @else if (empty() && !value()) {
         <p class="empty">{{ empty() }}</p>
       } @else {
-        <app-json-editor [value]="value()" [locked]="true" [label]="label()" />
+        <app-json-editor [value]="value()" [locked]="true" [label]="label()" [syntax]="syntax()" />
       }
     </div>
   `,
@@ -86,6 +86,8 @@ export class OutputPane {
   readonly label = input.required<string>();
   readonly errors = input<readonly SourceProblem[]>([]);
   readonly repairable = input(true);
+  /** Colouring for the result; `auto` colours JSON and XML. */
+  readonly syntax = input<EditorSyntax>('auto');
   /** Shown instead of an empty editor, e.g. "No matches". */
   readonly empty = input('');
 

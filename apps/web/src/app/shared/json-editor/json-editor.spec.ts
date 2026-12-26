@@ -43,3 +43,53 @@ describe('JsonEditor paste', () => {
     expect(commands).toEqual([]);
   });
 });
+
+describe('JsonEditor colouring', () => {
+  async function render(value: string, syntax?: 'auto' | 'json' | 'xml' | 'none') {
+    const fixture = TestBed.createComponent(JsonEditor);
+    fixture.componentRef.setInput('value', value);
+    fixture.componentRef.setInput('label', 'Input');
+    if (syntax) fixture.componentRef.setInput('syntax', syntax);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return { fixture, host: fixture.nativeElement as HTMLElement };
+  }
+
+  const classes = (host: HTMLElement) => [...host.querySelectorAll('.colors span[class]:not(.ln)')].map((s) => `${s.className.split(' ')[0]}:${s.textContent}`);
+
+  it('draws JSON in the approved colours behind the textarea, hidden from screen readers', async () => {
+    const { host } = await render('{"id": 7, "ok": true}');
+    expect(host.querySelector('.colors-clip')?.getAttribute('aria-hidden')).toBe('true');
+    expect(host.querySelector('textarea')!.classList).toContain('colored');
+    expect(classes(host)).toEqual(['p:{', 'k:"id"', 'p::', 'n:7', 'p:,', 'k:"ok"', 'p::', 'b:true', 'p:}']);
+    expect(host.querySelector('.colors')!.textContent).toBe('{"id": 7, "ok": true}');
+  });
+
+  it('colours XML, and leaves CSV and switched-off editors plain', async () => {
+    expect(classes((await render('<a id="1"/>')).host)).toEqual(['p:<', 'k:a', 'b:id', 'p:=', 's:"', 's:1"', 'p:/>']);
+    for (const [text, syntax] of [['name,team\nAda,7', undefined], ['{"a": 1}', 'none']] as const) {
+      const { host } = await render(text, syntax);
+      expect(host.querySelector('.colors')).toBeNull();
+      expect(host.querySelector('textarea')!.classList).not.toContain('colored');
+    }
+  });
+
+  it('follows typing at once, before the page passes the new value back', async () => {
+    const { fixture, host } = await render('{"a": 1}');
+    const area = host.querySelector('textarea')!;
+    area.value = '{"b": 2}';
+    area.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.querySelector('.colors')!.textContent).toBe('{"b": 2}');
+  });
+
+  it('draws only the lines in view of a long document', async () => {
+    const lines = Array.from({ length: 5000 }, (_, i) => `  "k${i}": ${i},`);
+    const { host } = await render(['{', ...lines, '}'].join('\n'));
+    const drawn = host.querySelectorAll('.colors .ln').length;
+    expect(drawn).toBeGreaterThan(30);
+    expect(drawn).toBeLessThan(200);
+  });
+});

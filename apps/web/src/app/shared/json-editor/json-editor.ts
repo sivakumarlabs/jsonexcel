@@ -7,12 +7,33 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { track } from '../../core/analytics/events';
+import { LineStates, type Syntax, type TokenClass, detectSyntax, lineStarts, tokenizeLine } from './highlight';
+
+/** Which colouring an editor uses: `auto` looks at the text ({ or [ is JSON, < is XML). */
+export type EditorSyntax = Syntax | 'auto' | 'none';
+
+/** Text larger than this, or with a line longer than LONGEST_LINE, isn't coloured. */
+const HIGHLIGHT_CHARS = 5 * 1024 * 1024;
+const LONGEST_LINE = 200_000;
+/** Of a long line, only the start is coloured; the rest is drawn as plain text. */
+const LINE_TOKEN_CHARS = 4_000;
+/** Lines drawn above and below the visible ones, so fast scrolling doesn't show gaps. */
+const OVERSCAN = 20;
+
+/** The approved syntax classes (base.css); comments get the editor's own. */
+const CLASS: Record<TokenClass, string> = { '': '', k: 'k', s: 's', n: 'n', b: 'b', p: 'p', c: 'cm', t: 'k', a: 'b', e: 'n' };
+
+interface DrawnToken {
+  readonly t: string;
+  readonly c: string;
+}
 
 export interface CursorPosition {
   line: number;
@@ -59,6 +80,8 @@ export class JsonEditor {
   /** A live, selectable editor that can't be typed in (e.g. formatter output). */
   readonly locked = input(false);
   readonly describedBy = input<string | null>(null);
+  /** Syntax colouring. Pages with CSV or other text pass `none`. */
+  readonly syntax = input<EditorSyntax>('auto');
 
   /** Show the first lines only: a large input (`readonly`), or locked output too large for a textarea. */
   protected readonly preview = computed(() => this.readonly() || (this.locked() && this.value().length > LOCKED_PREVIEW_CHARS));
@@ -75,7 +98,52 @@ export class JsonEditor {
 
   private readonly area = viewChild<ElementRef<HTMLTextAreaElement>>('area');
   private readonly gutter = viewChild<ElementRef<HTMLElement>>('gutter');
+  private readonly colors = viewChild<ElementRef<HTMLElement>>('colors');
   protected readonly scrollTop = signal(0);
+  protected readonly scrollLeft = signal(0);
+  /** The text in the textarea now (the parent may update `value` later). */
+  private readonly text = linkedSignal(() => this.value());
+  /** Colouring starts after the first render, so the prerendered page stays plain and hydration matches. */
+  private readonly live = signal(false);
+  private readonly viewHeight = signal(800);
+  protected lineHeight = 21;
+
+  private readonly language = computed<Syntax | null>(() => {
+    const syntax = this.syntax();
+    if (!this.live() || this.preview() || syntax === 'none') return null;
+    return syntax === 'auto' ? detectSyntax(this.text()) : syntax;
+  });
+
+  private readonly doc = computed(() => {
+    const syntax = this.language();
+    const text = this.text();
+    if (!syntax || !text || text.length > HIGHLIGHT_CHARS) return null;
+    const { starts, longest } = lineStarts(text);
+    if (longest > LONGEST_LINE) return null;
+    return new LineStates(syntax, text, starts);
+  });
+
+  /** First line drawn, in steps of 10 lines so small scrolls don't redraw. */
+  private readonly firstLine = computed(() => Math.max(0, Math.floor(this.scrollTop() / this.lineHeight / 10) * 10 - OVERSCAN));
+  private readonly lastLine = computed(() => this.firstLine() + Math.ceil(this.viewHeight() / this.lineHeight / 10) * 10 + 2 * OVERSCAN);
+
+  /** The coloured lines drawn behind the textarea: only the ones in view. */
+  protected readonly colored = computed(() => {
+    const doc = this.doc();
+    const syntax = this.language();
+    if (!doc || !syntax) return null;
+    const first = this.firstLine();
+    const last = Math.min(doc.count, this.lastLine());
+    const lines: DrawnToken[][] = [];
+    for (let i = first; i < last; i++) {
+      const line = doc.line(i);
+      const head = line.length > LINE_TOKEN_CHARS ? line.slice(0, LINE_TOKEN_CHARS) : line;
+      const drawn: DrawnToken[] = tokenizeLine(syntax, head, doc.at(i)).tokens.map((tok) => ({ t: tok.t, c: CLASS[tok.c] }));
+      if (head !== line) drawn.push({ t: line.slice(LINE_TOKEN_CHARS), c: '' });
+      lines.push(drawn);
+    }
+    return { first, lines };
+  });
 
   protected readonly lineCount = computed(() => {
     const text = this.value();
@@ -108,6 +176,15 @@ export class JsonEditor {
     // hydration then re-applies [value] and wipes it. The constructor runs before the first
     // binding update, so text typed early is read here and handed back once the app is live.
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+    afterNextRender(() => {
+      const area = this.area()?.nativeElement;
+      if (area) {
+        this.lineHeight = parseFloat(getComputedStyle(area).lineHeight) || 21;
+        this.viewHeight.set(area.clientHeight || 800);
+        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.viewHeight.set(area.clientHeight || 800)).observe(area);
+      }
+      this.live.set(true);
+    });
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const prerendered = host.querySelector('textarea');
     // Only text the user changed counts: the prerendered content itself is the page's own.
@@ -117,6 +194,7 @@ export class JsonEditor {
       const area = this.area()?.nativeElement;
       if (!area || this.readonly() || this.locked() || early === this.value()) return;
       area.value = early;
+      this.text.set(early);
       this.valueChange.emit(early);
     });
   }
@@ -152,6 +230,7 @@ export class JsonEditor {
     const text = event.clipboardData?.getData('text/plain') ?? '';
     if (countLines(text, LARGE_PASTE_LINES) < LARGE_PASTE_LINES) return;
     document.execCommand('delete');
+    this.text.set(area.value);
   }
 
   protected onInput(event: Event): void {
@@ -159,14 +238,21 @@ export class JsonEditor {
     // Counted: only whether text was pasted or typed and its rough size (see core/analytics).
     const how = (event as InputEvent).inputType ?? '';
     track({ kind: 'use', via: /^insertFrom(Paste|Drop)/.test(how) ? 'paste' : 'type', bytes: value.length });
+    this.text.set(value);
     this.valueChange.emit(value);
     this.emitCursor();
   }
 
   protected onScroll(event: Event): void {
-    const top = (event.target as HTMLElement).scrollTop;
+    const target = event.target as HTMLElement;
+    const top = target.scrollTop;
     const gutter = this.gutter()?.nativeElement;
     if (gutter) gutter.style.transform = `translateY(${-top}px)`;
+    // Moved here at once, like the gutter; which lines are drawn follows on the next render.
+    const colors = this.colors()?.nativeElement;
+    if (colors) colors.style.transform = `translate(${-target.scrollLeft}px, ${-top}px)`;
+    this.scrollTop.set(top);
+    this.scrollLeft.set(target.scrollLeft);
   }
 
   protected emitCursor(): void {

@@ -24,6 +24,7 @@
         [heading]="escape ? 'Escaped string' : 'Text'"
         [label]="escape ? 'Escaped string output' : 'Unescaped text output'"
         [value]="output()"
+        [syntax]="escape ? 'none' : 'auto'"
         [errors]="errors()"
         [repairable]="false"
         (locate)="locate($event)"

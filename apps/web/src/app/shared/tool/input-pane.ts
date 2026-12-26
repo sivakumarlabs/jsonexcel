@@ -43,6 +43,7 @@ let nextId = 0;
         [value]="value()"
         [readonly]="tooLarge()"
         [errorLines]="errorLines()"
+        [syntax]="kind() === 'csv' ? 'none' : 'auto'"
         [label]="label()"
         [placeholder]="placeholder()"
         (valueChange)="valueChange.emit($event)"
