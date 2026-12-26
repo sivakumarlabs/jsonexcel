@@ -1,38 +1,42 @@
 <app-tool-band
   crumb="JSON Compare"
   heading="JSON Compare: find the differences between two JSON documents"
-  intro="See exactly what was added, removed or changed between two JSON documents, path by path. Formatting and key order are ignored. Runs in your browser."
+  intro="See exactly what was added, removed or changed between two JSON documents, side by side and path by path. Formatting and key order are ignored. Runs in your browser."
 >
-  <div class="frame">
-    <div class="panes">
-      <app-input-pane
-        #leftPane
-        heading="Original"
-        label="Original JSON"
-        placeholder='{"status": "paid"}'
-        [value]="input()"
-        [errorLines]="leftLines()"
-        (valueChange)="onInput($event)"
-        (fileLoaded)="onFile($event)"
-        (fileRejected)="onReject($event)"
-      />
-      <app-input-pane
-        #rightPane
-        heading="Changed"
-        label="Changed JSON"
-        placeholder='{"status": "shipped"}'
-        [value]="right()"
-        [errorLines]="rightLines()"
-        (valueChange)="onRight($event)"
-        (fileLoaded)="onRightFile($event)"
-        (fileRejected)="onReject($event)"
-      />
-    </div>
+  <div #frame class="frame" [class.full]="full()" (keydown)="onKey($event)">
+    @if (mode() === 'result' && view(); as v) {
+      <app-compare-view class="compared" [view]="v" leftLabel="Original" rightLabel="Changed" />
+    } @else {
+      <div class="panes">
+        <app-input-pane
+          #leftPane
+          heading="Original"
+          label="Original JSON"
+          placeholder='{"status": "paid"}'
+          [value]="input()"
+          [errorLines]="leftLines()"
+          (valueChange)="onInput($event)"
+          (fileLoaded)="onFile($event)"
+          (fileRejected)="onReject($event)"
+        />
+        <app-input-pane
+          #rightPane
+          heading="Changed"
+          label="Changed JSON"
+          placeholder='{"status": "shipped"}'
+          [value]="right()"
+          [errorLines]="rightLines()"
+          (valueChange)="onRight($event)"
+          (fileLoaded)="onRightFile($event)"
+          (fileRejected)="onReject($event)"
+        />
+      </div>
+    }
 
     <section class="result" aria-labelledby="d-res">
       <div class="pane-head">
         <h2 id="d-res">Differences</h2>
-        <span class="muted" role="status">{{ working() ? 'Comparing…' : summary() }}</span>
+        <span class="muted" role="status">{{ summary() }}</span>
       </div>
       @if (errors(); as e) {
         <p class="side">The {{ e.side === 'left' ? 'original' : 'changed' }} document is not valid JSON.</p>
@@ -40,7 +44,7 @@
       } @else if (ready() && total() === 0) {
         <p class="empty"><span class="ok">Identical.</span> Both documents have the same keys and values.</p>
       } @else if (changes().length) {
-        <ol class="changes">
+        <ol class="changes" [class.stale]="stale()">
           @for (c of changes(); track $index) {
             <li [class]="c.kind">
               <span class="kind">{{ kindLabel[c.kind] }}</span>
@@ -65,8 +69,10 @@
         @if (truncated()) {
           <p class="empty">The first {{ changes().length.toLocaleString('en-US') }} differences are listed; the counts include all of them.</p>
         }
+      } @else if (canCompare()) {
+        <p class="empty">Click <strong>Compare</strong> (or press Ctrl+Enter) to see both documents side by side with the differences highlighted.</p>
       } @else {
-        <p class="empty">Paste a document on each side to compare them.</p>
+        <p class="empty">Paste a document on each side, then click Compare.</p>
       }
     </section>
 
@@ -83,9 +89,15 @@
         Ignore upper and lower case
       </label>
       <button type="button" class="btn btn-sm" (click)="swap()">Swap sides</button>
+      <button type="button" class="btn btn-sm" [attr.aria-pressed]="full()" (click)="toggleFull()">{{ full() ? 'Exit full screen' : 'Full screen' }}</button>
       <span class="spacer"></span>
       <button type="button" class="btn" [disabled]="!ready()" (click)="copyReport()">Copy report</button>
-      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download report</button>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="download()">Download report</button>
+      @if (mode() === 'result') {
+        <button type="button" class="btn btn-primary" (click)="edit()">Edit documents</button>
+      } @else {
+        <button type="button" class="btn btn-primary" [disabled]="!canCompare() || working()" (click)="compare()">Compare</button>
+      }
     </div>
   </div>
 

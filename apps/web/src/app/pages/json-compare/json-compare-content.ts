@@ -5,8 +5,8 @@ export const JSON_COMPARE_GUIDE: GuideContent = {
     title: 'How to compare two JSON documents',
     steps: [
       { lead: 'Paste the original', text: 'on the left and the changed version on the right, or drop a file on each side.' },
-      { lead: 'Read the list of changes.', text: 'Each one shows its path and the old and new value.' },
-      { lead: 'Jump to a change', text: 'by choosing its line number; both sides scroll to it.' },
+      { lead: 'Click Compare', text: 'or press Ctrl+Enter: both documents appear side by side, removed lines in red, added in green, changed in amber.' },
+      { lead: 'Read the list of changes.', text: 'Each one shows its path and the old and new value; choose its line numbers to jump to it.' },
       { lead: 'Download the report', text: 'as JSON to keep or share it.' },
     ],
   },

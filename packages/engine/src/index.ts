@@ -117,6 +117,7 @@ export {
   type XmlParseOptions,
 } from './xml/parse';
 export { diffXml, type XmlDiffChange, type XmlDiffOptions, type XmlDiffResult } from './xml/diff';
+export { xmlAnchor } from './xml/align';
 export { formatXml, serializeXml, escapeXmlText, escapeXmlAttribute, type XmlFormatOptions, type XmlFormatResult } from './xml/format';
 export {
   xmlToJson,
@@ -164,6 +165,7 @@ export { readXlsx, serialToIso, serialToTime, isDateFormat, dateFormatKind, type
 // Transforms, queries, schemas, samples
 export { flattenJson, unflattenJson, type FlattenOptions, type FlattenResult, type UnflattenResult } from './transform/flatten';
 export { diffJson, diffValues, type DiffChange, type DiffKind, type DiffOptions, type DiffResult } from './transform/diff';
+export { alignJson, diffAnchor, type AlignedRow, type AlignedSide, type AlignedView } from './transform/align';
 export { queryJsonPath, parseJsonPath, compileFilter, JsonPathSyntaxError, type JsonPathMatch, type JsonPathResult } from './query/jsonpath';
 export { filterJson, rowFields, type FilterCondition, type FilterOp, type FilterOptions, type FilterResult } from './transform/filter';
 export { generateJsonSchema, type SchemaGenOptions } from './analyze/to-json-schema';

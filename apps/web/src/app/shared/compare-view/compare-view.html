@@ -1,0 +1,52 @@
+<div class="cv-head">
+  <span class="cv-label">{{ leftLabel() }}</span>
+  <span class="cv-label">{{ rightLabel() }}</span>
+  <label class="cv-all">
+    <input type="checkbox" [checked]="showAll()" (change)="toggleAll($any($event.target).checked)" />
+    Show all lines
+  </label>
+</div>
+<div #body class="cv-body mono" role="table" [attr.aria-label]="'Side-by-side comparison of ' + leftLabel() + ' and ' + rightLabel()" tabindex="0">
+  @for (it of drawn(); track it.type === 'row' ? it.index : 'f' + it.start) {
+    @if (it.type === 'row') {
+      <div class="cv-row" role="row" [class]="'cv-row ' + it.row.kind" [class.focus]="focused() === it.index" [attr.data-row]="it.index">
+        <span class="cv-no" role="cell" [class.gap]="!it.row.left">
+          @if (it.row.left) {
+            <span class="sym" aria-hidden="true">{{ it.row.kind === 'added' ? '' : symbol[it.row.kind] }}</span>{{ it.row.leftNo }}
+          }
+        </span>
+        <span class="cv-text left" role="cell" [class.gap]="!it.row.left">
+          @if (it.row.left; as s) {
+            @if (it.row.kind !== 'same' && it.row.kind !== 'added') {
+              <span class="visually-hidden">{{ kindText[it.row.kind] }}: </span>
+            }
+            @let p = parts(s);{{ p[0] }}@if (p[1]) {<mark>{{ p[1] }}</mark>}{{ p[2] }}
+          }
+        </span>
+        <span class="cv-no" role="cell" [class.gap]="!it.row.right">
+          @if (it.row.right) {
+            <span class="sym" aria-hidden="true">{{ it.row.kind === 'removed' ? '' : symbol[it.row.kind] }}</span>{{ it.row.rightNo }}
+          }
+        </span>
+        <span class="cv-text right" role="cell" [class.gap]="!it.row.right">
+          @if (it.row.right; as s) {
+            @if (it.row.kind !== 'same' && it.row.kind !== 'removed') {
+              <span class="visually-hidden">{{ kindText[it.row.kind] }}: </span>
+            }
+            @let p = parts(s);{{ p[0] }}@if (p[1]) {<mark>{{ p[1] }}</mark>}{{ p[2] }}
+          }
+        </span>
+      </div>
+    } @else {
+      <div class="cv-fold" role="row">
+        <button type="button" role="cell" (click)="open(it.start)">Show {{ count(it.end - it.start) }}</button>
+      </div>
+    }
+  }
+  @if (hidden() > 0) {
+    <p class="cv-note">The first {{ drawn().length.toLocaleString('en-US') }} lines are shown. Download the report for every difference.</p>
+  }
+  @if (view().truncated) {
+    <p class="cv-note">The view stops at {{ view().rows.length.toLocaleString('en-US') }} lines; the differences list and report include everything.</p>
+  }
+</div>

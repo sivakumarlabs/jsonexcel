@@ -1,9 +1,12 @@
 <app-tool-band
   crumb="XML Compare"
   heading="XML Compare: find the differences between two XML documents"
-  intro="See exactly which elements, attributes and text were added, removed or changed between two XML documents, each with its XPath. Indentation and attribute order are ignored. Runs in your browser."
+  intro="See exactly which elements, attributes and text were added, removed or changed between two XML documents, side by side and each with its XPath. Indentation and attribute order are ignored. Runs in your browser."
 >
-  <div class="frame">
+  <div #frame class="frame" [class.full]="full()" (keydown)="onKey($event)">
+    @if (mode() === 'result' && view(); as v) {
+      <app-compare-view class="compared" [view]="v" leftLabel="Original" rightLabel="Changed" />
+    } @else {
     <div class="panes">
       <app-input-pane
         #leftPane
@@ -30,11 +33,12 @@
         (fileRejected)="onReject($event)"
       />
     </div>
+    }
 
     <section class="result" aria-labelledby="d-res">
       <div class="pane-head">
         <h2 id="d-res">Differences</h2>
-        <span class="muted" role="status">{{ working() ? 'Comparing…' : summary() }}</span>
+        <span class="muted" role="status">{{ summary() }}</span>
       </div>
       @if (errors(); as e) {
         <p class="side">The {{ e.side === 'left' ? 'original' : 'changed' }} document is not well-formed XML.</p>
@@ -42,7 +46,7 @@
       } @else if (ready() && total() === 0) {
         <p class="empty"><span class="ok">Identical.</span> Both documents have the same elements, attributes and text.</p>
       } @else if (changes().length) {
-        <ol class="changes">
+        <ol class="changes" [class.stale]="stale()">
           @for (c of changes(); track $index) {
             <li [class]="c.kind">
               <span class="kind">{{ kindLabel[c.kind] }}</span>
@@ -67,8 +71,10 @@
         @if (truncated()) {
           <p class="empty">The first {{ changes().length.toLocaleString('en-US') }} differences are listed; the counts include all of them.</p>
         }
+      } @else if (canCompare()) {
+        <p class="empty">Click <strong>Compare</strong> (or press Ctrl+Enter) to see both documents side by side with the differences highlighted.</p>
       } @else {
-        <p class="empty">Paste a document on each side to compare them.</p>
+        <p class="empty">Paste a document on each side, then click Compare.</p>
       }
     </section>
 
@@ -93,9 +99,15 @@
         Ignore upper and lower case
       </label>
       <button type="button" class="btn btn-sm" (click)="swap()">Swap sides</button>
+      <button type="button" class="btn btn-sm" [attr.aria-pressed]="full()" (click)="toggleFull()">{{ full() ? 'Exit full screen' : 'Full screen' }}</button>
       <span class="spacer"></span>
       <button type="button" class="btn" [disabled]="!ready()" (click)="copyReport()">Copy report</button>
-      <button type="button" class="btn btn-primary" [disabled]="!ready()" (click)="download()">Download report</button>
+      <button type="button" class="btn" [disabled]="!ready()" (click)="download()">Download report</button>
+      @if (mode() === 'result') {
+        <button type="button" class="btn btn-primary" (click)="edit()">Edit documents</button>
+      } @else {
+        <button type="button" class="btn btn-primary" [disabled]="!canCompare() || working()" (click)="compare()">Compare</button>
+      }
     </div>
   </div>
 

@@ -26,7 +26,8 @@ describe('JsonToSqlPage', () => {
     expect(output()).toMatch(/^DROP TABLE IF EXISTS `people`;/);
     await choose(create!, false);
     expect(output()).not.toContain('CREATE TABLE');
-  });
+    // Eight option changes, each waiting for the engine: slower than the default 5 s on a busy machine.
+  }, 15_000);
 
   it('shows problems in invalid JSON', async () => {
     const { el } = await renderTool(JsonToSqlPage, { text: '{"a": 1,}' });

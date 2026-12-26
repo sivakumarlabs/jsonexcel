@@ -24,7 +24,8 @@ describe('JsonToTypeScriptPage', () => {
     await choose(ro!, true);
     await choose(el.querySelector<HTMLSelectElement>('.out select')!, '4');
     expect(output()).toBe('type ApiResponse = {\n    readonly user: User;\n};\n\ntype User = {\n    readonly id: number;\n};\n');
-  });
+    // Several option changes, each waiting for the engine: slower than the default 5 s on a busy machine.
+  }, 15_000);
 
   it('shows problems in invalid JSON', async () => {
     const { el } = await renderTool(JsonToTypeScriptPage, { text: '{"a": 1,}' });

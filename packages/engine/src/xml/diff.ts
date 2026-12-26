@@ -1,5 +1,7 @@
 import { LineIndex } from '../parse/line-index';
 import type { DiffKind } from '../transform/diff';
+import type { AlignedView } from '../transform/align';
+import { alignXml } from './align';
 import { serializeXml } from './format';
 import { parseXml, type XmlElement, type XmlNode, type XmlSyntaxError } from './parse';
 
@@ -31,6 +33,8 @@ export interface XmlDiffOptions {
   elements?: 'auto' | 'index';
   /** Stop listing after this many changes (counts include all). Default 5000. */
   limit?: number;
+  /** Also build the side-by-side view of both documents. Default false. */
+  aligned?: boolean;
 }
 
 export type XmlDiffResult =
@@ -42,6 +46,8 @@ export type XmlDiffResult =
       truncated: boolean;
       /** Repeated elements matched by an attribute, e.g. { "/orders/order": "id" }. */
       matchedBy: Record<string, string>;
+      /** With the aligned option: both documents formatted and lined up, differences highlighted. */
+      view?: AlignedView;
     }
   | { ok: false; side: 'left' | 'right'; errors: XmlSyntaxError[] };
 
@@ -63,14 +69,14 @@ function xmlPreview(el: XmlElement): string {
 }
 
 /** An XPath string literal for any value (XPath 1.0 has no escapes, so mixed quotes need concat()). */
-function literal(v: string): string {
+export function literal(v: string): string {
   if (!v.includes("'")) return `'${v}'`;
   if (!v.includes('"')) return `"${v}"`;
   return `concat('${v.split("'").join(`', "'", '`)}')`;
 }
 
 /** An attribute every element in both lists has, with a unique value per side. */
-function keyAttribute(a: XmlElement[], b: XmlElement[]): string | null {
+export function keyAttribute(a: XmlElement[], b: XmlElement[]): string | null {
   if (a.length + b.length < 2) return null;
   for (const key of KEY_ATTRIBUTES) {
     const unique = (list: XmlElement[]) => {
@@ -87,12 +93,12 @@ function keyAttribute(a: XmlElement[], b: XmlElement[]): string | null {
   return null;
 }
 
-function attr(el: XmlElement, name: string): string {
+export function attr(el: XmlElement, name: string): string {
   return el.attributes.find((x) => x.name === name)!.value;
 }
 
 /** Child elements grouped by name, in document order of first appearance. */
-function byName(el: XmlElement): Map<string, XmlElement[]> {
+export function byName(el: XmlElement): Map<string, XmlElement[]> {
   const groups = new Map<string, XmlElement[]>();
   for (const c of el.children) {
     if (c.type !== 'element') continue;
@@ -229,5 +235,6 @@ export function diffXml(left: string, right: string, options: XmlDiffOptions = {
   }
 
   const total = counts.added + counts.removed + counts.changed;
-  return { ok: true, equal: total === 0, changes, counts, truncated: total > changes.length, matchedBy };
+  const view = options.aligned ? { view: alignXml(a.document.root, b.document.root, options) } : {};
+  return { ok: true, equal: total === 0, changes, counts, truncated: total > changes.length, matchedBy, ...view };
 }

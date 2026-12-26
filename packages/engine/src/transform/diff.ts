@@ -4,6 +4,7 @@ import { LineIndex } from '../parse/line-index';
 import { parseJson } from '../parse/parse';
 import { toJsonPath } from '../path';
 import { isJsonObject, kindOf, type JsonValue } from '../types';
+import { alignJson, type AlignedView } from './align';
 
 export type DiffKind = 'added' | 'removed' | 'changed';
 
@@ -30,6 +31,8 @@ export interface DiffOptions {
   ignoreCase?: boolean;
   /** Stop after this many changes. Default 5000. */
   limit?: number;
+  /** Also build the side-by-side view of both documents. Default false. */
+  aligned?: boolean;
 }
 
 export type DiffResult =
@@ -41,6 +44,8 @@ export type DiffResult =
       truncated: boolean;
       /** Arrays matched by a key, e.g. { "$.orders": "id" }. */
       matchedBy: Record<string, string>;
+      /** With `aligned`: both documents formatted and lined up, differences highlighted. */
+      view?: AlignedView;
     }
   | { ok: false; side: 'left' | 'right'; errors: JsonSyntaxError[] };
 
@@ -54,7 +59,7 @@ function preview(v: JsonValue | undefined): string | undefined {
 }
 
 /** A key whose value is a unique string or number in every item of both arrays. */
-function matchKey(a: JsonValue[], b: JsonValue[]): string | null {
+export function matchKey(a: JsonValue[], b: JsonValue[]): string | null {
   if (a.length === 0 || b.length === 0) return null;
   if (!a.every(isJsonObject) || !b.every(isJsonObject)) return null;
   for (const key of KEY_CANDIDATES) {
@@ -168,5 +173,5 @@ export function diffJson(leftText: string, rightText: string, options: DiffOptio
     if (c.kind !== 'added') c.leftLine = leftLine(c.path);
     if (c.kind !== 'removed') c.rightLine = rightLine(c.rightPath ?? c.path);
   }
-  return { ok: true, ...result };
+  return { ok: true, ...result, ...(options.aligned ? { view: alignJson(l.value, r.value, options) } : {}) };
 }
