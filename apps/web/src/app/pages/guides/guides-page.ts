@@ -18,8 +18,8 @@ import { GuideNav } from './guide-nav';
             <li aria-current="page">Guides</li>
           </ol>
         </nav>
-        <h1>JSON guides</h1>
-        <p class="lead-in">Short, practical answers to common JSON errors and to getting JSON into Excel, each with examples and a tool to check your own data in the browser.</p>
+        <h1>Guides</h1>
+        <p class="lead-in">Practical answers to common JSON errors, and step-by-step how-tos for every tool: converting, checking, comparing and querying JSON and XML. Each has worked examples and a link to the tool, which runs in your browser.</p>
         @for (g of groups; track g.label) {
           <section [attr.aria-labelledby]="'h-' + g.kind">
             <h2 [id]="'h-' + g.kind">{{ g.label }}</h2>

@@ -3,8 +3,7 @@ import type { PageSeo } from './core/seo.service';
 import { SITE } from './core/site';
 import { FAQS } from './pages/home/home-content';
 import { TOOLS } from './pages/tools/tools-content';
-import { GUIDES } from './pages/guides/guide-list';
-import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, webApplicationJsonLd, webSiteJsonLd } from './shared/faq-json-ld';
+import { breadcrumbJsonLd, faqJsonLd, webApplicationJsonLd, webSiteJsonLd } from './shared/faq-json-ld';
 import type { GuideContent } from './shared/tool-guide/tool-guide';
 
 function page(seo: PageSeo) {
@@ -419,41 +418,8 @@ export const routes: Routes = [
       path: '/terms',
     }),
   },
-  {
-    path: 'guides',
-    loadComponent: () => import('./pages/guides/guides-page').then((m) => m.GuidesPage),
-    data: page({
-      title: 'JSON Guides – Error Messages Explained, JSON in Excel | JsonExcel',
-      description:
-        'Practical guides to JSON error messages such as Unexpected token and Unexpected end of JSON input, and to opening nested JSON in Excel.',
-      path: '/guides',
-      jsonLd: [breadcrumbJsonLd([['Home', '/'], ['Guides', '/guides']])],
-    }),
-  },
-  // One route per guide (prerendered from the same list); the FAQ data loads with the article.
-  ...GUIDES.map((g) => ({
-    path: `guides/${g.slug}`,
-    loadComponent: () => import('./pages/guides/guide-page').then((m) => m.GuidePage),
-    resolve: {
-      faqLd: () => import('./pages/guides/guides-content').then((m) => faqJsonLd(m.GUIDE_ARTICLES[g.slug]!.faqs)),
-    },
-    data: {
-      slug: g.slug,
-      ...page({
-        title: g.title,
-        description: g.description,
-        path: `/guides/${g.slug}`,
-        jsonLd: [
-          articleJsonLd({ headline: g.title.replace(/ \| JsonExcel$/, ''), description: g.description, path: `/guides/${g.slug}`, published: g.published, modified: g.modified }),
-          breadcrumbJsonLd([
-            ['Home', '/'],
-            ['Guides', '/guides'],
-            [g.name, `/guides/${g.slug}`],
-          ]),
-        ],
-      }),
-    },
-  })),
+  // Guides: their own lazy route list (titles and descriptions stay out of the first download).
+  { path: 'guides', loadChildren: () => import('./pages/guides/guides.routes').then((m) => m.GUIDE_ROUTES) },
   // /404 is prerendered to 404.html, which the host serves for every unknown URL.
   { path: '404', ...notFound },
   { path: '**', ...notFound },

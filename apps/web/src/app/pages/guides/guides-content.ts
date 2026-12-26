@@ -1,4 +1,5 @@
 import type { RichText } from '../../shared/tool-guide/tool-guide';
+import { HOW_TO_ARTICLES } from './howto-content';
 
 /** One part of a guide section. Everything is rendered as text. */
 export type GuideBlock =
@@ -7,6 +8,8 @@ export type GuideBlock =
   | { kind: 'steps'; items: string[] }
   | { kind: 'example'; caption: string; broken: string; fixed: string; message?: string }
   | { kind: 'code'; caption: string; text: string }
+  /** An input and what the tool makes of it, side by side (neutral, unlike broken and fixed). */
+  | { kind: 'io'; caption: string; input: string; output: string; inputLabel: string; outputLabel: string }
   | { kind: 'table'; columns: [string, string]; rows: [string, string][] };
 
 export interface GuideArticle {
@@ -25,6 +28,7 @@ export interface GuideArticle {
 const text = (s: string): RichText => ({ text: s });
 
 export const GUIDE_ARTICLES: Record<string, GuideArticle> = {
+  ...HOW_TO_ARTICLES,
   'unexpected-token-in-json': {
     slug: 'unexpected-token-in-json',
     heading: 'Unexpected token in JSON: what it means and how to fix it',

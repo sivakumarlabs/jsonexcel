@@ -69,6 +69,21 @@
               </div>
             </figure>
           }
+          @case ('io') {
+            <figure class="example">
+              <figcaption>{{ b.caption }}</figcaption>
+              <div class="pair">
+                <div class="code">
+                  <span class="tag plain">{{ b.inputLabel }}</span>
+                  <pre class="mono">{{ b.input }}</pre>
+                </div>
+                <div class="code">
+                  <span class="tag plain">{{ b.outputLabel }}</span>
+                  <pre class="mono">{{ b.output }}</pre>
+                </div>
+              </div>
+            </figure>
+          }
           @case ('code') {
             <figure class="example">
               <figcaption>{{ b.caption }}</figcaption>

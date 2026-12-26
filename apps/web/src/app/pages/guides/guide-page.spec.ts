@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { JsonHandoff } from '../../shared/json-handoff';
-import { GUIDES } from './guide-list';
+import { GUIDE_GROUPS, GUIDES } from './guide-list';
 import { GuidePage } from './guide-page';
 import { GUIDE_ARTICLES } from './guides-content';
 import { GuidesPage } from './guides-page';
+import { GUIDE_ROUTES } from './guides.routes';
+import { routes } from '../../app.routes';
 
 describe('Guides', () => {
   async function render(slug: string) {
@@ -25,6 +27,17 @@ describe('Guides', () => {
     }
   });
 
+  it('gives every guide a title and description no other page uses', () => {
+    const seo = (r: { data?: Record<string, unknown> }) => r.data?.['seo'] as { title: string; description: string; path: string } | undefined;
+    // The catch-all route shares the 404 page's text.
+    const all = [...routes.filter((r) => r.path !== '**'), ...GUIDE_ROUTES].map(seo).filter((s) => !!s);
+    for (const key of ['title', 'description', 'path'] as const) {
+      const values = all.map((s) => s[key]);
+      expect(new Set(values).size, key).toBe(values.length);
+    }
+    expect(GUIDE_ROUTES.length).toBe(GUIDES.length + 1);
+  });
+
   it('renders the article as text with its breadcrumb, examples, FAQ and links', async () => {
     const { el } = await render('unexpected-token-in-json');
     expect(el.querySelector('h1')!.textContent).toContain('Unexpected token in JSON');
@@ -43,7 +56,7 @@ describe('Guides', () => {
   it('shows the side menu: topics, their guides, the open guide marked with its sections', async () => {
     const { el } = await render('unexpected-end-of-json-input');
     const menu = el.querySelector('nav[aria-label="Guides"]')!;
-    expect([...menu.querySelectorAll('.topic')].map((t) => t.textContent!.trim())).toEqual(['JSON error messages', 'JSON and Excel']);
+    expect([...menu.querySelectorAll('.topic')].map((t) => t.textContent!.trim())).toEqual(GUIDE_GROUPS.map((g) => g.label));
     const current = menu.querySelector('a[aria-current="page"]')!;
     expect(current.textContent!.trim()).toBe('Unexpected end of JSON input');
     const sections = [...menu.querySelectorAll('.sections a')];
@@ -95,6 +108,6 @@ describe('Guides', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('nav[aria-label="Guides"] a[aria-current="page"]')!.textContent!.trim()).toBe('All guides');
     const links = [...el.querySelectorAll('.index a')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual(GUIDES.filter((g) => g.kind === 'error').concat(GUIDES.filter((g) => g.kind === 'how-to')).map((g) => `/guides/${g.slug}`));
+    expect(links).toEqual(GUIDE_GROUPS.flatMap((group) => GUIDES.filter((g) => g.kind === group.kind)).map((g) => `/guides/${g.slug}`));
   });
 });

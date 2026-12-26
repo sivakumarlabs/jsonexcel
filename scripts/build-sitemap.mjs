@@ -59,8 +59,11 @@ export function pageFolders(routesSource) {
   for (const m of routesSource.matchAll(/path: '([^']*)',\s*loadComponent: \(\) =>\s*import\('\.\/pages\/([^/']+)\//g)) {
     folders.set(`${ORIGIN}/${m[1]}`, `pages/${m[2]}`);
   }
-  // Guide routes are generated from a list (guides/<slug>), so their paths aren't written out.
-  if (/import\('\.\/pages\/guides\/guide-page'\)/.test(routesSource)) folders.set(`${ORIGIN}/guides/*`, 'pages/guides');
+  // A lazy route list (the guides) covers its own path and everything below it.
+  for (const m of routesSource.matchAll(/path: '([^']*)',\s*loadChildren: \(\) =>\s*import\('\.\/pages\/([^/']+)\//g)) {
+    folders.set(`${ORIGIN}/${m[1]}`, `pages/${m[2]}`);
+    folders.set(`${ORIGIN}/${m[1]}/*`, `pages/${m[2]}`);
+  }
   return folders;
 }
 
@@ -78,7 +81,7 @@ export function lastModified(urls, appDir) {
   const folders = pageFolders(readFileSync(routes, 'utf8'));
   const dates = new Map();
   for (const url of urls) {
-    const folder = folders.get(url) ?? (url.startsWith(`${ORIGIN}/guides/`) ? folders.get(`${ORIGIN}/guides/*`) : undefined);
+    const folder = folders.get(url) ?? folders.get(`${url.slice(0, url.lastIndexOf('/'))}/*`);
     if (!folder) continue;
     try {
       const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...[folder, ...(EXTRA_FOLDERS.get(url) ?? [])].map((p) => join(appDir, p))], {

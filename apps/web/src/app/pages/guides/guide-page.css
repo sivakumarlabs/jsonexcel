@@ -138,6 +138,10 @@ figcaption {
   font-weight: 600;
 }
 
+.tag.plain {
+  color: var(--tx2);
+}
+
 .bad .tag {
   color: var(--err);
 }
